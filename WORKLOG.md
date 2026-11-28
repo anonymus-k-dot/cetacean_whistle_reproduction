@@ -2,7 +2,7 @@
 
 The single place for what is planned, what is waiting, and what has been done in this project: the message system (WhistleCode), the whistle model (VAE-GMM), the detector paper, the web page and the repository itself. Every change to the project adds a line here ([how](#how-this-log-works)).
 
-**Updated:** 2026-11-27
+**Updated:** 2026-11-28
 
 ## At a glance
 
@@ -12,12 +12,12 @@ The single place for what is planned, what is waiting, and what has been done in
 | Message system (WhistleCode) | v1 built and tested (campaign v1). Second round: R0, R1 and R2 (drift correction, adopted) done; R3 under way (real wobble adopted 2026-11-27: shape AUC 0.914 -> 0.872 on encounter 214) | **WC-R3** shape covertness |
 | Detector paper | A draft exists (`docs/private/Mentor_Review_1.pdf`, never in git); its to-do file is older than the draft | DET-1, DET-2 |
 | Web page and deployment | The page retold as Falsetto (WEB-5, done 2026-11-26): the film drawn from real records in WebGL (Listen, Learn, Speak, Hide, Hear), then Encode, Decode and Record; Try it (Nyx and Delphi) on `model.html`. Self-hosted with Docker and Tailscale, live from `main` (`f5b794e`); `/healthz` and a Docker healthcheck. Audit bugs BUG-2 to BUG-7 and BUG-13 fixed | **WEB-6** done and merged into `main` (`9f91c3b`, 2026-11-27): Listen redrawn, Learn and Speak bolder, Try it back on the page; in v1.0.0; Try it back on the page after Decode (D-028); WEB-4 (hide the API docs, list the routes); WEB-1 static examples are out of date |
-| Engineering | 25 systems in place ([`project/README.md`](project/README.md)): tracker, Definition of Done, review, lint, tests, CI, lock file, releases, monitoring, registers, security. v0.9.0 and v0.10.0 tagged (CI green on v0.10.0); code licensed under Apache 2.0; no pin has a known advisory, and the server image installs exactly the pins. Whole-project audit 2026-11-23 ([`project/AUDIT_2026-11-23.md`](project/AUDIT_2026-11-23.md)): records and numbers sound; 11 bugs recorded | Audit bugs still open: BUG-8, BUG-10 to BUG-12; OPS-10 to OPS-13 |
-| Course | Week 7 of 8 | Final review at the end of Week 8 |
+| Engineering | 25 systems in place ([`project/README.md`](project/README.md)): tracker, Definition of Done, review, lint, tests, CI, lock file, releases, monitoring, registers, security. v0.9.0, v0.10.0 and v1.0.0 tagged (CI green on v0.10.0 and v1.0.0); code licensed under Apache 2.0; no pin has a known advisory, and the server image installs exactly the pins. Whole-project audit 2026-11-23 ([`project/AUDIT_2026-11-23.md`](project/AUDIT_2026-11-23.md)): records and numbers sound; 11 bugs recorded | Audit bugs still open: BUG-8, BUG-10 to BUG-12; OPS-10 to OPS-13 |
+| Course | Week 8 of 8. **Won the project expo** on 28 Nov, shown on v1.0.0. The code freeze is still on | Final review on 29 Nov (report and slides, on v1.0.0) |
 
 ## Key dates
 
-- **28 Nov 2026**: project expo. The code is frozen on 27 Nov at 12:30 as **v1.0.0** (`project/RELEASES.md`).
+- **28 Nov 2026**: project expo. The code is frozen on 27 Nov at 12:30 as **v1.0.0** (`project/RELEASES.md`). **Won.**
 - **29 Nov 2026**: end of Week 8, final evaluation and review: report and slides (milestone M8 of the plan in `docs/course/Review-I-Guidelines.md`), on the code frozen as v1.0.0 on 27 Nov.
 
 ## To do
@@ -143,6 +143,11 @@ The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
 ## Done
 
 Newest first. Older history is grouped by stage. Commit hashes are given where the work was committed; an entry's own commit is the one that adds it.
+
+### 2026-11-28
+
+- **Expo: won.** The project won the expo, shown on v1.0.0 (`77efcdb`). Recorded in "At a glance" (Course and Engineering rows), "Key dates" and "Updated". The code freeze is still on: this entry only adds records, at your go-ahead.
+- **Release v1.0.0 (records only, left out on 27 Nov to keep the frozen tree clean)**: tag `v1.0.0` on `77efcdb` pushed to GitHub on 2026-11-27. CI passed on the tag (run 45950952161) and on `main` at the same commit (run 45950944583). The live server, checked 2026-11-28: `/healthz` ok, version 1.0.0. `project/RELEASES.md` "What is live" no longer says "1.0.0 after the next restart".
 
 ### 2026-11-27
 
