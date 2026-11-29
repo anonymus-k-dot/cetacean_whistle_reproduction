@@ -1,5 +1,6 @@
 Falsetto
-Copyright 2026 The Falsetto contributors
+Copyright 2026 Shaik Mohammed Navab Alisha
+The 5-24 kHz detector variant (mod_detector_5_24/) and its DCLDE 2011 and Silbido results: copyright 2026 Bejjanki Sri Parjanya
 
 This product is licensed under the Apache License, Version 2.0 (the LICENSE file).
 
@@ -11,6 +12,6 @@ in this repository, which keeps its own terms:
   - the page footage, posters and fonts credited in web/CREDITS.md.
 
 The recordings this work is built on are NOAA's DCLDE 2022 release (HICEAS 2017, R/V Lasker). They are not
-redistributed here and should be credited to NOAA when used. Whoever uses the whistle model should also cite Park et al. (CITATION.cff).
+redistributed here and should be credited to NOAA when used.
 
 Licences of all third-party material and dependencies: project/LICENSING.md.

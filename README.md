@@ -450,17 +450,15 @@ This is a student project, built in 2026 for an eight-week acoustics project cou
 
 ## Citation
 
-To cite this project, use GitHub's "Cite this repository" button, which reads [`CITATION.cff`](CITATION.cff). If you use the whistle model, please also cite the paper whose method it follows:
+To cite this project, use GitHub's "Cite this repository" button, which reads [`CITATION.cff`](CITATION.cff), or this entry:
 
 ```bibtex
-@article{park2026whistles,
-  author  = {Park, Geun-Ho and Ahn, Jongmin and Kim, Wanjin and Kim, Insoo and Lee, Dong-Hun},
-  title   = {A Generative Model for Cetacean Whistles Using Variational Autoencoder and Mixture of Gaussians},
-  journal = {IEEE Access},
-  volume  = {14},
-  pages   = {27877--27894},
+@software{falsetto2026,
+  author  = {{Shaik Mohammed Navab Alisha}},
+  title   = {Falsetto: short text messages hidden in synthetic false killer whale whistles},
   year    = {2026},
-  doi     = {10.1109/ACCESS.2026.3664765}
+  version = {1.0.0},
+  url     = {https://github.com/anonymus-k-dot/cetacean_whistle_reproduction}
 }
 ```
 

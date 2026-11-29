@@ -10,7 +10,7 @@ What licence covers each part of the repository, and every third-party work it u
 - **Patents:** every contributor grants a patent licence for their contributions, and loses it if they sue over patents in the work. This matters for a new communication scheme such as WhistleCode.
 - **Compatibility:** every dependency below is permissive (BSD, MIT, Apache-2.0, PSF, public domain), so there is no conflict.
 - **Scope:** the code and documents written here. `NOTICE` lists the third-party material it does not cover (below).
-- **Copyright line:** "The Falsetto contributors" (temporary name, D-024) in `NOTICE`, which covers the teammates who contributed. The owner may put their own name there instead.
+- **Copyright line:** Shaik Mohammed Navab Alisha in `NOTICE`. The 5–24 kHz detector variant (`mod_detector_5_24/`) and its DCLDE 2011 and Silbido results are credited there to Bejjanki Sri Parjanya, who wrote them.
 
 ## Third-party material in the repository
 
@@ -53,4 +53,4 @@ Container images: `python:3.11-slim-bookworm` (PSF and Debian licences), `tailsc
 
 ## Citing
 
-[`CITATION.cff`](../CITATION.cff) makes GitHub show "Cite this repository". It points first at the base paper, which anyone using this work should cite.
+[`CITATION.cff`](../CITATION.cff) makes GitHub show "Cite this repository", with Shaik Mohammed Navab Alisha as the author. The README's "Citation" section gives the same entry in BibTeX.
