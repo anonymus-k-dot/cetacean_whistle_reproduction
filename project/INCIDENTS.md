@@ -8,8 +8,20 @@ Every failure that cost work, lost a result or took the page down: what happened
 
 | ID | Date | What | Impact | Status |
 |---|---|---|---|---|
+| [INC-003](#inc-003) | 2026-11-29 | The public page was down after the laptop restarted, then came back on the stale GPU image | page unreachable from about 09:47 to 12:25 IST on review day; 3 minutes on unpatched packages | closed (prevention: OPS-14, OPS-15) |
 | [INC-001](#inc-001) | 2026-11-18 | Resuming VAE training on a Colab G4 GPU diverged twice | two Colab sessions lost; two days' delay to epoch 150 | closed |
 | [INC-002](#inc-002) | 2026-10-21 | Detector v2b training ran out of memory at step 1,100 | one training run repeated | closed |
+
+## INC-003
+
+**The public page was down after the laptop restarted, then came back on the stale GPU image.** 2026-11-29.
+
+- **What happened.** The owner reported that the Tailscale address did not open. The laptop booted at 09:45 IST and Docker Desktop started at 09:47, but no `whistle` container existed: Docker's event log from 09:47 shows no container event until both containers were *created* (not restarted) at 12:25, so there was nothing for `restart: unless-stopped` to bring back. At 12:25 the stack was created with the GPU override file (`docker-compose.gpu.yml`); its first requests, 12:25:06-12:25:11, got "connection refused" from the Tailscale proxy while the models loaded (healthy at 12:25:23). From then on the page worked, from the tailnet and through all three public Funnel relays. Tailscale itself was fine throughout: signed in, HTTPS and Funnel permitted, public DNS pointing at the relays (176.58.90.x).
+- **Impact.** The public page was unreachable for about 2 h 40 min while the laptop was on, on the day of the final review. From 12:25 to 12:30 it ran the GPU image built on 2026-11-20, before OPS-7 and BUG-9: pillow 12.3.0 (advisories), pip 24.0, and starlette, python-dateutil, setuptools and filelock off their locked versions. No result or file was affected.
+- **Cause (most likely).** The containers had been removed (`docker compose down`, or a prune) before the restart. `deploy/README.md` lists `down` as the way to stop and says the site "comes back by itself when Docker Desktop starts again", which is true only while the containers exist. Not proven which command removed them: Docker keeps events only since its own start. The GPU image was never rebuilt after the security fixes (WORKLOG 2026-11-24: "its build is unverified").
+- **Fix.** `docker compose -f deploy/docker-compose.yml up -d` at 12:30: the app container recreated on `whistle-app:cpu` (built 2026-11-26, every package at its locked version), the Tailscale container kept. Checked: healthy, `python tools/repo.py health` UP v1.0.0, the page from all three public relays (HTTP 200), the page in a browser with no console errors, and Encode "HI" through encounter-276 noise at 15 dB, decoded exactly through a public relay (18 of 20 whistles right, repaired); a wrong key reads nothing. `checksums verify` and `check --quick` pass.
+- **Prevention.** Both are records, left for after the v1.0.0 freeze: OPS-14 (`deploy/README.md`: `down` keeps the page off across restarts; say how to bring it back and how to check it after a reboot) and OPS-15 (rebuild the GPU image with the lock file before it is used again; until then deploy with the CPU command only).
+- **Follow-up, 2026-11-29 12:50.** At the owner's request the GPU image was rebuilt from the current `Dockerfile` (download OK'd by the owner): `pip check` clean, all 39 locked packages match `constraints.txt`, and the 22 packages outside the lock (torch's CUDA wheels, triton, pip, wheel) had no OSV advisory. The page now runs on it, on the RTX 5060; the live checks above passed again, and Try it analysed an example with both models on `cuda`. Left of OPS-15: the `deploy/README.md` sentence.
 
 ## INC-001
 

@@ -2,7 +2,7 @@
 
 The single place for what is planned, what is waiting, and what has been done in this project: the message system (WhistleCode), the whistle model (VAE-GMM), the detector paper, the web page and the repository itself. Every change to the project adds a line here ([how](#how-this-log-works)).
 
-**Updated:** 2026-11-28
+**Updated:** 2026-11-29
 
 ## At a glance
 
@@ -12,7 +12,7 @@ The single place for what is planned, what is waiting, and what has been done in
 | Message system (WhistleCode) | v1 built and tested (campaign v1). Second round: R0, R1 and R2 (drift correction, adopted) done; R3 under way (real wobble adopted 2026-11-27: shape AUC 0.914 -> 0.872 on encounter 214) | **WC-R3** shape covertness |
 | Detector paper | A draft exists (`docs/private/Mentor_Review_1.pdf`, never in git); its to-do file is older than the draft | DET-1, DET-2 |
 | Web page and deployment | The page retold as Falsetto (WEB-5, done 2026-11-26): the film drawn from real records in WebGL (Listen, Learn, Speak, Hide, Hear), then Encode, Decode and Record; Try it (Nyx and Delphi) on `model.html`. Self-hosted with Docker and Tailscale, live from `main` (`f5b794e`); `/healthz` and a Docker healthcheck. Audit bugs BUG-2 to BUG-7 and BUG-13 fixed | **WEB-6** done and merged into `main` (`9f91c3b`, 2026-11-27): Listen redrawn, Learn and Speak bolder, Try it back on the page; in v1.0.0; Try it back on the page after Decode (D-028); WEB-4 (hide the API docs, list the routes); WEB-1 static examples are out of date |
-| Engineering | 25 systems in place ([`project/README.md`](project/README.md)): tracker, Definition of Done, review, lint, tests, CI, lock file, releases, monitoring, registers, security. v0.9.0, v0.10.0 and v1.0.0 tagged (CI green on v0.10.0 and v1.0.0); code licensed under Apache 2.0; no pin has a known advisory, and the server image installs exactly the pins. Whole-project audit 2026-11-23 ([`project/AUDIT_2026-11-23.md`](project/AUDIT_2026-11-23.md)): records and numbers sound; 11 bugs recorded | Audit bugs still open: BUG-8, BUG-10 to BUG-12; OPS-10 to OPS-13 |
+| Engineering | 25 systems in place ([`project/README.md`](project/README.md)): tracker, Definition of Done, review, lint, tests, CI, lock file, releases, monitoring, registers, security. v0.9.0, v0.10.0 and v1.0.0 tagged (CI green on v0.10.0 and v1.0.0); code licensed under Apache 2.0; no pin has a known advisory, and the server image installs exactly the pins. Whole-project audit 2026-11-23 ([`project/AUDIT_2026-11-23.md`](project/AUDIT_2026-11-23.md)): records and numbers sound; 11 bugs recorded | Audit bugs still open: BUG-8, BUG-10 to BUG-12; OPS-10 to OPS-13; from INC-003 (page down after a restart, 2026-11-29): OPS-14, OPS-15 |
 | Course | Week 8 of 8. **Won the project expo** on 28 Nov, shown on v1.0.0. The code freeze is still on | Final review on 29 Nov (report and slides, on v1.0.0) |
 
 ## Key dates
@@ -130,6 +130,8 @@ The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
 - [ ] **OPS-11** Tests for the untested modules: `whistlecode/wcode/baseline.py` (behind claim C9), `src/whistlepipe/webexport.py`, `ratecheck.py`, `vaegmm/gates.py`.
 - [ ] **OPS-12** Small fixes from the audit: `CITATION.cff` keyword "covert communication"; `CHANGELOG.md` compare links (`[0.10.0]` before its tag exists, `[0.9.0]` missing); the byte-order mark at the start of `whistlecode/wcode/receiver.py`; the local Windows path in `docs/course/Notes-W-4.md`; format v2 values unchecked by `wcode/config.py validate()`; `release-check` cannot tag a given commit; ruff pinned at 0.3.5 (March 2024).
 - [ ] **OPS-13** WhistleCode's sender and receiver must draw the same slot positions and pitches from NumPy's `Generator` (`wcode/keys.py stream`, `layout.py`), whose output NumPy does not promise to keep across versions, and nothing checks the NumPy version. Record it with the codebook and refuse a mismatch, or derive the draws from SHA-256 as the scrambler does (a format change: after campaign v2).
+- [ ] **OPS-14** From INC-003: `deploy/README.md` says the site comes back by itself when Docker Desktop starts, but not after `docker compose down` (or a prune), which removes the containers: the page then stays off across every restart until `up -d`. Say so in "Everyday commands", add "after a reboot: `docker compose -f deploy/docker-compose.yml ps`; if nothing is listed, `up -d`", and point to `python tools/repo.py health` to confirm. After the v1.0.0 freeze.
+- [ ] **OPS-15** From INC-003: the GPU image `whistle-app:gpu` (built 2026-11-20) predates OPS-7 and BUG-9 (pillow 12.3.0, pip 24.0, four packages off the lock). [DECISION] Until it is rebuilt, deploy with the CPU command only. Rebuild it with `-f deploy/docker-compose.gpu.yml up -d --build` (several GB; needs your OK for the download), check that its packages match `constraints.txt` as `tests/test_deploy.py` assumes, then say in `deploy/README.md` that the GPU image must be rebuilt after a lock change. Rebuilt and live 2026-11-29 (your OK; see Done); left: the `deploy/README.md` sentence, after the freeze.
 
 ## Decided not to do
 
@@ -143,6 +145,11 @@ The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
 ## Done
 
 Newest first. Older history is grouped by stage. Commit hashes are given where the work was committed; an entry's own commit is the one that adds it.
+
+### 2026-11-29
+
+- **Deployment: the page moved to a rebuilt GPU image (OPS-15, at your request, download OK'd)**. `whistle-app:gpu` rebuilt from the current `deploy/Dockerfile` with `constraints.txt` (`docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml build app`, about 7 min): `pip check` clean; all 39 locked packages in the image match the lock (pillow 13.0.0, pip 26.2.2, starlette 1.7.0, setuptools 84.2.1); the 22 outside the lock (torch 2.14.0+cu130, its CUDA wheels, triton 3.8.0, pip, wheel) had no OSV advisory. Live since 12:50 IST with both `-f` files: healthy on the RTX 5060 (`device: cuda`), `repo.py health` UP v1.0.0, HTTP 200 through all three public relays, the page with no console errors, Encode "HI" through encounter-276 noise at 15 dB decoded exactly through a public relay (18 of 20 whistles, repaired; same as on CPU), a wrong key reads nothing, Try it analysed the encounter-191 example with both models (8 s and 5 s). Records: `project/RELEASES.md` ("What is live": image row), `project/INCIDENTS.md` (INC-003 follow-up), OPS-15 progress.
+- **Deployment: public page restored (INC-003, [`project/INCIDENTS.md`](project/INCIDENTS.md#inc-003))**. You reported the Tailscale address would not open. Cause: after the laptop booted (09:45) no `whistle` container existed (removed by an earlier `down` or prune), so Docker Desktop had nothing to restart; at 12:25 the stack was created again with the GPU override, on the stale 20 Nov GPU image (pillow 12.3.0, pip 24.0, packages off the lock). Tailscale was fine (signed in, Funnel on, public DNS on the relays). Fix: `docker compose -f deploy/docker-compose.yml up -d` (app recreated on `whistle-app:cpu`, Tailscale container kept). Checked: healthy, `repo.py health` UP v1.0.0, HTTP 200 through all three public Funnel relays, the page with no console errors, Encode "HI" through encounter-276 noise at 15 dB decoded exactly through a public relay, a wrong key reads nothing; `checksums verify` and `check --quick` pass. No code changed (freeze). Records: `project/INCIDENTS.md` (INC-003), `project/RELEASES.md` ("What is live": image row), new OPS-14 and OPS-15.
 
 ### 2026-11-28
 
