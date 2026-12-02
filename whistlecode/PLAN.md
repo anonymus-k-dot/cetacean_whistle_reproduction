@@ -218,6 +218,58 @@ are unchanged, and with `wobble_scale = 0` the sender is exactly campaign v1's.
 - **Still far from the mark:** 0.872 against encounter 214, where two real encounters score about 0.70 against each other
   (E7). What is left is span and duration, which only a different choice of types can change.
 
+### Limits of the covertness score (2026-12-02, WC-R9)
+
+**What was measured** (`experiments/floors_dev.py`, results in `outputs/floors_dev/`; encounter 214 only, seed 20261202). Each
+side against the real whistles of encounter 214 (2,273 whistles of 110 recordings with any), under E7's conditions, with
+three detectors: E7's features, the network on the whole picture, and the network that sees only the whistle (everything
+else replaced by shuffled noise). Scores at equal loudness (1 dB bands) unless stated. The planned part was written in 8.7
+before the runs; the rows marked + were added after the first scores came in, to explain them (whistle-only network, 1 dB
+matching, real 214 contours played by our sender, the reference of encounter 191). `[DECISION]`
+
+| Side against real 214 (0.50 = cannot be told) | Features (1 dB) | Whistle-only network (1 dB) | Features, 5 dB as E7 | Network, whole picture |
+|---|---|---|---|---|
+| Random halves of the same recordings, the check (+) | 0.502 +/- 0.018 | 0.490 +/- 0.031 | 0.502 | 0.517 |
+| Real whistles of encounter 191 | 0.879 +/- 0.009 | 0.707 +/- 0.012 | 0.862 | 0.833 |
+| Real 214 contours played by our sender (+, perfect shapes) | 0.804 +/- 0.012 | 0.883 +/- 0.010 | 0.824 | 0.900 |
+| Real 191 contours played by our sender | 0.822 +/- 0.006 | 0.868 +/- 0.027 | 0.847 | 0.904 |
+| Whole mixture, with wobble | 0.846 +/- 0.015 | 0.900 +/- 0.010 | 0.859 | 0.921 |
+| Whole mixture, without wobble | not run | not run | 0.871 | 0.906 |
+| Current sender, 191-only voices | not run | not run | 0.890 | 0.903 |
+| **Current sender** | **0.867 +/- 0.013** | **0.905 +/- 0.012** | **0.892** | **0.914** |
+
+- **The test is sound.** Random halves of the same recordings score 0.49-0.52 on every detector. An earlier check, even
+  against odd recordings, scored 0.40-0.47: neighbouring recordings resemble each other, so that check was the wrong one
+  (kept in `score_halves.json`). Background matters, so whole-picture network scores are inflated: the same network with
+  the whistle hidden (`context`) already scores about 0.80 against every side, including real 191 whistles, because
+  recordings and background differ. Read the whistle-only column as what the whistle itself gives away.
+- **Our playing is the main clue, not the shapes.** Perfect 214 shapes played by our sender still score 0.883 with the
+  whistle-only network, against 0.707 for real whistles of another encounter, and 0.905 for the current sender. The
+  codebook's share is at most 0.04 there (0.905 against 0.868 for real contours); the model's voice about 0.03.
+- **What the features see in the playing (14-16 dB; real 214 / real 191 / our perfect shapes / our current sender):**
+  frame-to-frame contour roughness 26.5 / 26.0 / 20.3 / 20.7 Hz, loudness depth 10.9 / 8.7 / 7.9 / 8.1 dB, loudness
+  roughness 3.5 / 2.8 / 2.5 / 2.5 dB. The contour roughness is the clear one: both real encounters agree and every
+  version we play is smoother. Loudness is also smoother, but the two real encounters differ there too. Harmonic levels
+  agree for our shapes (`diagnostics.json`).
+- **The shapes matter for the shape-only features:** at equal loudness, shape features alone score 0.862 for the current
+  sender, 0.777 for the whole mixture with wobble, 0.739 for real 191 contours, 0.716 for perfect 214 shapes and 0.680
+  for real 191 whistles. So the codebook costs about 0.085-0.12 by shape features, but the playing costs more.
+- **Two encounters already differ.** Real 191 against real 214 scores 0.862 (features, 5 dB), and the halves of encounter
+  214 by time 0.708, so the 0.892 of the current sender is mostly not "fakeness" alone.
+  (its halves by time are in `diagnostics.json`). Encounter 276 is not touched here, so whether E7's mark (0.75) is reachable with encounter-191 material is unknown.
+- **The voices from encounter 214 in the sender make no measurable difference:** 0.890 with voices from 191 only, 0.892
+  deployed (features, 5 dB).
+- **EXP-021's 0.872 was measured on 80 recordings and 24 messages.** The larger sample gives 0.892 +/- 0.010 (E7's
+  conditions), so the score moves by about 0.02 with the sample, comparable to the 0.03 adoption threshold.
+- **A flaw in E7's conditions:** its 5 dB SNR bands leave our whistles about 8 dB louder than the real ones (median 19
+  against 11 dB), which raises the score of the current sender by 0.025 (0.892 against 0.867). The frozen mark and definition are
+  unchanged; this is reported here so that campaign v2's E7 result can be read with it.
+- **Against encounter 191, the model's own encounter:** current sender 0.951, real 214 shapes played by us 0.910, real
+  191 contours played by us 0.891, against 0.844 for real 214 whistles (features, 5 dB; a 0.517 check for random halves).
+
+**Order that follows `[DECISION]`:** the playing (WC-R15) first, the codebook (WC-R10) next. The first target is that real
+214 shapes played by the sender score near the cross-encounter level (whistle-only 0.71) instead of 0.883.
+
 ## 1. The idea
 
 A text message is turned into a sequence of synthetic false killer whale whistles. The sequence is sent through an underwater channel, and a receiver turns the whistles back into the exact text.
@@ -744,6 +796,27 @@ Definitions `[DECISION]` (added the same day, after the R1 review, and before an
   - **Reported:** the share accepted among coded data whistles detected in encounter-276 noise at each campaign SNR, beside the share among real encounter-276 whistles.
   - **Difference from theirs:** their noise class also held music and boat noise. This one holds only what the sea recordings contain.
 
+**Added 2026-12-02 (WC-R9), before any run of it** (reported only; no pass mark and no adoption rule is added or changed;
+[D-033](../project/DECISIONS.md#d-033)). E7's classifier sees 14 hand-made features. Development now also uses a stronger
+detector and measures what limits the score, with `experiments/floors_dev.py`, on encounter 214 only:
+
+- **Stronger detector `[DECISION]`:** a small neural network on a spectrogram patch of each whistle, 2-20 kHz by 0.64 s, in
+  decibels above each frequency bin's median level (which removes the steady colour of the sea), trained and tested on the
+  same signal-to-noise bands and the same recording-disjoint halves as E7: 5 splits, fixed training settings. E7's own
+  classifier is scored on the same whistles.
+- **Context control:** the same network on patches whose whistle and harmonics are replaced by noise drawn from the same
+  patch, so the score left is background and neighbouring sounds, not the whistle.
+- **Sides, each against real encounter-214 whistles (all 124 recordings):**
+  - real whistles of encounter 191 (40 recordings): two real encounters;
+  - real encounter-191 contours played by our sender in the data slots: what a perfect shape model would score;
+  - whole-mixture samples (tau 1, components by weight, no codebook), with and without real wobble: the model's voice;
+  - the current sender, and the same with recorded voices from encounter 191 only. The realism library holds voices from
+    both encounters, so the current sender shares material with the real side;
+  - a check that is not a result: real whistles of even against odd recordings, which should score near 0.5.
+- **Coded whistles:** 24 messages per SNR at 15 and 20 dB of encounter-214 noise (twice EXP-021's), seed 20261202.
+- **What is read off:** real 191 against 214 is roughly the floor a better model cannot pass; contours above that is the
+  rendering's share; the mixture above the contours is the model's; the current sender above the mixture is the codebook's.
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1042,3 +1115,9 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   - Each drawn data shape now gets a real encounter-191 whistle's wobble (`[realism] wobble_*`, `build-wobble`). Shape AUC
     0.914 -> 0.872, 49 of 50 messages at 10 dB (was 50). The epoch-150 voice scored 0.920 and its codebook failed
     verification; not adopted. Details under "Real wobble" at the top of this plan.
+- **2026-12-02, WC-R9 (limits of the covertness score; nothing adopted or changed in the sender):**
+  - New `experiments/floors_dev.py`, a stronger detector (spectrogram network) beside E7's classifier, and the sides and
+    controls in section 8.7 "Added 2026-12-02" (reported only).
+  - Our playing, not the shapes, is the main clue: perfect 214 shapes played by the sender score 0.883 (whistle-only network)
+    against 0.707 for real whistles of another encounter. The order becomes WC-R15 (playing), then WC-R10 (codebook).
+    Details under "Limits of the covertness score" at the top of this plan.

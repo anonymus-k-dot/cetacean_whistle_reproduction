@@ -2,18 +2,18 @@
 
 The single place for what is planned, what is waiting, and what has been done in this project: the message system (WhistleCode), the whistle model (VAE-GMM), the detector paper, the web page and the repository itself. Every change to the project adds a line here ([how](#how-this-log-works)).
 
-**Updated:** 2026-11-29
+**Updated:** 2026-12-02
 
 ## At a glance
 
 | Area | Where it stands | Next |
 |---|---|---|
 | Whistle model (VAE-GMM) | Complete. Dataset built; model V1 trained to epoch 150; Gaussian mixtures for epochs 101 and 150; paper evaluation done on both checkpoints (epoch 150: REP-1, 2026-11-27, plus Fig. 11's scores, Table 2 and Figs. 13-14 at K = 3,000 only, and Table 4's prior-sampling row) | Nothing required |
-| Message system (WhistleCode) | v1 built and tested (campaign v1). Second round: R0, R1 and R2 (drift correction, adopted) done; R3 under way (real wobble adopted 2026-11-27: shape AUC 0.914 -> 0.872 on encounter 214) | **WC-R3** shape covertness |
+| Message system (WhistleCode) | v1 built and tested (campaign v1). Second round: R0, R1 and R2 (drift correction, adopted) done; R3 under way (real wobble adopted 2026-11-27: shape AUC 0.914 -> 0.872 on encounter 214). Goal set by the owner on 2026-12-02: the best results the system can reach, and proof against rebuilt rivals, before any paper ([D-033](project/DECISIONS.md#d-033)). WC-R9 done: our playing, not the shapes, is the main clue (EXP-030) | **WC-R15** how whistles are played, then WC-R10 |
 | Detector paper | A draft exists (`docs/private/Mentor_Review_1.pdf`, never in git); its to-do file is older than the draft | DET-1, DET-2 |
 | Web page and deployment | The page retold as Falsetto (WEB-5, done 2026-11-26): the film drawn from real records in WebGL (Listen, Learn, Speak, Hide, Hear), then Encode, Decode and Record; Try it (Nyx and Delphi) on `model.html`. Self-hosted with Docker and Tailscale, live from `main` (`f5b794e`); `/healthz` and a Docker healthcheck. Audit bugs BUG-2 to BUG-7 and BUG-13 fixed | **WEB-6** done and merged into `main` (`9f91c3b`, 2026-11-27): Listen redrawn, Learn and Speak bolder, Try it back on the page; in v1.0.0; Try it back on the page after Decode (D-028); WEB-4 (hide the API docs, list the routes); WEB-1 static examples are out of date |
-| Engineering | 25 systems in place ([`project/README.md`](project/README.md)): tracker, Definition of Done, review, lint, tests, CI, lock file, releases, monitoring, registers, security. v0.9.0, v0.10.0 and v1.0.0 tagged (CI green on v0.10.0 and v1.0.0); code licensed under Apache 2.0; no pin has a known advisory, and the server image installs exactly the pins. Whole-project audit 2026-11-23 ([`project/AUDIT_2026-11-23.md`](project/AUDIT_2026-11-23.md)): records and numbers sound; 11 bugs recorded | Audit bugs still open: BUG-8, BUG-10 to BUG-12; OPS-10 to OPS-13; from INC-003 (page down after a restart, 2026-11-29): OPS-14, OPS-15 |
-| Course | Week 8 of 8. **Won the project expo** on 28 Nov, shown on v1.0.0. The code freeze is still on | Final review on 29 Nov (report and slides, on v1.0.0) |
+| Engineering | v1.0.0 tagged. All 503 local tests passed on `1e22305`. The December audit verified the final exact-decode count and corrected its failure breakdown. [Engineering systems](project/README.md) · [December audit](project/AUDIT_2026-12-01.md) | BUG-14 to BUG-22 from this review. Earlier open work includes BUG-8, BUG-10 to BUG-12 and OPS-10 to OPS-15. |
+| Course | Week 8 of 8. **Won the project expo** on 28 Nov, shown on v1.0.0. The code freeze ended on 2 Dec ([D-033](project/DECISIONS.md#d-033)) | Final review on 29 Nov (report and slides, on v1.0.0) |
 
 ## Key dates
 
@@ -43,6 +43,7 @@ Only you can do these.
 - [x] **YOU-15** Commit WEB-6 on the branch `web-scene-v2` and merge it into `main` before the v1.0.0 freeze (29 Nov), with the commands Claude gave on 2026-11-27. Until then the live page shows the branch's working tree: the Docker container serves this folder as it is. Done 2026-11-27: committed `0abb2b3`, merged into `main` as `9f91c3b`, pushed (the first attempt skipped `git add`, so nothing was committed until the second).
 - [ ] **YOU-14** Choose the project's final name (Falsetto is temporary, D-024). Then rename the GitHub repository, whose name still says "reproduction": Settings → General → Repository name, or `gh repo rename <name>` (GitHub forwards the old address). Then `git remote set-url origin https://github.com/anonymus-k-dot/<name>.git`, and ask Claude to update the links and the places D-024 lists.
 - [x] **YOU-16** After committing WC-R3, restart the server so the page's Encode uses the sender with real wobble (D-032): `docker compose -f deploy/docker-compose.yml restart app`, then the deployment checklist in `project/RELEASES.md`. `whistlecode/outputs/realism/wobble.npz` is already built on this laptop.
+- [ ] **YOU-17** Find a speaker and hydrophone, and a pool or tank with no animals nearby, for the water test (WC-R14). Needed only after WC-R13.
 - [x] **YOU-9** Delete the three local branches already merged into `main`: `git branch -d preprocessing-v2c-multi-encounter vaegmm-colab-training vaegmm-training`. Optionally the two merged remote ones: `git push origin --delete preprocessing-v2c-multi-encounter vaegmm-training`.
 
 ### Bugs
@@ -66,6 +67,18 @@ Found by the audit of 2026-11-23; details, places and fixes in `project/AUDIT_20
 - [ ] **BUG-12** (low, web) `web/serve.py` (local only) fails with an unhandled error on the header `Range: bytes=-`.
 - [x] **BUG-13** (low, web) Job folders can be pruned out of order, once `keep_jobs` folders exist. WhistleCode (`wcode/web.py` `Jobs._prune`) sorts folders by name, and two jobs made in the same second differ only in their random suffix, so the newer one can go first (found 2026-11-24 by a new test). Try it (`server.py` `Jobs._prune`) sorts a folder whose upload is still being copied, not yet a job, as the oldest, so a job submitted meanwhile can delete it, and the upload's job then fails. Fixed 2026-11-24: both servers prune through `guard.JobFolders`, in the order the folders were made, and keep a folder that is not a job yet for 10 minutes.
 
+Findings from the [1 December audit](project/AUDIT_2026-12-01.md) follow. The report includes evidence and suggested changes for each.
+
+- [ ] **BUG-14** (high, research results) Replay the 31 failed final messages using the frozen receiver. Three published frame-start misses are header failures.
+- [ ] **BUG-15** (high, preprocessing) Resume S2 with a different S1 channel selection. The run reuses the old channel and reports the new configuration.
+- [ ] **BUG-16** (high, VAE) Resume an interrupted run on a different image dataset with the same training spec. Training completes with the original dataset recorded.
+- [ ] **BUG-17** (high, campaign records) A code-only change passes the campaign resume check. The empty-recording and covertness commands can replace frozen evidence in the same directory.
+- [ ] **BUG-18** (medium, retained data) With the five archived raw encounters removed, `list-sets`, selection of `val5`, and `validate-dataset` stop at missing encounter 279.
+- [ ] **BUG-19** (medium, web) Concurrent submissions on either server can each observe the last available queue slot and all be admitted.
+- [ ] **BUG-20** (medium, web) With retention full, queuing a sea simulation on the oldest send can prune its audio before the worker reads it.
+- [ ] **BUG-21** (medium, cluster) The bundle includes the two-model configuration but packs only Nyx. Delphi is unavailable on the node.
+- [ ] **BUG-22** (medium, preprocessing) Both `--first s8` and `--first s9` are accepted and then fail in the prior-stage loader.
+
 ### WhistleCode, second round
 
 The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
@@ -77,7 +90,7 @@ The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
   - read the four open-access papers and the seven with no abstract;
   - re-check the novelty statement.
 - [x] **WC-R2** Doppler and clock-drift correction in the receiver. Develop on encounter 214 only.
-- [ ] **WC-R3** Shape covertness: find what gives the shapes away, try the epoch-150 voice (Delphi), tau and codebook choice. Shape AUC is 0.944 against a mark of 0.75. 2026-11-27: diagnosed, real wobble adopted (0.914 -> 0.872 on encounter 214), epoch-150 voice not adopted. Left: span and duration, the clues that remain (codebook selection). **Next.**
+- [ ] **WC-R3** Shape covertness: find what gives the shapes away, try the epoch-150 voice (Delphi), tau and codebook choice. Shape AUC is 0.944 against a mark of 0.75. 2026-11-27: diagnosed, real wobble adopted (0.914 -> 0.872 on encounter 214), epoch-150 voice not adopted. Left: span and duration, the clues that remain (codebook selection), carried on as WC-R10 (2026-12-02).
 - [x] **WC-R3a** A lead from the 2026-11-23 audit: 2,796 of the 3,000 mixture components have fewer than 65 members (the latent size is 64), and the codebook accepts components with 32, so each symbol's samples vary in at most 31 directions, narrowed again by tau 0.5. Compare the spread of real whistles assigned to each codebook component with the spread of its samples (`project/AUDIT_2026-11-23.md`). Checked 2026-11-27 in WC-R3 (EXP-021): not the main cause; within each type the spread of duration and span matches the real members, but real members wobble more.
 - [ ] **WC-R4** Baselines and listeners: matched-filter modem, listening test (needs YOU-5), whistle-against-noise classifier, likelihood under the species model, ECSM3 if its definition can be found.
 - [ ] **WC-R5** In-air test between two laptops (20 messages at 2 m; also 1 m and 4 m).
@@ -92,7 +105,14 @@ The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
   - C4 "never accepts a false message": state what was measured (0 in 7,900; 95 % bounds 0.08 % and 0.6 %) and the design's worst case, up to 384 CRC-16 checks per decode, about 0.6 % per decode of noise;
   - `THREAT_MODEL.md` "What may be said today": the timing passes only on its own, not inside sea noise (C6 failed);
   - README "a fresh sample ... no shape repeats exactly": the samples are tempered (tau 0.5), and a whistle that fails its self-check falls back to its type's mean shape.
-- [ ] **WC-R8** Write-up and review slides.
+- [ ] **WC-R8** Write-up and review slides. Postponed 2026-12-02 at the owner's request, until WC-R9 to WC-R13 show what the system can reach.
+- [x] **WC-R9** Stronger detector, and the limits it shows (encounter 214 only; `whistlecode/experiments/floors_dev.py`). A neural network that sees the spectrogram, beside E7's classifier; scored against real encounter-214 whistles: real encounter-191 whistles, real contours through our sender, whole-mixture samples, and the current sender. It shows how much of the gap is the codebook, the model's voice, the rendering, or unavoidable. Done 2026-12-02 (EXP-030): the rendering is the main part.
+- [ ] **WC-R15** How whistles are played: give our tones the amplitude and frequency roughness of real whistles at the same SNR, measured with real 214 shapes played by the sender (perfect shapes, so only the playing is tested). Target: whistle-only network score near the cross-encounter level (0.71) instead of 0.883. Sender rule of PLAN.md 8.7 for adoption. **Next.**
+- [ ] **WC-R10** Codebook with many shapes per symbol, mixed to match real whistles in length and span, instead of 16 shapes that hold 1.3 % of the mixture's weight. Adopted only under the sender rule of PLAN.md 8.7.
+- [ ] **WC-R11** Receiver that scores all 64 choices of a slot straight from the spectrogram, and a code that uses those probabilities. Receiver rule of 8.7.
+- [ ] **WC-R12** Echo-aware reading, and fewer cover whistles where the noise already holds whistles (rhythm inside noise).
+- [ ] **WC-R13** Rivals on the same test bench, with the same noise, messages, detectors and tuning effort: Ahn *et al.* 2020 (groups of real whistles), Bilal *et al.* 2026 (a watermark in false killer whale whistles), the matched-filter modem of WC-R4, and one embedding scheme. Needs YOU-2.
+- [ ] **WC-R14** Water test: speaker and hydrophone in a pool or tank with no animals nearby (needs YOU-17). After WC-R5's in-air test.
 
 ### Detector paper
 
@@ -116,6 +136,7 @@ The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
 
 ### Repository housekeeping
 
+- [x] **OPS-16** Audit the v1.0.0 checkout and verify the research records. Completed 1 December on `1e22305`.
 - [x] **OPS-1** Decide which untracked files in `docs/` go into git: the week 1-2 notes, the training-plan PDF, the review slides, and the detector draft. Decided: all but the draft, in `docs/course/` (D-020).
 - [x] **OPS-2** Keep `docs/Whistle extraction.pdf` out of git: it is a published Elsevier paper, and the repository is public. Now in the ignored `docs/private/`.
 - [x] **OPS-3** Engineering systems for a one-owner, one-engineer team (`project/README.md`).
@@ -145,6 +166,16 @@ The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
 ## Done
 
 Newest first. Older history is grouped by stage. Commit hashes are given where the work was committed; an entry's own commit is the one that adds it.
+
+### 2026-12-02
+
+- **WhistleCode (WC-R9 done, EXP-030, D-034)**: the limits of the covertness score, on encounter 214 only (new `whistlecode/experiments/floors_dev.py`, 12 new tests in `whistlecode/tests/test_wc_floors.py`; nothing in the sender or receiver changed). A stronger detector (a network on the spectrogram) was built beside E7's classifier, with controls: two random halves of the same recordings score 0.49-0.52 on every detector, so the test is sound; a first check (even against odd recordings) was wrong because neighbouring recordings resemble each other. Against the real whistles of encounter 214 at equal loudness (1 dB bands): current sender 0.867 (features) / 0.905 (network that sees only the whistle); perfect 214 shapes played by the sender 0.804 / 0.883; real 191 contours played by the sender 0.822 / 0.868; whole mixture with wobble 0.846 / 0.900; real 191 whistles 0.879 / 0.707. **Our playing, not the shapes, is the main clue:** the tones are too smooth, most clearly in contour roughness (20-23 Hz in every version we play against 26.0-26.5 Hz in both real encounters), and in loudness against encounter 214. The codebook costs 0.085-0.12 by shape features and at most 0.04 by the network. Corrections to what was reported earlier in the day: the codebook's share is not about 0.03 in general; the 0.872 of EXP-021 was on 80 recordings and 24 messages, and the larger sample gives 0.892 (E7's conditions); the 5 dB bands leave our whistles about 8 dB louder, which adds about 0.025 (0.892 against 0.867). The voices of encounter 214 in the sender make no measurable difference (0.890 without them). New WC-R15 before WC-R10. Records: `whistlecode/PLAN.md` ("Limits of the covertness score", revision history), EXP-030, D-034, `project/TRACEABILITY.md`.
+
+- **Records (goal and freeze)**: the owner asked for the best results the system can reach, and proof that it could be the best, before any paper; then for the code freeze to end and the stronger covertness test to start. Recorded as [D-033](project/DECISIONS.md#d-033). New to-dos WC-R9 to WC-R14 and YOU-17; WC-R8 postponed; `project/DECISIONS.md`, `project/EXPERIMENTS.md` (EXP-030, running), `whistlecode/PLAN.md` (8.7, "Added 2026-12-02").
+
+### 2026-12-01
+
+- **Repository audit (OPS-16).** Reviewed the project at `1e22305`, checked both suites and the saved campaign, and recorded BUG-14 to BUG-22 in this log and [the audit report](project/AUDIT_2026-12-01.md). Added the report to `docs/INDEX.md` and the replay to `project/TRACEABILITY.md`.
 
 ### 2026-11-29
 

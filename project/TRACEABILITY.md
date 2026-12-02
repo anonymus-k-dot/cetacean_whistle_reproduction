@@ -118,6 +118,7 @@ All campaign-v1 numbers come from one frozen run (git `ea18d032`, config `5576d7
 |---|---|---|
 | Verdicts against the pass marks | **`whistlecode/paper/tables/t0_verdicts.csv`** | EXP-018 |
 | E1 100 %; final run 84.5 % (97 % under 60 data whistles) | **`t1_clean_final.csv`**, **`t1b_final_by_size.csv`** | EXP-018 |
+| 2026-12-01 audit of EXP-018, final 200 messages. Exact decodes 169. Replayed failures by stage were 1 frame, 6 header and 24 payload. The published row lists 4, 3 and 24. | [Frozen-track replay and affected message indices](AUDIT_2026-12-01.md#replay-of-the-final-failures) | OPS-16, BUG-14 |
 | Success against SNR (and the chirp baseline) | **`t2_snr_sweep.csv`**, **`figures/fig_success_vs_snr.png`** | EXP-018 |
 | Sea: range, Doppler, random sea | **`t3a_range.csv`**, **`t3b_doppler.csv`**, **`t3c_random_sea.csv`**, **`figures/fig_sea.png`** | EXP-018 |
 | Latent variation tau | **`t4_tau.csv`** | EXP-018 |
@@ -128,6 +129,7 @@ All campaign-v1 numbers come from one frozen run (git `ea18d032`, config `5576d7
 | Normal conditions: 90 / 90 (214), 87 / 90 (276) | `whistlecode/outputs/e2e_*`; summary in **`whistlecode/PLAN.md`** ("Normal conditions proved") | EXP-015 |
 | SNR gap 22.3 dB (214), 25.3 dB (276) | `whistlecode/outputs/snr_inband/results.json`; summary in **`PLAN.md`** 8.7 | EXP-019 |
 | R2: Doppler 49-50 / 50; random sea 18 / 42 / 39 of 50; adoption 10 / 50 / 49 / 50 | `whistlecode/outputs/drift_dev/`; summary in **`PLAN.md`** ("Drift correction") | EXP-020 |
+| WC-R9 (encounter 214): current sender 0.892 (E7's conditions) / 0.867 (1 dB) / 0.905 (whistle-only network); perfect 214 shapes played by the sender 0.883; real 191 whistles 0.862 / 0.707; random halves 0.49-0.52 | `whistlecode/outputs/floors_dev/score_*.json` (laptop only); summary in **`PLAN.md`** ("Limits of the covertness score") | EXP-030 |
 | R3: shape AUC 0.914 (v1 sender) -> 0.872 (real wobble) against encounter 214; 49 / 50 at 10 dB; epoch-150 voice 0.920, codebook worst pair 2.3 % | `whistlecode/outputs/shape_dev/`, `outputs/codebook_epoch150/codebook.json`; summary in **`PLAN.md`** ("Real wobble") | EXP-021 |
 
-**Gap:** the records of EXP-015, EXP-019, EXP-020 and EXP-021 are only on the project laptop (`whistlecode/outputs/` is not in git). OPS-5 copies their summaries (a few kB of JSON) into `whistlecode/paper/records/`, so every reported number has a record in git.
+**Gap:** the records of EXP-015, EXP-019, EXP-020, EXP-021 and EXP-030 are only on the project laptop (`whistlecode/outputs/` is not in git). OPS-5 copies their summaries (a few kB of JSON) into `whistlecode/paper/records/`, so every reported number has a record in git.
