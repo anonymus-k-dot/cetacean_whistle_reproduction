@@ -128,7 +128,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-034
 
-**After WC-R9, the way whistles are played is improved before the codebook** (EXP-030). *Why:* perfect 214 shapes played by the sender score 0.883 with the whistle-only network, against 0.707 for real whistles of another encounter, and the current sender 0.905: most of the detectable difference is in the playing (too smooth in amplitude and frequency), at most 0.04 in the codebook. *Alternative:* the many-shape codebook first, whose shape-feature gain is larger (0.862 to 0.777-0.739) but which cannot lower a detector that reads the playing. *Consequence:* new to-do WC-R15 before WC-R10; its target and test are stated in `whistlecode/PLAN.md` ("Limits of the covertness score"). The E7 mark (0.75) and its definition stay as frozen.
+**After WC-R9, the way whistles are played is improved before the codebook** (EXP-030). *Why:* perfect 214 shapes played by the sender score 0.883 with the whistle-only network, against 0.707 for real whistles of another encounter, and the current sender 0.905: most of the detectable difference is in the playing (too smooth in amplitude and frequency), at most 0.04 in the codebook. *Alternative:* the many-shape codebook first, whose shape-feature gain is larger (0.862 to 0.777-0.739) but which cannot lower a detector that reads the playing. *Consequence:* new to-do WC-R15 before WC-R10; its target and test are stated in `whistlecode/PLAN.md` ("Limits of the covertness score"). The E7 mark (0.75) and its definition stay as frozen. *Update, same day:* EXP-030 does not separate our synthesis from the missing sea channel (echoes) or from contours tracked twice, so WC-R15 starts by separating these.
 
 ## Page and deployment
 

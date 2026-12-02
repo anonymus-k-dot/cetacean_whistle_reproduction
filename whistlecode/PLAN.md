@@ -267,6 +267,15 @@ matching, real 214 contours played by our sender, the reference of encounter 191
 - **Against encounter 191, the model's own encounter:** current sender 0.951, real 214 shapes played by us 0.910, real
   191 contours played by us 0.891, against 0.844 for real 214 whistles (features, 5 dB; a 0.517 check for random halves).
 
+- **Correction, same day: what "our playing" may include.** The test shows that the difference does not come from the choice
+  of shapes. It does not show that the synthesis causes it. Three causes are not separated yet: (1) our synthesis is too
+  smooth; (2) real whistles reached the hydrophone through the sea, with echoes, while ours were added to the noise with no
+  sea channel (`through_channel` without `sea`); (3) the "perfect" shapes are contours the detector had already tracked and
+  smoothed once, so playing and tracking them again smooths them twice. If (2) is large, part of the gap is made by the
+  simulation and would shrink in real water. WC-R15 starts by separating the three.
+- **Lineage:** the collected rows have a `record_*.json`; the `score_*.json` files do not carry the script's hash, and the
+  scoring code gained options (whistle-only, 1 dB matching) between runs.
+
 **Order that follows `[DECISION]`:** the playing (WC-R15) first, the codebook (WC-R10) next. The first target is that real
 214 shapes played by the sender score near the cross-encounter level (whistle-only 0.71) instead of 0.883.
 
