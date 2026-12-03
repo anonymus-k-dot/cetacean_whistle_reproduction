@@ -4,6 +4,10 @@ Notable changes to this project, release by release. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- **Two sender options for how whistles are played** (WC-R15, D-035): `[realism] jitter_hz` (random pitch jitter per frame on every synthesized whistle) and `[realism] data_voices` (`"steady"` or `"all"` recorded voices for data whistles). Both are off, so the sender and the page play exactly as before. Jitter of 5 Hz made whistles harder for a strong detector to spot on the development test but failed the frozen adoption rule, so it is not switched on.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

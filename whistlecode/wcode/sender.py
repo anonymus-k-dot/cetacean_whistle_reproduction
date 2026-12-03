@@ -16,6 +16,7 @@ All the randomness comes from the key and nonce, so the same message, key and no
 """
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 import numpy as np
@@ -136,9 +137,10 @@ class Sender(transmitter.Transmitter):
         cfg, lib = self.cfg, self.library
         fs, amp = int(cfg["synth"]["fs_hz"]), float(cfg["sender"]["data_amplitude"])
         fade = float(cfg["realism"]["edge_fade_ms"])
-        steady = np.flatnonzero(lib.steady)
+        steady = np.flatnonzero(lib.steady) if cfg["realism"]["data_voices"] == "steady" else np.arange(len(lib.env_db))
         if not len(steady):
             raise realism.RealismError("the realism library has no steady voices for data whistles")
+        jitter = float(cfg["realism"]["jitter_hz"])
         d_on = np.array([d.slot.start_s for d in data])
         d_off = d_on + np.array([d.contour.n_frames * d.contour.hop_s for d in data])
         d_fc = np.array([d.fc_hz for d in data])
@@ -158,6 +160,8 @@ class Sender(transmitter.Transmitter):
                 counts[state] += 1
                 record[i] = PlayedCover(int(cv.bank_index), float(cv.start_s), float(fc), int(state))
                 contour, start = Contour(centred(f), self.bank.hop_s), cv.start_s
+            if jitter > 0:                          # WC-R15: real whistles are rougher, frame to frame, than a smooth tone
+                contour = dataclasses.replace(contour, offset_hz=contour.offset_hz + rng.normal(0.0, jitter, contour.n_frames))
             w = synth.voiced_whistle(contour, fc, lib.env_db[v], lib.h2_db[v], lib.h3_db[v], who.tone_db, fade, fs)
             _add(x, lead + start, level * w, fs)
         order = np.argsort(d_on)

@@ -97,6 +97,9 @@ min_members           = 8          # [DECISION] with fewer real shapes than this
 wobble_scale          = 1.0        # [DECISION] each drawn data shape gets a real whistle's contour minus its cubic fit, times this, before the self-check; 0 = campaign v1's sender. Encounter 214: shape AUC 0.914 -> 0.872, 49 of 50 messages at 10 dB (was 50)
 wobble_encounter      = 191        # [DECISION] the encounter that trained the VAE: never noise, never the real side of a covertness test
 wobble_length_ratio   = [0.8, 1.25]   # [DECISION] the real whistle's length is within these multiples of the shape's
+# playing (WC-R15): frame-to-frame roughness and the voices of data whistles; both off = the sender of D-032
+jitter_hz             = 0.0        # [DECISION] random pitch jitter, Hz rms per frame, added to every synthesized whistle (data and cover); 0 = none, no draws
+data_voices           = "steady"   # [DECISION] "steady": data whistles use voices that stay above steady_floor_db; "all": any voice, as cover whistles
 # real voices: loudness patterns and harmonics of clean recorded whistles
 voice_min_snr_db      = 20.0       # [DECISION] median level of the whistle above the noise in its frequency bin
 voice_frame_snr_db    = 10.0       # [DECISION] at least 90 % of its frames reach this level

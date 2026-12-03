@@ -43,6 +43,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 | [D-028](#d-028) | 2026-11-26 | Try it, with its model selector (Nyx, Delphi), is back on the page as section 08, after Decode; `model.html` leads there | in force; merged into `main` 2026-11-27 (`9f91c3b`), in v1.0.0 |
 | [D-029](#d-029) | 2026-11-27 | Fig. 11's clustering scores are computed for Delphi (epoch 150) at K = 3,000 only; no fits at other K | in force |
 | [D-030](#d-030) | 2026-11-27 | Table 2 is computed for Delphi (epoch 150) at K = 3,000 only; the Inception-V3 and VGG-16 weights are downloaded | in force |
+| [D-035](#d-035) | 2026-12-03 | Pitch jitter (5 Hz) is not adopted: it fails the frozen sender rule, although it helps on the fair development test | in force |
 | [D-034](#d-034) | 2026-12-02 | After WC-R9, the way whistles are played (WC-R15) is improved before the codebook (WC-R10) | in force |
 | [D-033](#d-033) | 2026-12-02 | The code freeze ends; best results and proof against rebuilt rivals come before any paper; a stronger detector is added to development | in force |
 | [D-032](#d-032) | 2026-11-27 | Real frequency wobble is adopted in the sender (WC-R3); the epoch-150 voice is not | in force |
@@ -129,6 +130,10 @@ Project-level choices: what was decided, why, what else was considered, and what
 ### D-034
 
 **After WC-R9, the way whistles are played is improved before the codebook** (EXP-030). *Why:* perfect 214 shapes played by the sender score 0.883 with the whistle-only network, against 0.707 for real whistles of another encounter, and the current sender 0.905: most of the detectable difference is in the playing (too smooth in amplitude and frequency), at most 0.04 in the codebook. *Alternative:* the many-shape codebook first, whose shape-feature gain is larger (0.862 to 0.777-0.739) but which cannot lower a detector that reads the playing. *Consequence:* new to-do WC-R15 before WC-R10; its target and test are stated in `whistlecode/PLAN.md` ("Limits of the covertness score"). The E7 mark (0.75) and its definition stay as frozen. *Update, same day:* EXP-030 does not separate our synthesis from the missing sea channel (echoes) or from contours tracked twice, so WC-R15 starts by separating these.
+
+### D-035
+
+**Pitch jitter is not adopted in the sender** (WC-R15, EXP-034, EXP-035). Jitter of 5 Hz per frame, chosen by the rule set beforehand, lowered the fair development test (through the sea, against quiet real whistles, whistle-only network) from 0.754 to 0.716, but on the deployed sender E7's AUC moved only from 0.872 to 0.870, where the sender rule of PLAN.md 8.7 needs 0.842 or less (49 of 50 messages kept). *Why the rule decides:* it was frozen before the second round, and changing it after a failure would move a goalpost (D-010). *Consequence:* `[realism] jitter_hz` stays 0 and `data_voices` "steady"; the options stay in the code, off, to be tried again with the many-shape codebook (WC-R10), which aims at the clues the rule's test reads first (duration, span).
 
 ## Page and deployment
 

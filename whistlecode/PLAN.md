@@ -378,6 +378,38 @@ past the 0.05 set beforehand. Against all reference whistles 0.745 +/- 0.086 (0.
 **Next:** a synthesis fix aimed at those three (finer pitch jitter, the loudness fade, steeper slopes), judged on that test
 with real 214 contours, then the quiet gap (cover whistles that overlap data whistles), then WC-R10.
 
+### The synthesis fix (2026-12-03, WC-R15 fourth step): helps on the fair test, not adopted
+
+**What was built:** two sender options, `[realism] jitter_hz` (random pitch jitter per frame on every synthesized whistle) and
+`[realism] data_voices` (`"steady"` or `"all"`), both off; with both off the sender reproduced EXP-031's sea-test whistles
+exactly (295 of 295). Design, variants, choice rule and adoption path in 8.7, written before the runs.
+
+**Development test** (EXP-034, `experiments/fix_dev.py`): EXP-031's pool and messages through the sea, against the quiet
+reference whistles; whistle-only network / features, 1 dB matching.
+
+| Variant | Whistle-only network | Features |
+|---|---|---|
+| Both off (EXP-031's rows, scored again) | 0.765 +/- 0.052 | 0.623 |
+| Jitter 5 Hz | **0.716 +/- 0.038** | 0.570 |
+| Jitter 10 Hz | 0.728 +/- 0.051 | 0.562 |
+| All voices | 0.755 +/- 0.050 | 0.580 |
+| Jitter 5 Hz and all voices | 0.716 +/- 0.048 | 0.587 |
+| Jitter 10 Hz and all voices | 0.747 +/- 0.056 | 0.595 |
+
+- **Chosen by the rule: jitter 5 Hz**, 0.038 below the baseline set beforehand (0.754), features 0.053 better. It ties with
+  jitter 5 Hz and all voices on the network and wins on the features.
+- **The same rows score 0.754 in EXP-032 and 0.765 here:** the network's training on the GPU is not exactly repeatable, so
+  each score carries about +/- 0.01 from that alone, besides the spread over splits.
+- **All voices fixes the loudness fade** (-3.1 dB against -3.5 real; -2.5 with steady voices) but not the network's score.
+- **Jitter barely changes the measured contour roughness** (23.1 to 23.2 Hz at 5 Hz, 24.2 at 10 Hz; real 25.9): the
+  detector's tracker smooths most of it away, yet the network's score falls.
+
+**Adoption check** (EXP-035, `fix_dev.py adopt j5`, the sender rule of 8.7 on the deployed sender): E7's AUC against
+encounter-214 whistles **0.870 +/- 0.018** against the deployed sender's 0.872 (needed: 0.842 or less); 49 of 50 messages
+exact at 10 dB (deployed 49), no wrong text. **Not adopted** ([D-035](../project/DECISIONS.md#d-035)); `jitter_hz` stays 0.
+The rule's test (E7's features, no sea, all real whistles, the codebook's shapes) reads duration, span and loudness
+roughness first, which jitter does not touch; the many-shape codebook (WC-R10) is aimed at those.
+
 ## 1. The idea
 
 A text message is turned into a sequence of synthetic false killer whale whistles. The sequence is sent through an underwater channel, and a receiver turns the whistles back into the exact text.
@@ -976,6 +1008,30 @@ spectral subtraction, so it keeps its own noise and leaves no hole `[DECISION]`;
 Scored as in the second step. **Read off:** `transplant_raw` at least 0.05 below `transplant` against the quiet reference
 (0.708, whistle-only network): the cleaning was a clue; otherwise the clue is in the placing.
 
+**Added 2026-12-03 (WC-R15, fourth step: the synthesis fix), before any run of it.** Two sender options, off by default, so
+the sender is unchanged until one is adopted:
+
+- `[realism] jitter_hz` `[DECISION]`: a random pitch jitter, this many Hz rms per frame, independent from frame to frame,
+  drawn from the key's stream and added to the contour of every synthesized whistle (data and cover) before it is played.
+  5 Hz is the estimate that closes the measured roughness gap (frame-to-frame roughness is the spread of the second
+  difference; sqrt(25.9^2 - 22.9^2) = 12 Hz more, and white jitter of s Hz adds about 2.45 s).
+- `[realism] data_voices` `[DECISION]`: `"steady"` (as now: data whistles use only voices that stay above -9 dB through their
+  middle 80 %) or `"all"` (any recorded voice, as cover whistles). Steady voices fade less, which matches the loudness fade
+  measured (-2.3 dB against -3.6 real).
+
+**Development test** (`experiments/fix_dev.py`, encounter 214 only): EXP-031's pool, messages and noise, all through the
+simulated sea, scored against the quiet reference whistles of EXP-032 with the whistle-only network and E7's features (1 dB).
+Variants: jitter 5 and 10 Hz, each with steady and with all voices, and all voices alone. With both options off the run must
+reproduce EXP-031's `synth_sea` rows exactly (a check of the change, not a result).
+
+**Choice rule, set now:** the variant with the lowest whistle-only score is chosen if it is at least 0.03 below the
+baseline (0.754) and its features score at most 0.03 above the baseline's (0.623); otherwise none is.
+
+**Adoption:** the chosen variant then meets the sender rule of 8.7 on the deployed sender, with `experiments/shape_dev.py`
+(E7's features against encounter-214 whistles: AUC at least 0.03 below the deployed sender's 0.872, and at least 47 of
+the 50 check messages exact at 10 dB with no wrong text, against the deployed sender's 49). Only then does `config.toml`
+change.
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1178,6 +1234,10 @@ Drift correction (WC-R2, added 2026-11-21; `config.toml` `[receiver]` `drift_*`)
 | Whole-message fit | after each header reading: every known whistle of the frame, grid search in steps of 0.002 % (30 ms offset windows), then least squares over whistles within 40 ms of the line; at least 8 matches, else the frame search's values |
 | Reading | tracks moved onto the sender's clock, then read as before; frame starts and header readings tried are unchanged |
 
+Playing options (WC-R15, added 2026-12-03; `config.toml` `[realism]`): `jitter_hz` 0 (random pitch jitter per frame,
+Hz rms, on every synthesized whistle; 5 Hz tried, not adopted, D-035) and `data_voices` "steady" ("all" lets data whistles
+use any recorded voice). Both off = the sender of D-032.
+
 Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
 
 | Parameter | Default |
@@ -1293,3 +1353,7 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   check once the test's own effects are removed; our synthesis through the sea (0.754) is the main thing left for the
   network. The development test is now: quiet real whistles, the sea, the whistle-only network. Details under "What the
   network reads in a placed whistle".
+- **2026-12-03, WC-R15 fourth step (the synthesis fix; nothing adopted):** new sender options `[realism] jitter_hz` and
+  `data_voices`, both off (the sender is unchanged with them off). Jitter 5 Hz lowered the fair development test's score
+  from 0.754 to 0.716 (whistle-only network, through the sea, quiet reference) but failed the sender rule of 8.7 on the
+  deployed sender (E7 AUC 0.870 against 0.872; 0.842 needed): not adopted (D-035). Details under "The synthesis fix".

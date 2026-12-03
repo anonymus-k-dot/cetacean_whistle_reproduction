@@ -328,3 +328,74 @@ def test_wobble_settings_are_checked(cfg):
         c["realism"][key] = bad
         with pytest.raises(ConfigError):
             validate(c, check_library=False)
+
+
+# ---------------------------------------------------------------------------------------------- playing (WC-R15)
+def _played(tx, monkeypatch, text="MEET AT DAWN", nonce=11):
+    """Send, and return (the sent message, [(contour, voice index) for every whistle played]): the toy library's voices are
+    told apart by their 2nd harmonic level, set to -10 - index dB."""
+    calls = []
+    real = getattr(synth.voiced_whistle, "__wrapped__", synth.voiced_whistle)      # never a spy of an earlier call
+
+    def spy(contour, fc, env, h2, h3, tone, fade, fs):
+        calls.append((contour, int(round(-10.0 - float(h2[0])))))
+        return real(contour, fc, env, h2, h3, tone, fade, fs)
+
+    spy.__wrapped__ = real
+    monkeypatch.setattr(synth, "voiced_whistle", spy)
+    return tx.send(text, KEY, nonce), calls
+
+
+def _voiced_library(lib):
+    import dataclasses
+
+    v = len(lib.env_db)
+    return dataclasses.replace(lib, h2_db=np.repeat(-10.0 - np.arange(v, dtype=float)[:, None], realism.HARMONIC_POINTS, axis=1))
+
+
+def _sender(book, small_bank, lib, **realism_settings):
+    from wcode.config import default_config
+
+    cfg = default_config()
+    cfg["realism"].update(realism_settings)
+    return sender.Sender(cfg, codebook_path=book, check_model=False, rhythm_bank=small_bank, library=_voiced_library(lib))
+
+
+@pytest.mark.localdata
+def test_playing_options_off_play_exactly_as_before(book, small_bank, lib, monkeypatch):
+    before = _sender(book, small_bank, lib).send("MEET AT DAWN", KEY, 11)
+    after = _sender(book, small_bank, lib, jitter_hz=0.0, data_voices="steady").send("MEET AT DAWN", KEY, 11)
+    assert np.array_equal(before.audio, after.audio)
+
+
+@pytest.mark.localdata
+def test_jitter_roughens_every_played_whistle_and_the_message_still_reads_back(book, small_bank, lib, monkeypatch):
+    sent0, plain = _played(_sender(book, small_bank, lib), monkeypatch)
+    sent, rough = _played(_sender(book, small_bank, lib, jitter_hz=5.0), monkeypatch)
+    assert len(plain) == len(rough)
+    second = lambda c: float(np.std(np.diff(c.offset_hz, 2))) if c.n_frames > 3 else 0.0
+    gain = [second(b) - second(a) for (a, _), (b, _) in zip(plain, rough)]
+    assert np.median(gain) > 5.0                                  # about 12 Hz more for 5 Hz of white jitter
+    rx = receiver.Receiver(codebook_path=book, check_model=False, rhythm_bank=small_bank)
+    got = rx.decode_tracks(tracks_of(sent, small_bank, 5.5), KEY)
+    assert got.ok and got.text == "MEET AT DAWN"
+
+
+@pytest.mark.localdata
+def test_all_voices_lets_data_whistles_use_the_voices_steady_ones_exclude(book, small_bank, lib, monkeypatch):
+    steady_voices = set(np.flatnonzero(lib.steady).tolist())
+    for setting, allowed_outside in (("steady", False), ("all", True)):
+        sent, calls = _played(_sender(book, small_bank, lib, data_voices=setting), monkeypatch, "A" * 60, 3)
+        data_ids = {id(d.contour) for d in sent.data}
+        used = {v for c, v in calls if id(c) in data_ids}
+        assert bool(used - steady_voices) == allowed_outside
+
+
+def test_playing_settings_are_checked(cfg):
+    from wcode.config import ConfigError, validate
+
+    for key, bad in (("jitter_hz", -1.0), ("data_voices", "loud")):
+        c = copy.deepcopy(cfg)
+        c["realism"][key] = bad
+        with pytest.raises(ConfigError):
+            validate(c, check_library=False)
