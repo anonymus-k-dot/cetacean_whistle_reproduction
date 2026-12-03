@@ -315,6 +315,41 @@ The +/- is the spread over 5 splits; with about 250 test whistles a side, differ
 **Next `[DECISION]`:** find what the network reads in a placed real whistle (the onset and end first), then make our
 synthesis match on the sea-channel test.
 
+### What the network reads in a placed whistle (2026-12-03, WC-R15 second step)
+
+`experiments/edges_dev.py`, results in `outputs/edges_dev/`; the first step's pool (373 whistles, rebuilt identically),
+messages and halves; design in 8.7, written before the run. Scores against all reference-half whistles (939) and against
+the 595 that have the quiet gap the bank keeps around a data whistle; features / whistle-only network, 1 dB matching.
+
+| Side | Against all reference whistles | Against quiet ones only |
+|---|---|---|
+| Check: source-half real whistles (quiet ones against quiet ones) | 0.500 / 0.523 | 0.466 / 0.491 |
+| `transplant` (first step) | 0.540 / 0.782 | 0.554 / 0.708 |
+| `transplant_wide`: 43 ms more at each end, faded | 0.511 / 0.755 | 0.528 / 0.715 |
+| `home`: cleaned as for `transplant`, left in place | 0.974 / 0.992 | 0.973 / 0.984 |
+| `synth` (first step) | 0.809 / 0.853 | 0.798 / 0.799 |
+| `synth_sea` (first step) | 0.629 / 0.844 | 0.623 / 0.754 |
+
+Spreads over splits: 0.01-0.05 against all, up to 0.10 against the quiet ones (140-152 test whistles a side).
+
+- **Edges: not shown to be a clue.** Wider, faded cuts lower the network's score by 0.027 (0.782 to 0.755), under the 0.05
+  set beforehand.
+- **The quiet gap is a clue for the network, not for the features.** Against quiet real whistles the network's score falls
+  in every version: 0.074 for `transplant`, 0.054 for `synth`, 0.090 for `synth_sea`; the features move by 0.01 or less.
+  Real whistles often overlap others; our data whistles never start near another. The quiet-reference scores are less
+  certain (spread up to 0.10).
+- **Cutting: the test was not clean, and says only that the cleaning is visible.** Cleaned whistles left in their own
+  recordings are caught almost always (0.97 / 0.99): the spectral subtraction leaves the cells around each whistle almost
+  free of noise. When a cut is placed into a message, new noise covers those cells, so `home` overstates what survives
+  placing. By the rule set beforehand (`home` well above the check) part of `transplant`'s 0.71-0.78 may be the cutting's
+  doing; how much is not known.
+- **Where this leaves the comparison:** against quiet real whistles, our synthesis scores 0.799 (0.754 through the sea),
+  real sound placed by us 0.708-0.715, the check 0.491. About 0.05-0.09 is synthesis; about 0.2 above the check is still
+  unexplained, possibly the cutting.
+
+**Next `[DECISION]`:** cut whistles without spectral subtraction (keeping their own noise), so the cutting leaves no hole,
+and score them against quiet real whistles; then let cover whistles overlap data whistles as real ones do.
+
 ## 1. The idea
 
 A text message is turned into a sequence of synthetic false killer whale whistles. The sequence is sent through an underwater channel, and a receiver turns the whistles back into the exact text.
@@ -888,6 +923,25 @@ encounter 214 only, seed 20261203 `[DECISION]`:
   - `synth_sea` against `synth`: what echoes change;
   - `synth_rough` against `synth`: whether rougher contours help.
 
+**Added 2026-12-03 (WC-R15, second step), before any run of it** (reported only; nothing is adopted from it). The first step
+found that the whistle-only network catches even real sound placed into our messages (0.784). `experiments/edges_dev.py`
+tests three suspects, on encounter 214 only, with the first step's pool, messages and halves:
+
+- **Edges:** `transplant_wide` cuts each pool whistle 8 frames (43 ms) earlier and later than the tracker's ends, fading in and
+  out over those frames `[DECISION]`, and sends it in the same slots and messages as `transplant`.
+- **Quiet gap:** the bank places a data whistle only where no other whistle starts from 60 ms before it to 150 ms after it.
+  Each side is also scored against only those reference whistles that meet the same rule (`[bank] slot_early_s`,
+  `slot_late_s`), with the check made the same way.
+- **Cutting traces:** `home` cleans each pool whistle exactly as for `transplant` but leaves it in its own recording at its
+  own place (the cells cut out are replaced by their cleaned version), then detects again.
+- **Scores:** E7's features and the whistle-only network, both at 1 dB SNR matching. `transplant`, `synth` and `synth_sea`
+  are the first step's rows, scored again here.
+- **What is read off** (a difference counts only from 0.05, about the splits' spread):
+  - `transplant_wide` at least 0.05 below `transplant`: the edges are a clue;
+  - against the quiet-gap reference at least 0.05 below against all: the quiet gap is a clue;
+  - `home` near the check: cutting leaves no trace the network uses; `home` well above it: the first step's `transplant`
+    score is partly the cutting's doing, not the placing's.
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1196,3 +1250,7 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   features the gap is mostly the missing sea (our whistles 0.809 without, 0.629 with it; real sound placed into our messages
   0.540). For the whistle-only network even placed real sound is caught (0.784), so something about placing a whistle is
   read; synthesis adds about 0.07. Details under "What the playing gap is made of" at the top of this plan.
+- **2026-12-03, WC-R15 second step (nothing adopted or changed):** new `experiments/edges_dev.py`. Edges are not shown to be
+  a clue (0.782 to 0.755); the quiet gap our timing rule keeps is one for the network (scores fall 0.05-0.09 against quiet
+  real whistles); the cutting test was not clean (cleaned whistles left in place are caught at 0.97-0.99 because the
+  cleaning leaves a hole the placed version does not have). Details under "What the network reads in a placed whistle".
