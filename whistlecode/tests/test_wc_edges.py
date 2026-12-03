@@ -49,6 +49,17 @@ def test_wide_cut_refuses_exactly_where_the_narrow_cut_does():
     assert pd.cut_out(z, floor, t) is not None and ed.wide_cut(z, floor, t) is not None
 
 
+def test_raw_cut_keeps_the_noise_the_cleaned_cut_removes():
+    x, t = recording(onset_frames=0, noise=0.05)
+    z = pd.stft(x)
+    cleaned, raw = pd.cut_out(z, np.median(np.abs(z), axis=1), t), ed.raw_cut(z, t)
+    assert len(raw) == len(cleaned)
+    middle = slice(10 * HOP, 30 * HOP)
+    assert np.corrcoef(raw[middle], cleaned[middle])[0, 1] > 0.95              # the same whistle ...
+    tail = slice(len(raw) - 3 * HOP, len(raw) - HOP)                           # ... and in its echo tail, where the
+    assert np.std(raw[tail]) > 2 * np.std(cleaned[tail])                       # cleaned cut keeps little, the raw one its noise
+
+
 def test_clean_in_place_changes_only_the_whistle_cells():
     x, t = recording(onset_frames=0)
     y = ed.clean_in_place(x, [t])

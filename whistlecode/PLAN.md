@@ -350,6 +350,34 @@ Spreads over splits: 0.01-0.05 against all, up to 0.10 against the quiet ones (1
 **Next `[DECISION]`:** cut whistles without spectral subtraction (keeping their own noise), so the cutting leaves no hole,
 and score them against quiet real whistles; then let cover whistles overlap data whistles as real ones do.
 
+**Third step (2026-12-03, EXP-033): the cleaning was a clue.** `transplant_raw` (the same cuts, without spectral
+subtraction) scores 0.618 +/- 0.064 against quiet real whistles (whistle-only network), 0.09 below the cleaned cuts' 0.708:
+past the 0.05 set beforehand. Against all reference whistles 0.745 +/- 0.086 (0.782 cleaned). Its features score higher,
+0.619 / 0.623 (0.540 / 0.554 cleaned), because the raw cut adds its own noise around the whistle on top of the new noise.
+
+**The picture after three steps** (whistle-only network / features, against quiet real whistles, 1 dB matching):
+
+| | Network | Features |
+|---|---|---|
+| Check: real against real | 0.491 | 0.466 |
+| Real sound placed by us, uncleaned | 0.618 | 0.623 |
+| Our synthesis through the simulated sea | 0.754 | 0.623 |
+| Our synthesis without the sea | 0.799 | 0.798 |
+
+- **Most of the 0.78 that placed real sound scored was the test's own doing:** the cleaning (about 0.09) and the quiet gap
+  (about 0.07). What is left for placed real sound, about 0.13 above the check, is within reach of the raw cut's added
+  noise and the spread (up to 0.09).
+- **Our synthesis is the main thing left for the network:** 0.754 through the sea against 0.618 for placed real sound,
+  about 0.14. For the features, our whistles through the sea already score as placed real sound does (0.623 both).
+- **What still differs in our synthesis through the sea** (paired features of EXP-031, the same whistles): contour
+  roughness 22.9 Hz against 25.9 real, loudness tilt -2.3 against -3.6 dB (real whistles fade more towards their end),
+  mean slope 5,016 against 5,592 Hz/s.
+- **The development test from now on** `[DECISION]`: against real whistles with the quiet gap, through the simulated sea,
+  with the whistle-only network beside E7's features. E7 stays as frozen.
+
+**Next:** a synthesis fix aimed at those three (finer pitch jitter, the loudness fade, steeper slopes), judged on that test
+with real 214 contours, then the quiet gap (cover whistles that overlap data whistles), then WC-R10.
+
 ## 1. The idea
 
 A text message is turned into a sequence of synthetic false killer whale whistles. The sequence is sent through an underwater channel, and a receiver turns the whistles back into the exact text.
@@ -942,6 +970,12 @@ tests three suspects, on encounter 214 only, with the first step's pool, message
   - `home` near the check: cutting leaves no trace the network uses; `home` well above it: the first step's `transplant`
     score is partly the cutting's doing, not the placing's.
 
+**Added 2026-12-03 (WC-R15, third step), before any run of it** (reported only). The second step's cutting test was not
+clean. `edges_dev.py` gains `transplant_raw`: each pool whistle cut out with the same cells as `transplant` but without
+spectral subtraction, so it keeps its own noise and leaves no hole `[DECISION]`; sent in the same slots, messages and noise.
+Scored as in the second step. **Read off:** `transplant_raw` at least 0.05 below `transplant` against the quiet reference
+(0.708, whistle-only network): the cleaning was a clue; otherwise the clue is in the placing.
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1254,3 +1288,8 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   a clue (0.782 to 0.755); the quiet gap our timing rule keeps is one for the network (scores fall 0.05-0.09 against quiet
   real whistles); the cutting test was not clean (cleaned whistles left in place are caught at 0.97-0.99 because the
   cleaning leaves a hole the placed version does not have). Details under "What the network reads in a placed whistle".
+- **2026-12-03, WC-R15 third step (nothing adopted or changed):** cuts without spectral subtraction score 0.618 against quiet
+  real whistles (whistle-only network), 0.09 below the cleaned cuts: the cleaning was a clue. Placed real sound is near the
+  check once the test's own effects are removed; our synthesis through the sea (0.754) is the main thing left for the
+  network. The development test is now: quiet real whistles, the sea, the whistle-only network. Details under "What the
+  network reads in a placed whistle".

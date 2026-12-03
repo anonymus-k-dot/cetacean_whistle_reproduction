@@ -7,6 +7,8 @@ Encounter 214 only. Uses the pool, messages and halves of the first step (experi
                    sent in the same slots and messages as the first step's `transplant`
 - home             each pool whistle cleaned exactly as for `transplant` (the same cells, the same spectral subtraction) but
                    left in its own recording at its own place, then detected again
+- transplant_raw   (third step) each pool whistle cut with the same cells as `transplant` but without spectral subtraction,
+                   so it keeps its own noise and leaves no hole; same slots and messages
 - quiet reference  real reference-half whistles where no other whistle starts from slot_early_s before to slot_late_s after
                    them, as the bank guarantees for a data whistle; the check is made the same way
 
@@ -18,6 +20,9 @@ against the quiet ones.
     python whistlecode/experiments/edges_dev.py coded         # transplant_wide
     python whistlecode/experiments/edges_dev.py home
     python whistlecode/experiments/edges_dev.py score check transplant transplant_wide home synth synth_sea
+    python whistlecode/experiments/edges_dev.py pool-raw      # third step: the same cuts without spectral subtraction
+    python whistlecode/experiments/edges_dev.py coded-raw
+    python whistlecode/experiments/edges_dev.py score transplant_raw
 
 Results: whistlecode/outputs/edges_dev/ (gitignored): pool_wide.pkl, rows_*.pkl, score_<side>.json, record_<script>.json.
 """
@@ -92,6 +97,24 @@ def wide_cut(z: np.ndarray, floor: np.ndarray, t: detect.Track) -> np.ndarray | 
     y = _istft(block * mask * gain)
     ridge = np.round(rows[pre:pre + n]).astype(np.int64)
     amp = 2 * np.max([mag[np.clip(ridge + d, 0, mag.shape[0] - 1), np.arange(n) + 2 + pre] for d in (-1, 0, 1)], axis=0)
+    a = float(np.median(amp))
+    return (y[2 * realism.HOP:] / a).astype(np.float32) if a > 0 else None
+
+
+def raw_cut(z: np.ndarray, t: detect.Track) -> np.ndarray | None:
+    """playing_dev.cut_out without spectral subtraction: the same cells, the same start and the same scaling, with the
+    whistle's own noise kept in them."""
+    n = len(t.freq_hz)
+    f0 = int(round(t.start_s * realism.FS / realism.HOP))
+    lo, hi = f0 - 2, f0 + n + pd.TAIL_FRAMES + 2
+    if lo < 0 or hi > z.shape[1]:
+        return None
+    block = z[:, lo:hi]
+    rows = np.r_[np.asarray(t.freq_hz, dtype=np.float64), np.full(pd.TAIL_FRAMES, float(t.freq_hz[-1]))] / realism.BIN_HZ
+    y = _istft(block * _cells(block.shape, rows, 2))
+    mag = np.abs(block)
+    ridge = np.round(rows[:n]).astype(np.int64)
+    amp = 2 * np.max([mag[np.clip(ridge + d, 0, mag.shape[0] - 1), np.arange(n) + 2] for d in (-1, 0, 1)], axis=0)
     a = float(np.median(amp))
     return (y[2 * realism.HOP:] / a).astype(np.float32) if a > 0 else None
 
@@ -184,7 +207,7 @@ def home_rows(cfg: dict, det: detect.Detector, pcfg, pool: list[dict]) -> list[d
 # ---------------------------------------------------------------------------------------------- commands
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=("pool", "reference", "coded", "home", "score"))
+    ap.add_argument("command", choices=("pool", "reference", "coded", "home", "score", "pool-raw", "coded-raw"))
     ap.add_argument("names", nargs="*", default=[])
     args = ap.parse_args()
     sys.stdout.reconfigure(errors="replace")
@@ -201,7 +224,7 @@ def main() -> int:
 
     stamp = lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     script = pe._sha256(Path(__file__).resolve())
-    if args.command in ("pool", "reference", "home", "coded"):
+    if args.command in ("pool", "reference", "home", "coded", "pool-raw", "coded-raw"):
         det, base = detect.Detector(cfg), sender.Sender(cfg)
         OUT.mkdir(parents=True, exist_ok=True)
         record = OUT / f"record_{script[:8]}.json"
@@ -234,17 +257,36 @@ def main() -> int:
         fd._save({"created_utc": stamp(), "script_sha256": script, "rows": rows}, OUT / "rows_home.pkl")
         note(f"home: {len(rows)} of {len(pool)} pool whistles detected again after cleaning in place")
         return 0
-    if args.command == "coded":
-        refuse(OUT / "rows_transplant_wide.pkl")
-        pool = [{**it, "audio": it["audio_wide"]} for it in fd._load(OUT / "pool_wide.pkl")["pool"]]
+    if args.command == "pool-raw":
+        refuse(OUT / "pool_raw.pkl")
+        pool = fd._load(OUT / "pool_wide.pkl")["pool"]
+        files = channel.noise_files(pd.ENCOUNTER)
+        raw: dict[int, np.ndarray] = {}
+        for g in sorted({it["recording"] for it in pool}):
+            z = pd.stft(channel.load_noise(files[g], cfg, base.pcfg))
+            for i, it in enumerate(pool):
+                if it["recording"] == g:
+                    raw[i] = raw_cut(z, detect.Track(it["start_s"], it["freq_hz"].astype(np.float64), it["hop_s"]))
+        if any(raw[i] is None or len(raw[i]) != len(it["audio"]) for i, it in enumerate(pool)):
+            raise SystemExit("an uncleaned cut differs in length from its cleaned one; nothing is written")
+        fd._save({"created_utc": stamp(), "pool": [{**it, "audio": raw[i]} for i, it in enumerate(pool)]}, OUT / "pool_raw.pkl")
+        note(f"pool_raw: {len(pool)} whistles cut without spectral subtraction")
+        return 0
+    if args.command in ("coded", "coded-raw"):
+        name = "transplant_raw" if args.command == "coded-raw" else "transplant_wide"
+        refuse(OUT / f"rows_{name}.pkl")
+        if name == "transplant_raw":
+            pool = fd._load(OUT / "pool_raw.pkl")["pool"]
+        else:
+            pool = [{**it, "audio": it["audio_wide"]} for it in fd._load(OUT / "pool_wide.pkl")["pool"]]
         lib = fd.library_191(base, fd.out_dir(False))
         c = json.loads(json.dumps(cfg))
         c["realism"]["wobble_scale"] = 0.0
         tx = pd.PoolSender(c, base, lib, pool, "transplant")
         rows, messages = pd.coded_rows("transplant", tx, det, c)
-        fd._save({"created_utc": stamp(), "version": "transplant_wide", "script_sha256": script, "messages": messages,
-                  "pool_used": tx.cursor, "rows": rows}, OUT / "rows_transplant_wide.pkl")
-        note(f"transplant_wide: {len(rows)} data whistles from {messages} messages ({tx.cursor} pool whistles played)")
+        fd._save({"created_utc": stamp(), "version": name, "script_sha256": script, "messages": messages,
+                  "pool_used": tx.cursor, "rows": rows}, OUT / f"rows_{name}.pkl")
+        note(f"{name}: {len(rows)} data whistles from {messages} messages ({tx.cursor} pool whistles played)")
         return 0
     halves = fd._load(OUT / "rows_reference.pkl")
     refs = {"all": halves["reference"], "quiet": [r for r in halves["reference"] if r["quiet"]]}
@@ -255,7 +297,7 @@ def main() -> int:
             sides = {"all": [{**r, "group": "src-" + r["group"]} for r in halves["source"]]}
             sides["quiet"] = [r for r in sides["all"] if r["quiet"]]
         else:
-            src = OUT / f"rows_{name}.pkl" if name in ("transplant_wide", "home") else FIRST / f"rows_{name}.pkl"
+            src = OUT / f"rows_{name}.pkl" if name in ("transplant_wide", "home", "transplant_raw") else FIRST / f"rows_{name}.pkl"
             rows = fd._load(src)["rows"]
             sides = {"all": rows, "quiet": rows}
         res = {"created_utc": stamp(), "side": name, "script_sha256": script}
