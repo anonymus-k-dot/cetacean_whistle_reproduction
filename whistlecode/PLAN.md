@@ -279,6 +279,42 @@ matching, real 214 contours played by our sender, the reference of encounter 191
 **Order that follows `[DECISION]`:** the playing (WC-R15) first, the codebook (WC-R10) next. The first target is that real
 214 shapes played by the sender score near the cross-encounter level (whistle-only 0.71) instead of 0.883.
 
+### What the playing gap is made of (2026-12-03, WC-R15 first step)
+
+**What was measured** (`experiments/playing_dev.py`, results in `outputs/playing_dev/`; encounter 214 only, seed 20261203;
+design in 8.7 "Added 2026-12-03", written before the run). 373 clean real whistles (15 dB or more) of a random half of the
+encounter's recordings were each sent four ways, in the same slot of the same 12 messages and the same noise, and scored
+against the real whistles of the other half (939; 1 dB SNR matching; 234-260 test whistles per side).
+
+| Against the other half's real whistles (0.50 = cannot be told) | Features | Whistle-only network | Shape features alone |
+|---|---|---|---|
+| Check: the source half's real whistles | 0.500 +/- 0.034 | 0.531 +/- 0.044 | 0.521 +/- 0.023 |
+| Real whistles of encounter 191 | 0.835 +/- 0.012 | 0.651 +/- 0.075 | 0.658 +/- 0.011 |
+| `synth`: their contours played by our sender | 0.809 +/- 0.018 | 0.852 +/- 0.018 | 0.667 +/- 0.033 |
+| `synth_sea`: the same through the simulated sea | **0.629 +/- 0.028** | 0.841 +/- 0.040 | 0.566 +/- 0.040 |
+| `transplant`: their own sound, cut out and placed | **0.540 +/- 0.010** | **0.784 +/- 0.049** | 0.503 +/- 0.028 |
+| `synth_rough`: contour deviation made 1.5 times larger | 0.757 +/- 0.022 | 0.825 +/- 0.032 | 0.630 +/- 0.035 |
+
+The +/- is the spread over 5 splits; with about 250 test whistles a side, differences under about 0.05 are not reliable.
+
+- **For E7's features, the gap is mostly the missing sea, then our synthesis.** Real sound placed into our messages passes
+  (0.540, near the check). Our synthesized whistles score 0.809, and 0.629 once they pass through the simulated sea. The
+  paired features (246 whistles picked up in every version, `paired.json`) show why: loudness depth 7.9 dB synthesized,
+  12.6 through the sea, 11.9 for the same real whistles; 2nd-harmonic change 5.3, 6.3 and 6.6. Echoes give our tones the
+  loudness ripple real whistles have, because real whistles reached the hydrophone through the sea. Contour roughness
+  stays low (20.6, 22.9 through the sea, 25.9 real; 27.0 transplanted).
+- **For the whistle-only network, something about placing a whistle into our messages is still caught.** Even the real
+  sound scores 0.784, against 0.531 for the check and 0.651 for another encounter. Synthesis adds about 0.07 on top (0.852);
+  the sea does not lower it (0.841). Not yet known what the network reads. Candidates: the starts and ends (a transplant
+  begins where the tracker started the whistle, about 21 ms after it really begins, so its onset is cut; ours start with a
+  5 ms fade), the cut-out's own traces, and the quiet space the slot rules keep around a data whistle.
+- **Rougher contours help a little** (features 0.809 to 0.757, network 0.852 to 0.825), not enough on their own.
+- **For the frozen E7 test:** E7 sends coded whistles through noise without a sea, while real whistles came through one.
+  E7's definition and mark stay as frozen; development scores are reported both without and with the sea from now on.
+
+**Next `[DECISION]`:** find what the network reads in a placed real whistle (the onset and end first), then make our
+synthesis match on the sea-channel test.
+
 ## 1. The idea
 
 A text message is turned into a sequence of synthetic false killer whale whistles. The sequence is sent through an underwater channel, and a receiver turns the whistles back into the exact text.
@@ -826,6 +862,32 @@ detector and measures what limits the score, with `experiments/floors_dev.py`, o
 - **What is read off:** real 191 against 214 is roughly the floor a better model cannot pass; contours above that is the
   rendering's share; the mixture above the contours is the model's; the current sender above the mixture is the codebook's.
 
+**Added 2026-12-03 (WC-R15, first step), before any run of it** (reported only; nothing is adopted from it). WC-R9 found
+that real encounter-214 contours played by our sender still score 0.883 (whistle-only network) and named three possible
+causes: our synthesis, the missing sea channel, and contours tracked twice. `experiments/playing_dev.py` separates them on
+encounter 214 only, seed 20261203 `[DECISION]`:
+
+- **Recordings `[DECISION]`:** encounter 214's recordings are split once at random into a source half and a reference half.
+  Every played whistle comes from the source half; every score is against the real whistles of the reference half (from
+  EXP-030's rows), so no whistle is on both sides. Check: real source-half whistles against the reference half.
+- **Pool `[DECISION]`:** the in-range real whistles of the source half at 15 dB or more above the noise (clean enough to cut
+  out), each used once, in a fixed random order. Messages of 12 characters are sent, alternating 15 and 20 dB of
+  encounter-214 noise, until the pool runs out. Every version plays the same whistle in the same slot of the same message,
+  in the same noise, at the whistle's own pitch: the versions are paired and differ only in how the whistle is made.
+- **Versions:**
+  - `synth`: the whistle's tracked contour played by our sender (recorded voice, as deployed);
+  - `synth_sea`: the same through the simulated sea (`sea.draw` per message, closing speed 0, so echoes and absorption only);
+  - `transplant`: the real whistle's own sound, cut out of its recording (2nd and 3rd harmonics included, its echo tail
+    kept for 20 ms), with the noise in the cut reduced by spectral subtraction `[DECISION]`;
+  - `synth_rough`: as `synth`, with the contour's deviation from its cubic fit made 1.5 times larger `[DECISION]`.
+- **Scores:** E7's features and the whistle-only network of WC-R9, both at 1 dB SNR matching, and shape features alone.
+- **What is read off:**
+  - `transplant` near the check: nothing is wrong with placing a whistle into a message, and the gap is in how ours
+    are made. `transplant` high as well: the gap is in the test or the placement, not in the synthesis;
+  - `synth` above `transplant`: the cost of synthesis plus tracking twice;
+  - `synth_sea` against `synth`: what echoes change;
+  - `synth_rough` against `synth`: whether rougher contours help.
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1130,3 +1192,7 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   - Our playing, not the shapes, is the main clue: perfect 214 shapes played by the sender score 0.883 (whistle-only network)
     against 0.707 for real whistles of another encounter. The order becomes WC-R15 (playing), then WC-R10 (codebook).
     Details under "Limits of the covertness score" at the top of this plan.
+- **2026-12-03, WC-R15 first step (nothing adopted or changed in the sender):** new `experiments/playing_dev.py`. For E7's
+  features the gap is mostly the missing sea (our whistles 0.809 without, 0.629 with it; real sound placed into our messages
+  0.540). For the whistle-only network even placed real sound is caught (0.784), so something about placing a whistle is
+  read; synthesis adds about 0.07. Details under "What the playing gap is made of" at the top of this plan.
