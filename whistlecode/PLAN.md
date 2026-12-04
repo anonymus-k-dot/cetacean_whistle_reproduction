@@ -1027,6 +1027,59 @@ reproduce EXP-031's `synth_sea` rows exactly (a check of the change, not a resul
 **Choice rule, set now:** the variant with the lowest whistle-only score is chosen if it is at least 0.03 below the
 baseline (0.754) and its features score at most 0.03 above the baseline's (0.623); otherwise none is.
 
+**Added 2026-12-03 (WC-R16, a receiver for a loudspeaker in a room), before any run of it.** The owner's informal in-air try
+(phone speaker to laptop microphone) failed at the header. Its recording, against the file played: constant offset 0.069 s,
+no drift; the receiver took a frame start 86 ms late; 181 tracks against 33 (68 overtones at 2x or 3x a whistle's pitch that
+the file does not hold, 14 echo tails, 69 with nothing sent there); 2nd harmonic -21.8 dB against -32.6; the whistle's band
+16 dB above the room's noise 30-150 ms after a whistle ends (43 dB under the whistle); and the detector gave almost no
+response to some loud whistles. The key was not stored, so that recording cannot be decoded again here.
+
+- **Simulated speaker and room** (`experiments/inair_dev.py`, `[DECISION]` values): the sent file through a memoryless
+  speaker nonlinearity y = x + a2 x^2 + a3 x^3, with a2 and a3 set so a whistle's 2nd and 3rd harmonics reach the
+  recording's -22 and -39 dB; then a room: the direct sound plus an exponentially decaying noise tail (reverberation time
+  0.4 s) scaled so the band 30-150 ms after a whistle sits 43 dB under it; then encounter-214 noise at 30 dB, as loud as a
+  near speaker in a quiet room allows here. 50 sweep-set messages from development seed 20261208.
+- **Receiver options, off by default:**
+  - `[receiver] drop_overtones`: before the frame search, a track whose pitch is 2 or 3 times that of other tracks sounding at
+    the same moments (within 3 %, on at least 70 % of its frames, the other tracks may be several pieces) is dropped;
+  - `[receiver] drop_echo_tails`: a track that starts within 60 ms of another track's end, within 300 Hz of that track's last
+    pitch, and lasts under 120 ms is dropped.
+- **Variants:** neither, overtones only, overtones and tails. Reported: exact messages, the stage each failure reached, the
+  frame-start error, and the tracks per message, against the same messages without the speaker and room.
+- **Adoption (the receiver rule of 8.7):** an option is adopted only if it raises exact messages in the simulated speaker and
+  room, costs at most 1 of 50 messages at each of 5, 10, 15 and 20 dB of campaign v1's saved encounter-214 sweep tracks
+  (decoded again, as R2's check), and keeps wrong text at 0.
+
+**Added 2026-12-03 (WC-R16, levelling loud recordings), before its adoption check.** The simulated speaker and room did not
+break decoding (EXP-036: 50 of 50 for every receiver), so overtones and echoes are not the cause. Whistles far louder than
+the noise are: the detector was trained on whistles at most about 25 dB over the noise, the channel caps tests at 40 dB
+(`[channel] max_snr_db`, set after the detector missed a whistle 67 dB over the noise), and the in-air recording's whistles
+sat 58-64 dB over the room's noise. EXP-037: 10 of 10 at 30 and 40 dB, 7 at 50, 0 at 60 and 70; with white noise added so the
+loud whistles sit 40 dB over it, 10 of 10 at every level, at 96 and 48 kHz. On the in-air recording itself, the five header
+whistles checked come back.
+
+- **The change `[DECISION]`:** `[receiver] level_loud` (on when adopted) and `level_snr_db = 40`: a recording whose loud
+  whistles (the 90th percentile of the strongest tone per frame) sit more than `level_snr_db` over its own noise (the median
+  noise level of its bins from 2 kHz up) gets white noise added so they sit `level_snr_db` over it, with a fixed seed, as
+  `channel.quiet_floor` already does for digital silence. A recording at or under that level is left exactly as it is.
+- **Adoption (the receiver rule of 8.7):** it raises exact messages in its target condition (EXP-037); on campaign v1's
+  encounter-214 sweep at 5, 10, 15 and 20 dB it must cost at most 1 of 50 at each, with no wrong text. Campaign v1's saved
+  tracks cannot show an audio change, so the sweep's recordings are made again (the same messages and channel seeds, today's
+  sender); any that levelling would touch is detected and decoded with and without it.
+
+**Result (EXP-038), and one change of design before adoption `[DECISION]`.** Remade at 5-20 dB with today's sender, 197 of the
+200 sweep recordings sit at or under 40 dB (medians 21-29 dB) and levelling would leave them exactly as they are. The other
+3 (one each at 5, 15 and 20 dB) all use the same two noise files, which hold a loud sound of their own (55 dB over their
+noise); those messages fail with and without levelling, and no wrong text appears. So the rule is met. But levelling as
+registered adds noise to a whole recording whenever any loud sound is in it, and in the sea a loud ping could cost a message
+that would decode. Levelling was therefore changed to a second reading only: a recording is first read as it is, and read once
+more, levelled, only when that fails and it is loud (`Receiver.listen`, used by the page's Decode and the `receive` command).
+A message that decodes as it is can no longer be lost; on the sweep this gives exactly the results above. Checked end to end
+(`inair_dev.py listen-check`, 48 kHz as the page records): at 30 dB 10 of 10, never read twice; at 60 dB 10 of 10, all on
+the second reading; no wrong text, no wrong-key message. **Adopted** ([D-037](../project/DECISIONS.md#d-037)): `level_loud =
+true`. The in-air recording itself measures 56.5 dB. A second reading doubles the decoding time of a loud recording that
+fails at first and gives a wrong key a second chance on it; no false message appeared.
+
 **Adoption:** the chosen variant then meets the sender rule of 8.7 on the deployed sender, with `experiments/shape_dev.py`
 (E7's features against encounter-214 whistles: AUC at least 0.03 below the deployed sender's 0.872, and at least 47 of
 the 50 check messages exact at 10 dB with no wrong text, against the deployed sender's 49). Only then does `config.toml`
@@ -1357,3 +1410,9 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   `data_voices`, both off (the sender is unchanged with them off). Jitter 5 Hz lowered the fair development test's score
   from 0.754 to 0.716 (whistle-only network, through the sea, quiet reference) but failed the sender rule of 8.7 on the
   deployed sender (E7 AUC 0.870 against 0.872; 0.842 needed): not adopted (D-035). Details under "The synthesis fix".
+- **2026-12-03, WC-R16 (levelling loud recordings adopted, D-037):** the owner's in-air recording failed because its whistles
+  sat about 56 dB over the room's noise, far above the 25 dB the detector learned on (EXP-037: 0 of 10 at 60 and 70 dB, 10 of
+  10 once faint noise is added). New `channel.loudness_db`, `channel.level_loud` and `Receiver.listen`: a recording that does
+  not decode and is louder than `[receiver] level_snr_db` (40 dB) is read once more with white noise added. The receiver rule
+  of 8.7 is met (EXP-038). Overtone and echo-tail options built and not adopted (EXP-036: the simulated speaker and room broke
+  nothing).

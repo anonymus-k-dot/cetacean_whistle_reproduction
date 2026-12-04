@@ -150,6 +150,17 @@ drift_sync_sigma_s  = 0.02         # [DECISION] width of the score that picks th
 drift_fine_step     = 0.00002      # [DECISION] grid step of the whole-message search (5 ms over 250 s), before the least-squares fit
 drift_fit_tolerance_s = 0.04       # [DECISION] whistles this close to the grid search's line enter the least-squares fit
 drift_min_matches   = 8            # [DECISION] fewer matched whistles than this: keep the frame search's start and time scale
+# A loudspeaker in a room (WC-R16): overtones at 2x and 3x a whistle's pitch, and short echo tails after it. Both off = the receiver of D-012.
+drop_overtones      = false        # [DECISION] drop tracks that sit at 2x or 3x the pitch of tracks sounding at the same moments
+overtone_tolerance  = 0.03         # [DECISION] within this share of k x the lower pitch (as the tracker's own harmonic rule, pipeline.toml)
+overtone_min_share  = 0.7          # [DECISION] ... on at least this share of the track's frames
+overtone_orders     = [2, 3]       # [DECISION] the overtones measured in the in-air recording of 2026-12-03
+drop_echo_tails     = false        # [DECISION] drop short tracks that start just after another track ends at the same pitch
+echo_gap_s          = 0.06         # [DECISION] starts within this after the other track's end
+echo_pitch_hz       = 300.0        # [DECISION] within this of the other track's last pitch
+echo_max_s          = 0.12         # [DECISION] and lasts less than this (the shortest data whistle is 0.1 s; see the adoption check)
+level_loud          = true         # [DECISION] adopted 2026-12-03 (D-037, EXP-037, EXP-038): a recording that does not decode and whose loud sounds sit more than level_snr_db over its own noise (a speaker near a microphone) is read once more with white noise added; EXP-037
+level_snr_db        = 40.0         # [DECISION] as silence_floor_snr_db; the detector learned on whistles up to about 25 dB and lost them from 50 dB (EXP-037)
 
 [model]                      # PLAN 3 (paths relative to the repository root)
 run_dir      = "models/vaegmm/V1_L64_b1e-4_critic_E191"

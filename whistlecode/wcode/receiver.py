@@ -95,6 +95,43 @@ class _Known:
     k: np.ndarray                   # ... and a track within pitch_window_hz of one of its pitches
 
 
+def drop_overtones(tracks: list, tolerance: float = 0.03, min_share: float = 0.7, orders=(2, 3)) -> list:
+    """Tracks without the overtones a loudspeaker adds (WC-R16): a track is dropped when, on at least min_share of its frames,
+    another track sounds in the same frame at 1/k of its pitch (within tolerance x k, k in orders). The lower whistle may be
+    several pieces, since the frames are matched one by one."""
+    if not tracks:
+        return []
+    hop = float(tracks[0].hop_s)
+    at: dict[int, list[tuple[int, float]]] = {}
+    for i, t in enumerate(tracks):
+        first = int(round(t.start_s / hop))
+        for j, f in enumerate(np.asarray(t.freq_hz, dtype=np.float64)):
+            at.setdefault(first + j, []).append((i, float(f)))
+    keep = []
+    for i, t in enumerate(tracks):
+        first, hits = int(round(t.start_s / hop)), 0
+        for j, f in enumerate(np.asarray(t.freq_hz, dtype=np.float64)):
+            if any(o != i and fo > 0 and any(abs(f / fo - k) <= tolerance * k for k in orders) for o, fo in at.get(first + j, ())):
+                hits += 1
+        if hits < min_share * len(t.freq_hz):
+            keep.append(t)
+    return keep
+
+
+def drop_echo_tails(tracks: list, gap_s: float = 0.06, pitch_hz: float = 300.0, max_s: float = 0.12) -> list:
+    """Tracks without the short echo tails a room adds after a whistle (WC-R16): a track shorter than max_s that starts
+    within gap_s after another track ends (or in its last frame), within pitch_hz of that track's last pitch, is dropped."""
+    ends = [(t.start_s + len(t.freq_hz) * t.hop_s, float(t.freq_hz[-1])) for t in tracks]
+    keep = []
+    for i, t in enumerate(tracks):
+        short = len(t.freq_hz) * t.hop_s < max_s
+        tail = short and any(o != i and e - t.hop_s <= t.start_s <= e + gap_s and abs(float(t.freq_hz[0]) - f) <= pitch_hz
+                             for o, (e, f) in enumerate(ends))
+        if not tail:
+            keep.append(t)
+    return keep
+
+
 class TrackSet:
     """Detected tracks as arrays, for fast lookups."""
 
@@ -352,7 +389,18 @@ class Receiver:
                              payload_slots=tuple(pay.slots), length=h.length, **where, **common)
         return failed
 
+    def clean(self, tracks: list) -> list:
+        """The tracks the receiver reads: without overtones and echo tails when [receiver] drop_overtones / drop_echo_tails."""
+        r = self.cfg["receiver"]
+        if bool(r["drop_overtones"]):
+            tracks = drop_overtones(tracks, float(r["overtone_tolerance"]), float(r["overtone_min_share"]),
+                                    tuple(int(k) for k in r["overtone_orders"]))
+        if bool(r["drop_echo_tails"]):
+            tracks = drop_echo_tails(tracks, float(r["echo_gap_s"]), float(r["echo_pitch_hz"]), float(r["echo_max_s"]))
+        return list(tracks)
+
     def decode_tracks(self, tracks: list, key: str) -> Reception:
+        tracks = self.clean(tracks)
         tr = TrackSet(tracks)
         head = layout.header_layout(key, self.bank, self.pool, self.cfg)
         found = self.find_frame(tr, head)
@@ -371,8 +419,23 @@ class Receiver:
         """Whistle tracks in a recording; digital silence gets a faint noise floor first (channel.quiet_floor)."""
         return self.detector.tracks(channel.quiet_floor(audio, fs, self.cfg), fs)
 
+    def listen(self, audio: np.ndarray, fs: float, key: str) -> tuple[Reception, list]:
+        """(the message in a recording, the tracks it was read from). With [receiver] level_loud (WC-R16), a recording that does not
+        decode as it is, and whose loud sounds sit more than level_snr_db over its own noise, as a speaker near a microphone gives,
+        is read once more with faint noise added (channel.level_loud): the detector learned on sea recordings and loses whistles that
+        loud. A recording that decodes as it is is never changed, so a loud sound in the sea cannot cost a message."""
+        x = channel.quiet_floor(audio, fs, self.cfg)
+        tracks = self.detector.tracks(x, fs)
+        got = self.decode_tracks(tracks, key)
+        r = self.cfg["receiver"]
+        if got.ok or not bool(r["level_loud"]) or channel.loudness_db(x, fs, self.cfg) <= float(r["level_snr_db"]):
+            return got, tracks
+        louder = self.detector.tracks(channel.level_loud(x, fs, self.cfg), fs)
+        again = self.decode_tracks(louder, key)
+        return (again, louder) if again.ok else (got, tracks)
+
     def receive(self, audio: np.ndarray, fs: float, key: str) -> Reception:
-        return self.decode_tracks(self.tracks(audio, fs), key)
+        return self.listen(audio, fs, key)[0]
 
     def receive_file(self, path: str | Path, key: str) -> Reception:
         x, fs = sf.read(str(path), dtype="float32", always_2d=True)

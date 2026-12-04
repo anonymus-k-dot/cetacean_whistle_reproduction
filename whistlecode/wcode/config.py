@@ -88,6 +88,14 @@ def validate(cfg: dict, check_library: bool = True) -> None:
     need(len(wr) == 2 and 0 < float(wr[0]) <= 1.0 <= float(wr[1]), "realism.wobble_length_ratio must be [lo <= 1, hi >= 1]")
     need(float(rl.get("jitter_hz", 0.0)) >= 0.0, "realism.jitter_hz must be >= 0")
     need(rl.get("data_voices", "steady") in ("steady", "all"), "realism.data_voices must be \"steady\" or \"all\"")
+    rc = cfg.get("receiver", {})
+    need(0 < float(rc.get("overtone_tolerance", 0.03)) < 0.5, "receiver.overtone_tolerance must be in (0, 0.5)")
+    need(0 < float(rc.get("overtone_min_share", 0.7)) <= 1, "receiver.overtone_min_share must be in (0, 1]")
+    need(all(int(k) >= 2 for k in rc.get("overtone_orders", [2])) and len(rc.get("overtone_orders", [2])) > 0,
+         "receiver.overtone_orders must be whole numbers of 2 or more")
+    need(float(rc.get("echo_gap_s", 0.06)) >= 0 and float(rc.get("echo_pitch_hz", 300.0)) > 0 and float(rc.get("echo_max_s", 0.12)) > 0,
+         "receiver.echo_gap_s must be >= 0, echo_pitch_hz and echo_max_s > 0")
+    need(10.0 <= float(rc.get("level_snr_db", 40.0)) <= 60.0, "receiver.level_snr_db must be between 10 and 60 dB")
     if "schedule" in cfg and "codebook" in cfg:
         need(float(cfg["schedule"]["interval_s"][0]) * 1000 > float(cfg["codebook"]["duration_ms"][1]),
              "the shortest start-to-start interval must exceed the longest whistle, or whistles would overlap")
