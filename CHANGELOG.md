@@ -7,6 +7,9 @@ Notable changes to this project, release by release. The format follows [Keep a 
 ### Added
 
 - **The detector paper is public as a preprint**: *RidgeTrace: extracting toothed whale whistle contours without annotated training data*, bioRxiv, [doi:10.64898/2026.11.22.768378](https://doi.org/10.64898/2026.11.22.768378). Cited in `mod_detector_5_24/README.md`.
+- **An in-air test kit with known keys** (EXP-039): `whistlecode/experiments/inair_kit.py` builds 41 development messages as 48 kHz 16-bit WAVs to play through a speaker, with their texts and keys kept beside them and a run sheet, checks that every file decodes, and scores recordings of them afterwards: which file was played, exact or not, where it failed, loudness, start offset and clock drift. It collects the page's microphone recordings into the kit, so they can be decoded again later. A software dry run with a simulated speaker and room decoded 7 of 12. The receiver's result now says whether it needed its second, levelled reading (`levelled`).
+- **Decode reads loud microphone recordings** (WC-R16, D-037): a message played from a speaker near the microphone in a quiet room can be 50-60 dB over the room's noise, far louder than the detector learned on, and failed to decode. Such a recording, if it does not decode as it is, is now read once more with faint noise added. Recordings that decode as they are are never changed. Two further receiver options (overtone and echo-tail tracks) are in the code, off.
+
 - **Two sender options for how whistles are played** (WC-R15, D-035): `[realism] jitter_hz` (random pitch jitter per frame on every synthesized whistle) and `[realism] data_voices` (`"steady"` or `"all"` recorded voices for data whistles). Both are off, so the sender and the page play exactly as before. Jitter of 5 Hz made whistles harder for a strong detector to spot on the development test but failed the frozen adoption rule, so it is not switched on.
 
 ## [1.0.0] - 2026-11-27

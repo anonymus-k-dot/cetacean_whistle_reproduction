@@ -353,9 +353,8 @@ class Engine:
         x, fs = read_audio(path, self.cfg)
         progress("listening for whistles")
         rx = self.receiver
-        tracks = rx.tracks(x, fs)
+        r, _ = rx.listen(x, fs, key)                    # a recording far louder than the sea is read once more, levelled (WC-R16)
         progress("following the key")
-        r = rx.decode_tracks(tracks, key)
         progress("drawing the picture")
         pic = picture(x, fs, out / "recording.png", self.cfg)
         play = play_copy(x, fs, out / "recording_play.wav", self.cfg)

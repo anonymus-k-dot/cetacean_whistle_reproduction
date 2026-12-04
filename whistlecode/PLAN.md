@@ -1027,10 +1027,116 @@ reproduce EXP-031's `synth_sea` rows exactly (a check of the change, not a resul
 **Choice rule, set now:** the variant with the lowest whistle-only score is chosen if it is at least 0.03 below the
 baseline (0.754) and its features score at most 0.03 above the baseline's (0.623); otherwise none is.
 
+**Added 2026-12-03 (WC-R16, a receiver for a loudspeaker in a room), before any run of it.** The owner's informal in-air try
+(phone speaker to laptop microphone) failed at the header. Its recording, against the file played: constant offset 0.069 s,
+no drift; the receiver took a frame start 86 ms late; 181 tracks against 33 (68 overtones at 2x or 3x a whistle's pitch that
+the file does not hold, 14 echo tails, 69 with nothing sent there); 2nd harmonic -21.8 dB against -32.6; the whistle's band
+16 dB above the room's noise 30-150 ms after a whistle ends (43 dB under the whistle); and the detector gave almost no
+response to some loud whistles. The key was not stored, so that recording cannot be decoded again here.
+
+- **Simulated speaker and room** (`experiments/inair_dev.py`, `[DECISION]` values): the sent file through a memoryless
+  speaker nonlinearity y = x + a2 x^2 + a3 x^3, with a2 and a3 set so a whistle's 2nd and 3rd harmonics reach the
+  recording's -22 and -39 dB; then a room: the direct sound plus an exponentially decaying noise tail (reverberation time
+  0.4 s) scaled so the band 30-150 ms after a whistle sits 43 dB under it; then encounter-214 noise at 30 dB, as loud as a
+  near speaker in a quiet room allows here. 50 sweep-set messages from development seed 20261208.
+- **Receiver options, off by default:**
+  - `[receiver] drop_overtones`: before the frame search, a track whose pitch is 2 or 3 times that of other tracks sounding at
+    the same moments (within 3 %, on at least 70 % of its frames, the other tracks may be several pieces) is dropped;
+  - `[receiver] drop_echo_tails`: a track that starts within 60 ms of another track's end, within 300 Hz of that track's last
+    pitch, and lasts under 120 ms is dropped.
+- **Variants:** neither, overtones only, overtones and tails. Reported: exact messages, the stage each failure reached, the
+  frame-start error, and the tracks per message, against the same messages without the speaker and room.
+- **Adoption (the receiver rule of 8.7):** an option is adopted only if it raises exact messages in the simulated speaker and
+  room, costs at most 1 of 50 messages at each of 5, 10, 15 and 20 dB of campaign v1's saved encounter-214 sweep tracks
+  (decoded again, as R2's check), and keeps wrong text at 0.
+
+**Added 2026-12-03 (WC-R16, levelling loud recordings), before its adoption check.** The simulated speaker and room did not
+break decoding (EXP-036: 50 of 50 for every receiver), so overtones and echoes are not the cause. Whistles far louder than
+the noise are: the detector was trained on whistles at most about 25 dB over the noise, the channel caps tests at 40 dB
+(`[channel] max_snr_db`, set after the detector missed a whistle 67 dB over the noise), and the in-air recording's whistles
+sat 58-64 dB over the room's noise. EXP-037: 10 of 10 at 30 and 40 dB, 7 at 50, 0 at 60 and 70; with white noise added so the
+loud whistles sit 40 dB over it, 10 of 10 at every level, at 96 and 48 kHz. On the in-air recording itself, the five header
+whistles checked come back.
+
+- **The change `[DECISION]`:** `[receiver] level_loud` (on when adopted) and `level_snr_db = 40`: a recording whose loud
+  whistles (the 90th percentile of the strongest tone per frame) sit more than `level_snr_db` over its own noise (the median
+  noise level of its bins from 2 kHz up) gets white noise added so they sit `level_snr_db` over it, with a fixed seed, as
+  `channel.quiet_floor` already does for digital silence. A recording at or under that level is left exactly as it is.
+- **Adoption (the receiver rule of 8.7):** it raises exact messages in its target condition (EXP-037); on campaign v1's
+  encounter-214 sweep at 5, 10, 15 and 20 dB it must cost at most 1 of 50 at each, with no wrong text. Campaign v1's saved
+  tracks cannot show an audio change, so the sweep's recordings are made again (the same messages and channel seeds, today's
+  sender); any that levelling would touch is detected and decoded with and without it.
+
+**Result (EXP-038), and one change of design before adoption `[DECISION]`.** Remade at 5-20 dB with today's sender, 197 of the
+200 sweep recordings sit at or under 40 dB (medians 21-29 dB) and levelling would leave them exactly as they are. The other
+3 (one each at 5, 15 and 20 dB) all use the same two noise files, which hold a loud sound of their own (55 dB over their
+noise); those messages fail with and without levelling, and no wrong text appears. So the rule is met. But levelling as
+registered adds noise to a whole recording whenever any loud sound is in it, and in the sea a loud ping could cost a message
+that would decode. Levelling was therefore changed to a second reading only: a recording is first read as it is, and read once
+more, levelled, only when that fails and it is loud (`Receiver.listen`, used by the page's Decode and the `receive` command).
+A message that decodes as it is can no longer be lost; on the sweep this gives exactly the results above. Checked end to end
+(`inair_dev.py listen-check`, 48 kHz as the page records): at 30 dB 10 of 10, never read twice; at 60 dB 10 of 10, all on
+the second reading; no wrong text, no wrong-key message. **Adopted** ([D-037](../project/DECISIONS.md#d-037)): `level_loud =
+true`. The in-air recording itself measures 56.5 dB. A second reading doubles the decoding time of a loud recording that
+fails at first and gives a wrong key a second chance on it; no false message appeared.
+
 **Adoption:** the chosen variant then meets the sender rule of 8.7 on the deployed sender, with `experiments/shape_dev.py`
 (E7's features against encounter-214 whistles: AUC at least 0.03 below the deployed sender's 0.872, and at least 47 of
 the 50 check messages exact at 10 dB with no wrong text, against the deployed sender's 49). Only then does `config.toml`
 change.
+
+**Added 2026-12-04 (an in-air test kit with known keys), before any run of it** (development only; no pass mark and no
+adoption rule is added or changed; D-036). The informal try of 2026-12-03 could not be decoded again because its key was not
+kept. Before WC-R5, a kit of known messages and keys, made with the deployed sender, lets every in-air recording be decoded
+and diagnosed later (`experiments/inair_kit.py`):
+
+- **Messages `[DECISION]`:** 41 from development seed 20261204 (never campaign v2's 20261205), laid out as test A: m01-m20
+  for 2 m, m21-m30 for 1 m, m31-m40 for 4 m, and m00 first to set the volume. Texts as the sweep set's (8-32 characters of
+  capital words); short keys that are easy to type (`air07-k3pz`: no i, l, o, 0 or 1); nonces drawn.
+- **Files `[DECISION]`:** 48 kHz 16-bit mono WAVs (the page's play and recording rate; any laptop or phone plays them), with
+  one gain for the whole kit so that the loudest file peaks at the page's 0.89, so a volume set once suits every file. The
+  texts and keys are kept in the kit's `kit.json` (the answer key; never in git); the run sheet lists files and keys only.
+- **Ready check:** every file, read back from disk, decodes exactly with its key through `Receiver.listen`, as the page
+  decodes, and a wrong key reads nothing.
+- **Scoring `[DECISION]`:** a recording is matched to the file played in it by its spectrogram (2-16 kHz in 281 Hz bands,
+  5 ms frames; each band's level over its median, less 6 dB, at most 24 dB; normalised cross-correlation over every lag;
+  accepted at 0.3 and at least 1.5 times the next kit file's). The first and last 12 s of sound are matched again for where
+  the file starts and for the clock drift between the two devices. The recording is then decoded with that file's key only,
+  as the page does, and with a wrong key. Reported per recording: exact, wrong text, wrong-key message, the stage reached,
+  header and payload whistles read, missed and doubtful, whether the second (levelled) reading was used, loudness,
+  frame-start error against the matched start, the drift measured and the receiver's own, and whether the recording holds
+  the whole file. Recordings made with the page's Record button are copied from its job folders into the kit (the page keeps
+  only its newest 60 jobs), once each.
+- **Dry run in software, before the owner plays anything:** 12 kit files (m00-m05, m21-m23, m31-m33) through EXP-036's
+  simulated speaker and room, a recording clock 120 ppm fast, 0.5-2.5 s of lead and 1-3 s of tail, white room noise with the
+  loud whistles 56 dB over it at 2 m (as the 3 Dec recording measured), 62 dB at 1 m and 50 dB at 4 m, and the page's own
+  16-bit copy; then the scorer reads them. Expected: each matched to its file, with the start and drift it was given, and
+  exact. The matcher is also run on the 3 Dec recording against its own sent file among the kit's 41, a real in-air check of
+  the matching only (that message's key is lost).
+- **Not the test:** the formal test A plays the first 20 messages of campaign v2's sweep set; its kit is built with the same
+  script once campaign v2's messages are frozen, not now.
+
+**Result (EXP-039), and one change to the scoring before use `[DECISION]`.** The kit `dev1` is ready: 41 files of 49-156 s
+(60 min in all, 30 min for the 2 m block), one gain of 0.693 (the sender's loudest file peaks above 1 in float); every file
+decodes exactly from disk and a wrong key reads nothing in all 41. The first build stopped at m04 on its own check that a
+second send is bit for bit the first: the sender's VAE runs with TF32 convolutions until the receiver's detector is built in
+the same process, and in full float32 after (BUG-23); the build now builds the detector first.
+
+- **Matching:** all 12 dry-run recordings matched to their files (0.60-0.84), start within 1.3 ms of the truth, drift 108-125
+  ppm against the 120 given. On the 3 Dec recording, its own file among the kit's 41: 0.71 against 0.08 for the next, start
+  -0.065 s (the hand analysis: 0.069 s), drift -36 ppm; with that file left out nothing is identified. It also shows the
+  receiver's frame start that day 76 ms late.
+- **Change:** four pairs of kit files share stretches of sound (as clean files m03 and m23 score 0.60 against each other; the
+  median pair 0.05), because the sender plays real recorded stretches between data whistles. In the dry run m03's match was
+  only 1.55 times m23's. So every file within the 1.5 margin of the best is a candidate, and the recording is decoded with
+  their keys, best first, until one decodes; a clear match is scored exactly as before. The dry run's scores are unchanged.
+- **Decoding, not as expected:** 7 of the 12 simulated recordings decoded exactly (volume file 1 of 1, 2 m 2 of 5, 1 m 3 of
+  3, 4 m 1 of 3; 3 failed at the header and 2 at the payload), no wrong text and no wrong-key message. A scratch
+  separation on the same 12 messages, with new noise: loud white noise alone 12 of 12, with the 120 ppm clock 12 of 12, with
+  the speaker and room 8 of 12, with both 8 of 12; the overtone and echo-tail options on: 8 and 8. So the clock drift and the
+  kit are not the cause; EXP-036's speaker and room, which broke nothing at 30 dB, do break messages at the loudness of a
+  real in-air recording (50-62 dB, read levelled at 40 dB, where the overtones stand about 18 dB over the noise), and the
+  receiver's options do not repair it. In the failures the receiver's drift estimate is far off (-1148 to +2506 ppm).
 
 ## 9. Phases
 
@@ -1357,3 +1463,14 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   `data_voices`, both off (the sender is unchanged with them off). Jitter 5 Hz lowered the fair development test's score
   from 0.754 to 0.716 (whistle-only network, through the sea, quiet reference) but failed the sender rule of 8.7 on the
   deployed sender (E7 AUC 0.870 against 0.872; 0.842 needed): not adopted (D-035). Details under "The synthesis fix".
+- **2026-12-03, WC-R16 (levelling loud recordings adopted, D-037):** the owner's in-air recording failed because its whistles
+  sat about 56 dB over the room's noise, far above the 25 dB the detector learned on (EXP-037: 0 of 10 at 60 and 70 dB, 10 of
+  10 once faint noise is added). New `channel.loudness_db`, `channel.level_loud` and `Receiver.listen`: a recording that does
+  not decode and is louder than `[receiver] level_snr_db` (40 dB) is read once more with white noise added. The receiver rule
+  of 8.7 is met (EXP-038). Overtone and echo-tail options built and not adopted (EXP-036: the simulated speaker and room broke
+  nothing).
+- **2026-12-04, in-air test kit (nothing adopted or changed in the sender or the receiver's decoding):** new
+  `experiments/inair_kit.py` (build, score, simulate), and a reporting field `Reception.levelled`. 41 development messages
+  with known keys, laid out as test A, so recordings can be decoded again; EXP-039. Kit ready (41 of 41); the scorer matched
+  every dry-run recording and the 3 Dec recording; in the dry run the simulated speaker and room at in-air loudness broke 5
+  of 12 messages (drift none), which the receiver's options do not repair. BUG-23 found (sender numerics).

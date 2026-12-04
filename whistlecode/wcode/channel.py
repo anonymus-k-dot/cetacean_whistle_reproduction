@@ -92,6 +92,23 @@ def amplitude_for_snr(snr_db: float, f_mean_hz: float, levels: np.ndarray, fs: f
 
 
 
+def _tones(x: np.ndarray, fs: float, bin_hz: float) -> tuple[np.ndarray, float]:
+    """(the strongest tone's amplitude in each half-overlapping frame, the window's tone scale w.sum() / 2)."""
+    w = _window(fs, bin_hz).astype(np.float32)
+    n, hop = len(w), len(w) // 2
+    starts = np.arange(0, max(1, len(x) - n + 1), hop)
+    xp = np.pad(x, (0, max(0, n - len(x))))
+    tone = np.concatenate([np.abs(np.fft.rfft(xp[s[:, None] + np.arange(n)[None, :]] * w, axis=1)).max(axis=1)
+                           for s in np.array_split(starts, max(1, len(starts) // 4096))]) / (w.sum() / 2)   # tone amplitude per frame
+    return tone, float(w.sum() / 2)
+
+
+def _white_sigma(tone_amp: float, scale: float, snr_db: float, fs: float, bin_hz: float) -> float:
+    """The white-noise sigma whose narrowband level sits snr_db under a tone of amplitude tone_amp (amplitude_for_snr's measure)."""
+    unit = float(np.median(bin_levels(np.random.default_rng(0).standard_normal(int(fs)), fs, bin_hz)))   # level of unit white noise
+    return tone_amp * scale / 10 ** (snr_db / 20) / unit
+
+
 def quiet_floor(x: np.ndarray, fs: float, cfg: dict | None = None) -> np.ndarray:
     """x as it is, unless it holds digital silence, which no hydrophone records (at least receiver.silence_fraction of the samples
     are exactly zero, as in a file straight from the sender). Then faint white noise is added, receiver.silence_floor_snr_db below
@@ -102,18 +119,45 @@ def quiet_floor(x: np.ndarray, fs: float, cfg: dict | None = None) -> np.ndarray
     x = np.asarray(x, dtype=np.float32)
     if not len(x) or float(np.mean(x == 0)) < float(r["silence_fraction"]):
         return x
-    w = _window(fs, bin_hz).astype(np.float32)
-    n, hop = len(w), len(w) // 2
-    starts = np.arange(0, max(1, len(x) - n + 1), hop)
-    xp = np.pad(x, (0, max(0, n - len(x))))
-    tone = np.concatenate([np.abs(np.fft.rfft(xp[s[:, None] + np.arange(n)[None, :]] * w, axis=1)).max(axis=1)
-                           for s in np.array_split(starts, max(1, len(starts) // 4096))]) / (w.sum() / 2)   # tone amplitude per frame
+    tone, scale = _tones(x, fs, bin_hz)
     loud = tone[tone > 0]
     if not len(loud):
         return x
-    unit = float(np.median(bin_levels(np.random.default_rng(0).standard_normal(int(fs)), fs, bin_hz)))   # level of unit white noise
-    sigma = float(np.quantile(loud, 0.9)) * (w.sum() / 2) / 10 ** (float(r["silence_floor_snr_db"]) / 20) / unit
+    sigma = _white_sigma(float(np.quantile(loud, 0.9)), scale, float(r["silence_floor_snr_db"]), fs, bin_hz)
     rng = np.random.default_rng(int(r["silence_floor_seed"]))
+    return (x + sigma * rng.standard_normal(len(x))).astype(np.float32)
+
+
+def loudness_db(x: np.ndarray, fs: float, cfg: dict | None = None) -> float:
+    """How far a recording's loud whistles sit over its own noise, in amplitude_for_snr's narrowband measure: the 90th percentile
+    of each frame's strongest tone against the median noise level of its bins from 2 kHz up. -inf for silence."""
+    cfg = cfg or default_config()
+    bin_hz = float(cfg["channel"]["snr_bin_hz"])
+    x = np.asarray(x, dtype=np.float32)
+    if len(x) < int(round(fs / bin_hz)):
+        return float("-inf")
+    tone, scale = _tones(x, fs, bin_hz)
+    levels = bin_levels(x, fs, bin_hz)
+    band = levels[int(np.ceil(2000.0 / bin_hz)):len(levels) - 1]
+    noise = float(np.median(band)) if len(band) else 0.0
+    loud = float(np.quantile(tone, 0.9))
+    return float(20 * np.log10(loud * scale / noise)) if noise > 0 and loud > 0 else float("-inf")
+
+
+def level_loud(x: np.ndarray, fs: float, cfg: dict | None = None) -> np.ndarray:
+    """x as it is, unless its loud whistles sit more than receiver.level_snr_db over its own noise (loudness_db), as a speaker
+    near a microphone in a quiet room gives (WC-R16): the detector learned on sea recordings and loses whistles that loud. Then
+    white noise is added so they sit receiver.level_snr_db over it. The noise has a fixed seed, so one file always gives the same
+    tracks. A recording at or under that level, as every sea recording of the tests, is returned unchanged."""
+    cfg = cfg or default_config()
+    r, bin_hz = cfg["receiver"], float(cfg["channel"]["snr_bin_hz"])
+    x = np.asarray(x, dtype=np.float32)
+    target = float(r["level_snr_db"])
+    if loudness_db(x, fs, cfg) <= target:
+        return x
+    tone, scale = _tones(x, fs, bin_hz)
+    sigma = _white_sigma(float(np.quantile(tone, 0.9)), scale, target, fs, bin_hz)
+    rng = np.random.default_rng(int(r["silence_floor_seed"]) + 1)
     return (x + sigma * rng.standard_normal(len(x))).astype(np.float32)
 
 @dataclass(frozen=True)

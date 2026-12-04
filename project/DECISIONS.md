@@ -43,6 +43,8 @@ Project-level choices: what was decided, why, what else was considered, and what
 | [D-028](#d-028) | 2026-11-26 | Try it, with its model selector (Nyx, Delphi), is back on the page as section 08, after Decode; `model.html` leads there | in force; merged into `main` 2026-11-27 (`9f91c3b`), in v1.0.0 |
 | [D-029](#d-029) | 2026-11-27 | Fig. 11's clustering scores are computed for Delphi (epoch 150) at K = 3,000 only; no fits at other K | in force |
 | [D-030](#d-030) | 2026-11-27 | Table 2 is computed for Delphi (epoch 150) at K = 3,000 only; the Inception-V3 and VGG-16 weights are downloaded | in force |
+| [D-037](#d-037) | 2026-12-03 | The receiver reads a recording far louder than the sea once more with faint noise added (`[receiver] level_loud`); the overtone and echo-tail options are not adopted | in force |
+| [D-036](#d-036) | 2026-12-03 | Delivery over a real acoustic link comes first: play, record, decode, without sharing the file; covertness work waits | in force |
 | [D-035](#d-035) | 2026-12-03 | Pitch jitter (5 Hz) is not adopted: it fails the frozen sender rule, although it helps on the fair development test | in force |
 | [D-034](#d-034) | 2026-12-02 | After WC-R9, the way whistles are played (WC-R15) is improved before the codebook (WC-R10) | in force |
 | [D-033](#d-033) | 2026-12-02 | The code freeze ends; best results and proof against rebuilt rivals come before any paper; a stronger detector is added to development | in force |
@@ -134,6 +136,14 @@ Project-level choices: what was decided, why, what else was considered, and what
 ### D-035
 
 **Pitch jitter is not adopted in the sender** (WC-R15, EXP-034, EXP-035). Jitter of 5 Hz per frame, chosen by the rule set beforehand, lowered the fair development test (through the sea, against quiet real whistles, whistle-only network) from 0.754 to 0.716, but on the deployed sender E7's AUC moved only from 0.872 to 0.870, where the sender rule of PLAN.md 8.7 needs 0.842 or less (49 of 50 messages kept). *Why the rule decides:* it was frozen before the second round, and changing it after a failure would move a goalpost (D-010). *Consequence:* `[realism] jitter_hz` stays 0 and `data_voices` "steady"; the options stay in the code, off, to be tried again with the many-shape codebook (WC-R10), which aims at the clues the rule's test reads first (duration, span).
+
+### D-036
+
+**Delivery over a real acoustic link comes before covertness** (WC-R16, WC-R5). *Decided by:* the owner, 2026-12-03: "before we make the whistles look real, first we have to make the recording and then decoding work flawlessly ... i wont be sharing the audio file, i will only play the audio and the reciever will record and then decode". *What:* the proof that the system works is a message played through a speaker, recorded by a microphone and decoded exactly; the file itself is never shared. Next are the receiver and sender work that makes this reliable (WC-R16), then the in-air test with its frozen mark A (at least 18 of 20 messages exact at 2 m, no wrong text; WC-R5). Covertness work (WC-R15's remaining steps, WC-R10) waits. *Why:* a message system that only works on a file proves nothing about sending messages, and a loudspeaker in air is not covert anyway. *Consequence:* D-034's order applies once delivery is shown; the frozen pass marks are unchanged.
+
+### D-037
+
+**A recording far louder than the sea is read once more with faint noise added** (WC-R16; EXP-036 to EXP-038). The owner's in-air recording (phone speaker to laptop microphone) failed because its whistles sat about 56 dB over the room's noise; the detector, trained on whistles up to about 25 dB, misses some of them and starts others about 85 ms late, which moved the frame start 86 ms. White noise added so they sit 40 dB over it brings every test message back (0 of 10 to 10 of 10 at 60 and 70 dB). *What:* `Receiver.listen` reads a recording as it is; only if that fails and the recording is louder than `[receiver] level_snr_db` (40 dB, as `silence_floor_snr_db`) does it read it once more with the noise added (`channel.level_loud`, fixed seed). The page's Decode and the `receive` command use it. *Why a second reading:* adding noise to every loud recording would also reach sea recordings with a loud sound of their own (three in the 214 sweep), where it could cost a message that decodes. *Rule:* the receiver rule of PLAN.md 8.7 is met (EXP-038). *Not adopted:* `drop_overtones` and `drop_echo_tails`, which a simulated speaker and room calibrated to the recording showed no need for (EXP-036: 50 of 50 without them); they stay in the code, off. *Consequence:* the live page reads in-air recordings only after its server is restarted (YOU-18).
 
 ## Page and deployment
 
