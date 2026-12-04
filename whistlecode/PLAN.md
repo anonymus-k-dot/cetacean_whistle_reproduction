@@ -1085,6 +1085,59 @@ fails at first and gives a wrong key a second chance on it; no false message app
 the 50 check messages exact at 10 dB with no wrong text, against the deployed sender's 49). Only then does `config.toml`
 change.
 
+**Added 2026-12-04 (an in-air test kit with known keys), before any run of it** (development only; no pass mark and no
+adoption rule is added or changed; D-036). The informal try of 2026-12-03 could not be decoded again because its key was not
+kept. Before WC-R5, a kit of known messages and keys, made with the deployed sender, lets every in-air recording be decoded
+and diagnosed later (`experiments/inair_kit.py`):
+
+- **Messages `[DECISION]`:** 41 from development seed 20261204 (never campaign v2's 20261205), laid out as test A: m01-m20
+  for 2 m, m21-m30 for 1 m, m31-m40 for 4 m, and m00 first to set the volume. Texts as the sweep set's (8-32 characters of
+  capital words); short keys that are easy to type (`air07-k3pz`: no i, l, o, 0 or 1); nonces drawn.
+- **Files `[DECISION]`:** 48 kHz 16-bit mono WAVs (the page's play and recording rate; any laptop or phone plays them), with
+  one gain for the whole kit so that the loudest file peaks at the page's 0.89, so a volume set once suits every file. The
+  texts and keys are kept in the kit's `kit.json` (the answer key; never in git); the run sheet lists files and keys only.
+- **Ready check:** every file, read back from disk, decodes exactly with its key through `Receiver.listen`, as the page
+  decodes, and a wrong key reads nothing.
+- **Scoring `[DECISION]`:** a recording is matched to the file played in it by its spectrogram (2-16 kHz in 281 Hz bands,
+  5 ms frames; each band's level over its median, less 6 dB, at most 24 dB; normalised cross-correlation over every lag;
+  accepted at 0.3 and at least 1.5 times the next kit file's). The first and last 12 s of sound are matched again for where
+  the file starts and for the clock drift between the two devices. The recording is then decoded with that file's key only,
+  as the page does, and with a wrong key. Reported per recording: exact, wrong text, wrong-key message, the stage reached,
+  header and payload whistles read, missed and doubtful, whether the second (levelled) reading was used, loudness,
+  frame-start error against the matched start, the drift measured and the receiver's own, and whether the recording holds
+  the whole file. Recordings made with the page's Record button are copied from its job folders into the kit (the page keeps
+  only its newest 60 jobs), once each.
+- **Dry run in software, before the owner plays anything:** 12 kit files (m00-m05, m21-m23, m31-m33) through EXP-036's
+  simulated speaker and room, a recording clock 120 ppm fast, 0.5-2.5 s of lead and 1-3 s of tail, white room noise with the
+  loud whistles 56 dB over it at 2 m (as the 3 Dec recording measured), 62 dB at 1 m and 50 dB at 4 m, and the page's own
+  16-bit copy; then the scorer reads them. Expected: each matched to its file, with the start and drift it was given, and
+  exact. The matcher is also run on the 3 Dec recording against its own sent file among the kit's 41, a real in-air check of
+  the matching only (that message's key is lost).
+- **Not the test:** the formal test A plays the first 20 messages of campaign v2's sweep set; its kit is built with the same
+  script once campaign v2's messages are frozen, not now.
+
+**Result (EXP-039), and one change to the scoring before use `[DECISION]`.** The kit `dev1` is ready: 41 files of 49-156 s
+(60 min in all, 30 min for the 2 m block), one gain of 0.693 (the sender's loudest file peaks above 1 in float); every file
+decodes exactly from disk and a wrong key reads nothing in all 41. The first build stopped at m04 on its own check that a
+second send is bit for bit the first: the sender's VAE runs with TF32 convolutions until the receiver's detector is built in
+the same process, and in full float32 after (BUG-23); the build now builds the detector first.
+
+- **Matching:** all 12 dry-run recordings matched to their files (0.60-0.84), start within 1.3 ms of the truth, drift 108-125
+  ppm against the 120 given. On the 3 Dec recording, its own file among the kit's 41: 0.71 against 0.08 for the next, start
+  -0.065 s (the hand analysis: 0.069 s), drift -36 ppm; with that file left out nothing is identified. It also shows the
+  receiver's frame start that day 76 ms late.
+- **Change:** four pairs of kit files share stretches of sound (as clean files m03 and m23 score 0.60 against each other; the
+  median pair 0.05), because the sender plays real recorded stretches between data whistles. In the dry run m03's match was
+  only 1.55 times m23's. So every file within the 1.5 margin of the best is a candidate, and the recording is decoded with
+  their keys, best first, until one decodes; a clear match is scored exactly as before. The dry run's scores are unchanged.
+- **Decoding, not as expected:** 7 of the 12 simulated recordings decoded exactly (volume file 1 of 1, 2 m 2 of 5, 1 m 3 of
+  3, 4 m 1 of 3; 3 failed at the header and 2 at the payload), no wrong text and no wrong-key message. A scratch
+  separation on the same 12 messages, with new noise: loud white noise alone 12 of 12, with the 120 ppm clock 12 of 12, with
+  the speaker and room 8 of 12, with both 8 of 12; the overtone and echo-tail options on: 8 and 8. So the clock drift and the
+  kit are not the cause; EXP-036's speaker and room, which broke nothing at 30 dB, do break messages at the loudness of a
+  real in-air recording (50-62 dB, read levelled at 40 dB, where the overtones stand about 18 dB over the noise), and the
+  receiver's options do not repair it. In the failures the receiver's drift estimate is far off (-1148 to +2506 ppm).
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1416,3 +1469,8 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   not decode and is louder than `[receiver] level_snr_db` (40 dB) is read once more with white noise added. The receiver rule
   of 8.7 is met (EXP-038). Overtone and echo-tail options built and not adopted (EXP-036: the simulated speaker and room broke
   nothing).
+- **2026-12-04, in-air test kit (nothing adopted or changed in the sender or the receiver's decoding):** new
+  `experiments/inair_kit.py` (build, score, simulate), and a reporting field `Reception.levelled`. 41 development messages
+  with known keys, laid out as test A, so recordings can be decoded again; EXP-039. Kit ready (41 of 41); the scorer matched
+  every dry-run recording and the 3 Dec recording; in the dry run the simulated speaker and room at in-air loudness broke 5
+  of 12 messages (drift none), which the receiver's options do not repair. BUG-23 found (sender numerics).

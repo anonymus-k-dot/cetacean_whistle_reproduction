@@ -127,8 +127,6 @@ def test_a_very_loud_recording_is_brought_down_to_the_level(cfg):
 def _spy_receiver(cfg, level_loud, first_ok):
     """A receiver whose detector records what it hears and whose decoder succeeds on the first read only if first_ok, and
     always on a second read."""
-    from types import SimpleNamespace
-
     heard, calls = [], []
 
     class Det:
@@ -143,7 +141,8 @@ def _spy_receiver(cfg, level_loud, first_ok):
 
     def decode(tracks, key):
         calls.append(tracks[0])
-        return SimpleNamespace(ok=first_ok or tracks[0] == 2)
+        ok = first_ok or tracks[0] == 2
+        return receiver.Reception(ok, "done" if ok else "header", "")
 
     rx.decode_tracks = decode
     return rx, heard, calls
@@ -153,7 +152,7 @@ def test_a_loud_recording_that_fails_is_read_once_more_levelled(cfg):
     x, fs = _tone_in_noise(60.0, cfg)
     rx, heard, calls = _spy_receiver(cfg, True, first_ok=False)
     got, tracks = rx.listen(x, fs, "k")
-    assert got.ok and tracks == [2] and calls == [1, 2]
+    assert got.ok and got.levelled and tracks == [2] and calls == [1, 2]
     assert np.array_equal(heard[0], x) and not np.array_equal(heard[1], x)
 
 
@@ -162,5 +161,5 @@ def test_nothing_is_levelled_when_the_first_read_succeeds_or_the_option_is_off_o
     quiet, _ = _tone_in_noise(25.0, cfg)
     for x, on, first in ((loud, True, True), (loud, False, False), (quiet, True, False)):
         rx, heard, calls = _spy_receiver(cfg, on, first_ok=first)
-        rx.listen(x, fs, "k")
-        assert len(heard) == 1 and np.array_equal(heard[0], x) and calls == [1]
+        got, _ = rx.listen(x, fs, "k")
+        assert len(heard) == 1 and np.array_equal(heard[0], x) and calls == [1] and not got.levelled

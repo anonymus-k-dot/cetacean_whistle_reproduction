@@ -31,7 +31,7 @@ The number of frame starts and header readings tried is unchanged, so the chance
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -75,6 +75,7 @@ class Reception:
     length: int | None = None       # the message length the header gave (characters or bytes)
     time_scale: float = 1.0         # the time scale the payload was read with (channel.Received.time_scale; 1 = no drift)
     drift_matches: int = 0          # whistles the whole-message drift fit used (0 = not fitted)
+    levelled: bool = False          # read on listen's second reading, with faint noise added (WC-R16); reporting only
 
 
 def warp(tracks: list, t0: float, scale: float) -> list:
@@ -432,7 +433,7 @@ class Receiver:
             return got, tracks
         louder = self.detector.tracks(channel.level_loud(x, fs, self.cfg), fs)
         again = self.decode_tracks(louder, key)
-        return (again, louder) if again.ok else (got, tracks)
+        return (replace(again, levelled=True), louder) if again.ok else (got, tracks)
 
     def receive(self, audio: np.ndarray, fs: float, key: str) -> Reception:
         return self.listen(audio, fs, key)[0]
