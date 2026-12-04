@@ -5,6 +5,11 @@ lower edge of the DCLDE 2011 whistle annotations. It is for the detector paper's
 `configs/`, `src/`, `models/detector/`, `data/` and `preprocessed/` are not touched, and the VAE-GMM dataset keeps
 using `ridgenet-v2c` (2–24 kHz).
 
+## Paper
+The detector and this benchmark are described in the preprint *RidgeTrace: extracting toothed whale whistle
+contours without annotated training data*, bioRxiv (2026), [doi:10.64898/2026.11.22.768378](https://doi.org/10.64898/2026.11.22.768378)
+(CC BY-NC 4.0). It has not been peer reviewed.
+
 ## What differs from ridgenet-v2c
 | Setting | ridgenet-v2c | ridgenet-5-24 | File |
 |---|---|---|---|

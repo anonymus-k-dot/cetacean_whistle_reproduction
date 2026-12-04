@@ -52,6 +52,7 @@ Every document in the repository: what it is the authority on, and its state. Wh
 | [`mod_detector_5_24/README.md`](../mod_detector_5_24/README.md) | the 5-24 kHz detector and the DCLDE 2011 benchmark | current |
 | [`mod_detector_5_24/TODO.md`](../mod_detector_5_24/TODO.md) | the detector paper's open work | older than the draft (DET-1) |
 | `docs/private/Mentor_Review_1.pdf` | the draft itself (local only, never in git) | under mentor review (DET-4) |
+| [RidgeTrace preprint](https://doi.org/10.64898/2026.11.22.768378) (bioRxiv, outside the repository) | the paper as posted: *RidgeTrace: extracting toothed whale whistle contours without annotated training data*, doi:10.64898/2026.11.22.768378 | posted 25 Nov 2026 after rejection by *Bioacoustics*; next venue open (DET-5) |
 
 ## Engineering systems (`project/`)
 
