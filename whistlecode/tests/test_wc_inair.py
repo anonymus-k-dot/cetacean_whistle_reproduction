@@ -163,3 +163,51 @@ def test_nothing_is_levelled_when_the_first_read_succeeds_or_the_option_is_off_o
         rx, heard, calls = _spy_receiver(cfg, on, first_ok=first)
         got, _ = rx.listen(x, fs, "k")
         assert len(heard) == 1 and np.array_equal(heard[0], x) and calls == [1] and not got.levelled
+
+
+# ---------------------------------------------------------------------------------------------- the factor diagnosis (EXP-040)
+def _inair_dev():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    import inair_dev
+
+    return inair_dev
+
+
+def test_the_census_names_sent_sounds_overtones_sum_and_difference_tones_and_echo_tails():
+    ida = _inair_dev()
+    a = track(2.0, sweep(6000, 7000, 60))
+    b = track(2.0, np.full(60, 9500.0))
+    lost = track(5.0, sweep(8000, 9000, 40))
+    shift = 1.0
+    rec = [track(3.0, sweep(6050, 7050, 60)),                                       # a, 1 s later: sent
+           track(3.0, 2 * sweep(6000, 7000, 60) * 1.01),                            # a's overtone
+           track(3.0, np.full(60, 9500.0) - sweep(6000, 7000, 60)),                 # b - a: a difference tone
+           track(3.0 + 60 * HOP + 0.02, np.full(10, 7000.0)),                       # just after a ends at its last pitch: an echo tail
+           track(8.0, np.full(30, 4000.0))]                                         # nothing was sent there
+    c = ida.census(rec, [a, b, lost], shift)
+    assert (c["sent"], c["overtone"], c["sum_difference"], c["echo_tail"], c["other"]) == (1, 1, 1, 1, 1)
+    assert c["clean_found"] == 1 and c["clean_tracks"] == 3
+
+
+def test_reading_as_listen_takes_the_levelled_tracks_only_when_the_first_fail(cfg):
+    ida = _inair_dev()
+    rx = object.__new__(receiver.Receiver)
+    rx.decode_tracks = lambda tracks, key: receiver.Reception(tracks == "good", "done" if tracks == "good" else "header", "")
+    assert ida.read_as_listen(rx, "good", "good", "k")[1] == 1
+    assert ida.read_as_listen(rx, "bad", "good", "k")[1] == 2
+    got, reading = ida.read_as_listen(rx, "bad", "bad", "k")
+    assert not got.ok and reading == 1
+    assert ida.read_as_listen(rx, "bad", None, "k")[1] == 1
+
+
+def test_run_on_measures_how_far_tracks_outlast_the_whistles_they_carry():
+    ida = _inair_dev()
+    clean = [track(2.0, sweep(6000, 7000, 60)), track(4.0, np.full(40, 9000.0))]
+    rec = [track(3.0, np.r_[sweep(6000, 7000, 60), np.full(15, 7000.0)]),            # 15 frames of echo on the end
+           track(5.0, np.full(40, 9000.0)),                                         # ends on time
+           track(3.0, np.full(60, 12000.0))]                                        # another pitch: not a match
+    med, p90 = ida.run_on_ms(rec, clean, 1.0)
+    assert med == pytest.approx(0.5 * 15 * HOP * 1000) and p90 == pytest.approx(0.9 * 15 * HOP * 1000)

@@ -20,8 +20,11 @@ saved, then decoded by the receiver variants. The adoption check decodes campaig
     python whistlecode/experiments/inair_dev.py loud        # EXP-037: whistles far louder than the noise, and faint noise added back
     python whistlecode/experiments/inair_dev.py level-check # EXP-038: the receiver rule for [receiver] level_loud on the 214 sweep
     python whistlecode/experiments/inair_dev.py listen-check # EXP-038: Receiver.listen end to end on loud and ordinary recordings
+    python whistlecode/experiments/inair_dev.py factors     # EXP-040: which part of the speaker and room breaks messages at in-air loudness
+    python whistlecode/experiments/inair_dev.py factors-level # EXP-040 addendum: the same recordings levelled to 40, 30 and 25 dB
 
-Results: whistlecode/outputs/inair_dev/ (gitignored): calibration.json, tracks/, trials.json, scores.json, adopt.json, record_*.json.
+Results: whistlecode/outputs/inair_dev/ (gitignored): calibration.json, tracks/, trials.json, scores.json, adopt.json, record_*.json,
+factors.json, factors_level.json.
 """
 from __future__ import annotations
 
@@ -206,6 +209,256 @@ def level_check(cfg: dict, tx: sender.Sender) -> dict:
     return {"level_snr_db": target, "by_snr": by, "in_air_recording_db": channel.loudness_db(np.asarray(rec, np.float32), fs, cfg)}
 
 
+# ---------------------------------------------------------------------------------------------- why a speaker and room break messages (EXP-040)
+FACTOR_PAD_S = 1.0                  # [DECISION] lead and tail of every factor recording
+FACTORS = (                         # (name, speaker a2 on, a3 on, room on, dB): PLAN.md 8.7, "Added 2026-12-04 (WC-R16, why ...)"
+    ("plain 56", False, False, False, 56.0),
+    ("speaker 56", True, True, False, 56.0),
+    ("speaker a2 56", True, False, False, 56.0),
+    ("speaker a3 56", False, True, False, 56.0),
+    ("room 56", False, False, True, 56.0),
+    ("speaker+room 30", True, True, True, 30.0),
+    ("speaker+room 40", True, True, True, 40.0),
+    ("speaker+room 50", True, True, True, 50.0),
+    ("speaker+room 56", True, True, True, 56.0),
+    ("speaker+room 62", True, True, True, 62.0),
+)
+FACTOR_RECEIVERS = {"deployed": {}, "no drift fit": {"drift_correction": False},
+                    "options": {"drop_overtones": True, "drop_echo_tails": True},
+                    "no drift fit + options": {"drift_correction": False, "drop_overtones": True, "drop_echo_tails": True}}
+CENSUS_PITCH_HZ, CENSUS_SHARE, CENSUS_REL = 300.0, 0.5, 0.03
+
+
+def page_copy(x: np.ndarray, fs: int, cfg: dict) -> np.ndarray:
+    """What the page keeps of a 48 kHz recording (web.play_copy): scaled to the play peak, 16-bit; read back as float32."""
+    import io
+
+    import soundfile as sf
+
+    y = np.asarray(x, dtype=np.float64)
+    y = y * float(cfg["web"]["play_peak"]) / float(np.abs(y).max())
+    buf = io.BytesIO()
+    sf.write(buf, y.astype(np.float32), fs, subtype="PCM_16", format="WAV")
+    buf.seek(0)
+    return sf.read(buf, dtype="float32")[0]
+
+
+def two_readings(rx: receiver.Receiver, x: np.ndarray, fs: int, cfg: dict) -> tuple[list, list | None, float]:
+    """The tracks of Receiver.listen's two readings: as recorded, and levelled (None when the recording is not loud enough)."""
+    xf = channel.quiet_floor(x, fs, cfg)
+    loud = channel.loudness_db(xf, fs, cfg)
+    second = rx.detector.tracks(channel.level_loud(xf, fs, cfg), fs) if loud > float(cfg["receiver"]["level_snr_db"]) else None
+    return rx.detector.tracks(xf, fs), second, loud
+
+
+def read_as_listen(rx: receiver.Receiver, first: list, second: list | None, key: str) -> tuple[receiver.Reception, int]:
+    """Receiver.listen's rule on tracks already found: the levelled reading only when the first does not decode."""
+    got = rx.decode_tracks(first, key)
+    if got.ok or second is None:
+        return got, 1
+    again = rx.decode_tracks(second, key)
+    return (again, 2) if again.ok else (got, 1)
+
+
+def census(tracks: list, clean: list, shift_s: float) -> dict:
+    """Each track of a recording as a sent sound, an echo tail, an overtone, a sum or difference tone of two sent sounds, or
+    other, against the clean file's tracks (shifted by shift_s); and how many clean tracks are found again."""
+    out = {"tracks": len(tracks), "sent": 0, "echo_tail": 0, "overtone": 0, "sum_difference": 0, "other": 0,
+           "clean_tracks": len(clean), "clean_found": 0}
+    if not clean:
+        out["other"] = len(tracks)
+        return out
+    hop = clean[0].hop_s
+    n = int(max(t.start_s / hop + len(t.freq_hz) for t in clean)) + 2
+    grid = np.full((len(clean), n), np.nan)
+    ends = np.array([t.start_s + len(t.freq_hz) * hop for t in clean])
+    last = np.array([t.freq_hz[-1] for t in clean])
+    for i, t in enumerate(clean):
+        a = int(round(t.start_s / hop))
+        grid[i, a:a + len(t.freq_hz)] = t.freq_hz[:n - a]
+    found = np.zeros(len(clean), dtype=bool)
+    for t in tracks:
+        idx = int(round((t.start_s - shift_s) / hop)) + np.arange(len(t.freq_hz))
+        keep = (idx >= 0) & (idx < n)
+        f = t.freq_hz[keep]
+        P = grid[:, idx[keep]]
+        rows = np.flatnonzero(np.isfinite(P).any(axis=1)) if len(f) else np.array([], dtype=int)
+        need = CENSUS_SHARE * len(f)
+        P = P[rows]
+        with np.errstate(invalid="ignore"):
+            near = (np.abs(P - f) < CENSUS_PITCH_HZ).sum(axis=1) >= need if len(rows) else np.array([], dtype=bool)
+            if near.any():
+                out["sent"] += 1
+                found[rows[near]] = True
+                continue
+            start = t.start_s - shift_s
+            if np.any((start >= ends - 0.01) & (start <= ends + 0.06) & (np.abs(t.freq_hz[0] - last) < CENSUS_PITCH_HZ)):
+                out["echo_tail"] += 1
+                continue
+            if len(rows) and any(((np.abs(k * P - f) < CENSUS_REL * f).sum(axis=1) >= need).any() for k in (2, 3)):
+                out["overtone"] += 1
+                continue
+            hit = False
+            for i in range(len(rows)):
+                for j in range(len(rows)):
+                    if i != j and any((np.abs(g - f) < CENSUS_REL * f).sum() >= need
+                                      for g in (P[i] + P[j], np.abs(P[i] - P[j]), 2 * P[i] - P[j])):
+                        hit = True
+                        break
+                if hit:
+                    break
+        out["sum_difference" if hit else "other"] += 1
+    out["clean_found"] = int(found.sum())
+    return out
+
+
+def _readout(part) -> dict | None:
+    return None if part is None else {"whistles": len(part.symbols), "missed": part.n_missed, "doubtful": part.n_doubtful}
+
+
+def factor_recording(x96: np.ndarray, i: int, fs: int, cal: dict, s2: bool, s3: bool, room: bool, db: float, cfg: dict) -> np.ndarray:
+    """A kit file (at 96 kHz, on the sender's level) through the chosen parts of the speaker and room, with FACTOR_PAD_S of lead
+    and tail and white room noise at db (the same noise for message i in every condition), as the page keeps it."""
+    import inair_kit as ik
+
+    z = in_room(x96, 2 * fs, cal["a2"] if s2 else 0.0, cal["a3"] if s3 else 0.0, cal["tail_gain"] if room else 0.0, i)
+    pad = np.zeros(int(round(FACTOR_PAD_S * fs)))
+    z = np.concatenate([pad, signal.resample_poly(z.astype(np.float64), 1, 2), pad])
+    noise = np.random.default_rng([ik.SEED, 40, i]).standard_normal(len(z))
+    return page_copy(z + floor_sigma(z, fs, db, cfg) * noise, fs, cfg)
+
+
+def factors(cfg: dict, log) -> dict:
+    import inair_kit as ik
+
+    kit_dir = ik.OUT / ik.KIT
+    kit = json.loads((kit_dir / "kit.json").read_text(encoding="utf-8"))
+    cal = json.loads((OUT / "calibration.json").read_text(encoding="utf-8"))
+    base = receiver.Receiver(cfg)
+    rxs = {}
+    for name, opts in FACTOR_RECEIVERS.items():
+        c = copy.deepcopy(cfg)
+        c["receiver"].update(opts)
+        rxs[name] = receiver.Receiver(c, rhythm_bank=base.bank)
+    rows = []
+    for i, m in enumerate(kit["messages"]):
+        y, fs = ik.read_mono(kit_dir / m["file"])
+        clean = base.tracks(y, fs)
+        x96 = signal.resample_poly(y.astype(np.float64) / kit["gain"], 2, 1)
+        for name, s2, s3, room, db in FACTORS:
+            z = factor_recording(x96, i, fs, cal, s2, s3, room, db, cfg)
+            first, second, loud = two_readings(base, z, fs, cfg)
+            truth = FACTOR_PAD_S + m["lead_in_s"]
+            row = {"id": m["id"], "condition": name, "loudness_db": round(loud, 1), "tracks": [len(first), None if second is None else len(second)],
+                   "census": {"reading": 2 if second is not None else 1, **census(second if second is not None else first, clean, FACTOR_PAD_S)}}
+            for rname, rx in rxs.items():
+                got, reading = read_as_listen(rx, first, second, m["key"])
+                row[rname] = {"exact": bool(got.ok and got.text == m["text"]), "wrong_text": bool(got.ok and got.text != m["text"]),
+                              "stage": got.stage, "reading": reading if got.ok else None, "header": _readout(got.header),
+                              "payload": _readout(got.body),
+                              "frame_error_ms": None if got.offset_s is None else round(1000 * (got.offset_s - truth), 1),
+                              "drift_ppm": round(1e6 * (1 / got.time_scale - 1), 1)}
+            row["deployed"]["wrong_key_accepted"] = bool(read_as_listen(rxs["deployed"], first, second, m["key"] + pe.WRONG_KEY_SUFFIX)[0].ok)
+            rows.append(row)
+        log(f"{m['id']}: " + ", ".join(f"{r['condition']} {'ok' if r['deployed']['exact'] else r['deployed']['stage']}"
+                                       for r in rows if r["id"] == m["id"]))
+    summary = {}
+    for name, *_ in FACTORS:
+        mine = [r for r in rows if r["condition"] == name]
+        cen = {k: int(sum(r["census"][k] for r in mine)) for k in ("tracks", "sent", "echo_tail", "overtone", "sum_difference", "other",
+                                                                   "clean_tracks", "clean_found")}
+        summary[name] = {"messages": len(mine), "loudness_median_db": float(np.median([r["loudness_db"] for r in mine])),
+                         **{rn: {"exact": sum(r[rn]["exact"] for r in mine), "wrong_text": sum(r[rn]["wrong_text"] for r in mine),
+                                 "failed_at": {s: sum(r[rn]["stage"] == s for r in mine if not r[rn]["exact"]) for s in ("sync", "header", "payload")},
+                                 "on_levelled_reading": sum(r[rn]["reading"] == 2 for r in mine)} for rn in FACTOR_RECEIVERS},
+                         "wrong_key_accepted": sum(r["deployed"]["wrong_key_accepted"] for r in mine), "census": cen}
+    return {"summary": summary, "rows": rows}
+
+
+LEVEL_TRIES_DB = (40.0, 30.0, 25.0)  # [DECISION] EXP-040 addendum: as deployed, and lower, to sink the room's echo into the noise
+LEVEL_CONDITIONS = ("plain 56", "room 56", "speaker+room 40", "speaker+room 56", "speaker+room 62")
+
+
+def run_on_ms(tracks: list, clean: list, shift_s: float) -> tuple[float | None, float | None]:
+    """(median, 90th percentile) of how far each sent whistle's track runs on past the clean track's end, in ms: for each clean
+    track, the recorded track that overlaps it most (more than half of it, median pitch within CENSUS_PITCH_HZ)."""
+    t0 = np.array([t.start_s for t in tracks])
+    t1 = np.array([t.start_s + len(t.freq_hz) * t.hop_s for t in tracks])
+    fm = np.array([float(np.median(t.freq_hz)) for t in tracks])
+    out = []
+    for c in clean:
+        c0 = c.start_s + shift_s
+        c1 = c0 + len(c.freq_hz) * c.hop_s
+        ov = np.minimum(c1, t1) - np.maximum(c0, t0)
+        ok = (ov > 0.5 * (c1 - c0)) & (np.abs(fm - float(np.median(c.freq_hz))) < CENSUS_PITCH_HZ)
+        if ok.any():
+            k = int(np.flatnonzero(ok)[np.argmax(ov[ok])])
+            out.append(1000.0 * (t1[k] - c1))
+    return (float(np.median(out)), float(np.quantile(out, 0.9))) if out else (None, None)
+
+
+def factors_level(cfg: dict, log) -> dict:
+    """EXP-040 addendum: LEVEL_CONDITIONS read as recorded and levelled to each of LEVEL_TRIES_DB."""
+    import inair_kit as ik
+
+    kit_dir = ik.OUT / ik.KIT
+    kit = json.loads((kit_dir / "kit.json").read_text(encoding="utf-8"))
+    cal = json.loads((OUT / "calibration.json").read_text(encoding="utf-8"))
+    rx = receiver.Receiver(cfg)
+    rows = []
+    for i, m in enumerate(kit["messages"]):
+        y, fs = ik.read_mono(kit_dir / m["file"])
+        clean = rx.tracks(y, fs)
+        x96 = signal.resample_poly(y.astype(np.float64) / kit["gain"], 2, 1)
+        for name, s2, s3, room, db in FACTORS:
+            if name not in LEVEL_CONDITIONS:
+                continue
+            xf = channel.quiet_floor(factor_recording(x96, i, fs, cal, s2, s3, room, db, cfg), fs, cfg)
+            loud = channel.loudness_db(xf, fs, cfg)
+            readings = {"as recorded": rx.detector.tracks(xf, fs)}
+            for lv in LEVEL_TRIES_DB:
+                c = copy.deepcopy(cfg)
+                c["receiver"]["level_snr_db"] = lv
+                readings[f"{lv:g} dB"] = rx.detector.tracks(channel.level_loud(xf, fs, c), fs) if loud > lv else None
+            row = {"id": m["id"], "condition": name, "loudness_db": round(loud, 1)}
+            for rname, tracks in readings.items():
+                if tracks is None:
+                    row[rname] = None
+                    continue
+                got = rx.decode_tracks(tracks, m["key"])
+                med, p90 = run_on_ms(tracks, clean, FACTOR_PAD_S)
+                row[rname] = {"ok": bool(got.ok), "exact": bool(got.ok and got.text == m["text"]), "stage": got.stage,
+                              "wrong_key_ok": bool(rx.decode_tracks(tracks, m["key"] + pe.WRONG_KEY_SUFFIX).ok), "tracks": len(tracks),
+                              "run_on_ms": None if med is None else [round(med, 1), round(p90, 1)]}
+            first = row["as recorded"]
+            for lv in LEVEL_TRIES_DB:                    # Receiver.listen's rule with this level: the levelled reading only if the first fails
+                lev = row[f"{lv:g} dB"]
+                use = first if first["ok"] or lev is None else (lev if lev["ok"] else first)
+                row[f"listen at {lv:g} dB"] = {"exact": use["exact"], "wrong_text": bool(use["ok"] and not use["exact"]),
+                                              "wrong_key_ok": bool(first["wrong_key_ok"] or (lev is not None and lev["wrong_key_ok"]))}
+            rows.append(row)
+        log(f"{m['id']}: " + ", ".join(f"{r['condition']} " + "/".join("ok" if r[f"listen at {lv:g} dB"]["exact"] else "x" for lv in LEVEL_TRIES_DB)
+                                       for r in rows if r["id"] == m["id"]))
+    names = ["as recorded", *[f"{lv:g} dB" for lv in LEVEL_TRIES_DB]]
+    summary = {}
+    for cond in LEVEL_CONDITIONS:
+        mine = [r for r in rows if r["condition"] == cond]
+        v = {"messages": len(mine), "loudness_median_db": float(np.median([r["loudness_db"] for r in mine]))}
+        for n in names:
+            got = [r[n] for r in mine if r[n] is not None]
+            runs = [r["run_on_ms"] for r in got if r["run_on_ms"]]
+            v[n] = {"read": len(got), "exact": sum(r["exact"] for r in got), "wrong_text": sum(r["ok"] and not r["exact"] for r in got),
+                    "wrong_key_ok": sum(r["wrong_key_ok"] for r in got),
+                    "run_on_ms_median": None if not runs else float(np.median([x[0] for x in runs])),
+                    "run_on_ms_p90": None if not runs else float(np.median([x[1] for x in runs]))}
+        for lv in LEVEL_TRIES_DB:
+            k = f"listen at {lv:g} dB"
+            v[k] = {"exact": sum(r[k]["exact"] for r in mine), "wrong_text": sum(r[k]["wrong_text"] for r in mine),
+                    "wrong_key_ok": sum(r[k]["wrong_key_ok"] for r in mine)}
+        summary[cond] = v
+    return {"levels_db": list(LEVEL_TRIES_DB), "summary": summary, "rows": rows}
+
+
 # ---------------------------------------------------------------------------------------------- messages and decoding
 def messages() -> list[dict]:
     rng = np.random.default_rng([SEED, 1])
@@ -235,7 +488,7 @@ def decode(rxs: dict, tracks: list, key: str, expected: bytes, true_start: float
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=("calibrate", "run", "score", "adopt", "loud", "level-check", "listen-check"))
+    ap.add_argument("command", choices=("calibrate", "run", "score", "adopt", "loud", "level-check", "listen-check", "factors", "factors-level"))
     args = ap.parse_args()
     sys.stdout.reconfigure(errors="replace")
     cfg = default_config()
@@ -251,7 +504,7 @@ def main() -> int:
 
     OUT.mkdir(parents=True, exist_ok=True)
     script = pe._sha256(Path(__file__).resolve())
-    if args.command in ("calibrate", "run", "loud", "level-check", "listen-check"):
+    if args.command in ("calibrate", "run", "loud", "level-check", "listen-check", "factors", "factors-level"):
         tx = sender.Sender(cfg)
         record = OUT / f"record_{script[:8]}.json"
         if not record.exists():
@@ -284,6 +537,32 @@ def main() -> int:
             note(f"{m['id']}: tracks plain {row['plain']['n_tracks']}, speaker and room {row['room']['n_tracks']}")
         (OUT / "trials.json").write_text(json.dumps({"created_utc": stamp(), "script_sha256": script, "snr_db": SNR_DB, "rows": rows}, indent=1),
                                          encoding="utf-8")
+        return 0
+    if args.command == "factors-level":
+        refuse(OUT / "factors_level.json")
+        res = factors_level(cfg, note)
+        (OUT / "factors_level.json").write_text(json.dumps({"created_utc": stamp(), "script_sha256": script, **res}, indent=1), encoding="utf-8")
+        for cond, v in res["summary"].items():
+            note(f"{cond:16s} {v['loudness_median_db']:.0f} dB: " + "; ".join(
+                f"{n} exact {v[n]['exact']}/{v[n]['read']} (wrong text {v[n]['wrong_text']}, wrong key {v[n]['wrong_key_ok']}, run-on "
+                f"{v[n]['run_on_ms_median'] if v[n]['run_on_ms_median'] is None else round(v[n]['run_on_ms_median'])} / "
+                f"{v[n]['run_on_ms_p90'] if v[n]['run_on_ms_p90'] is None else round(v[n]['run_on_ms_p90'])} ms)"
+                for n in ("as recorded", *[f"{lv:g} dB" for lv in LEVEL_TRIES_DB])))
+            note(f"{cond:16s} listen's rule: " + ", ".join(f"at {lv:g} dB {v[f'listen at {lv:g} dB']['exact']}/{v['messages']}"
+                                                         f" (wrong text {v[f'listen at {lv:g} dB']['wrong_text']}, wrong key {v[f'listen at {lv:g} dB']['wrong_key_ok']})"
+                                                         for lv in LEVEL_TRIES_DB))
+        return 0
+    if args.command == "factors":
+        refuse(OUT / "factors.json")
+        res = factors(cfg, note)
+        (OUT / "factors.json").write_text(json.dumps({"created_utc": stamp(), "script_sha256": script, **res}, indent=1), encoding="utf-8")
+        for name, v in res["summary"].items():
+            c = v["census"]
+            note(f"{name:16s} {v['loudness_median_db']:.0f} dB: exact " + ", ".join(f"{rn} {v[rn]['exact']}" for rn in FACTOR_RECEIVERS)
+                 + f" of {v['messages']}; deployed failed at {v['deployed']['failed_at']}, levelled reading {v['deployed']['on_levelled_reading']}, "
+                 f"wrong text {v['deployed']['wrong_text']}, wrong key {v['wrong_key_accepted']}; tracks {c['tracks']}: sent {c['sent']}, "
+                 f"echo {c['echo_tail']}, overtone {c['overtone']}, sum/difference {c['sum_difference']}, other {c['other']}; "
+                 f"clean found {c['clean_found']}/{c['clean_tracks']}")
         return 0
     if args.command == "listen-check":
         refuse(OUT / "listen_check.json")

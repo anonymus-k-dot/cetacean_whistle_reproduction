@@ -1138,6 +1138,57 @@ the same process, and in full float32 after (BUG-23); the build now builds the d
   real in-air recording (50-62 dB, read levelled at 40 dB, where the overtones stand about 18 dB over the noise), and the
   receiver's options do not repair it. In the failures the receiver's drift estimate is far off (-1148 to +2506 ppm).
 
+**Added 2026-12-04 (WC-R16, why a speaker and room break messages at in-air loudness), before any run of it** (diagnosis
+only; nothing is adopted from it; a receiver change found here goes through the receiver rule of 8.7 afterwards). The
+EXP-039 dry run failed 4-5 of 12 messages through EXP-036's speaker and room at 50-62 dB, though loud noise alone and a
+120 ppm clock failed none. `experiments/inair_dev.py factors`:
+
+- **Messages:** the 41 files of kit `dev1` (development seed 20261204), as they will be played: 48 kHz 16-bit, brought back
+  to the sender's level, at 96 kHz for the speaker so its overtones do not fold.
+- **Conditions `[DECISION]`, each message with the same lead (1 s), tail (1 s) and white room noise seed in every condition,
+  no clock drift (EXP-039 showed none needed), then the page's 16-bit 48 kHz copy:** no speaker or room at 56 dB (the
+  control); the speaker alone at 56 dB, and its 2nd-order term (a2) and 3rd-order term (a3) alone; the room alone at 56 dB;
+  speaker and room at 30, 40, 50, 56 and 62 dB.
+- **Readings:** both of the receiver's readings are kept (as recorded, and levelled to 40 dB), and each is decoded by four
+  receivers: the deployed one (`listen`'s rule: the levelled reading only when the first fails); without the drift fit
+  (`drift_correction = false`); with the overtone and echo-tail options; and both. Reported: exact, wrong text, the stage
+  reached, which reading decoded, header and payload whistles missed and doubtful, frame-start error and the receiver's drift.
+- **Track census:** the clean file's own tracks are what was sent (data and cover whistles, clicks). Each track of the
+  levelled reading is counted as a sent sound (within 300 Hz of a clean track on at least half its frames), an overtone (2 or
+  3 times a clean track's pitch, within 3 %), a sum or difference tone of two clean tracks sounding together (f1 + f2, |f1 -
+  f2|, 2 f1 - f2, within 3 %), or other; and the clean tracks found again are counted.
+- **What is read off:** which part of the speaker and room breaks messages and from what loudness; whether the drift fit, the
+  slot reading or the frame search fails (the stage, the drift estimates and the no-drift-fit receiver); and which extra
+  tracks the speaker and room add.
+
+**Added 2026-12-05, after the first results and before this check** (EXP-040, still diagnosis): the room, not the speaker,
+breaks messages, from 40 dB; the frame search finds the true start, and slot reading fails there because the room's echo
+makes tracks run on 13-61 ms (median) past the whistle. If that is the mechanism, levelling lower should sink the echo into
+the noise. `inair_dev.py factors-level`: the conditions plain 56, room 56 and speaker and room at 40, 56 and 62 dB, built
+exactly as before, each read as recorded and levelled to 40 (as deployed), 30 and 25 dB `[DECISION]`; reported per level:
+exact (that reading alone, and `listen`'s rule with that level), wrong text, a wrong key, and how far the sent whistles'
+tracks run on past their ends (median and 90th percentile).
+
+**Result (EXP-040).** No wrong text and no wrong-key message in any condition or reading.
+
+- **Which part: the room.** Exact of 41 with the deployed receiver: the control 39; the speaker alone 39 (each of its terms
+  alone 39); the room alone 28; speaker and room 41 at 30 dB, then 28, 30, 28 and 29 at 40, 50, 56 and 62 dB. The speaker
+  adds about 3,500 tracks (2,900 sum and difference tones of overlapping sounds, 530 overtones) and costs no message. The
+  receiver without its drift fit, or with the overtone and echo-tail options, changes 0 to 2 messages.
+- **Which part of the receiver: slot reading.** The frame search is not at fault: on six messages checked by hand (scratch)
+  its first candidate is the true start, within 6 ms, with 19-32 votes against at most 8. The late starts reported for
+  failed messages (46-168 ms) are later candidates, tried after the true one failed. At the true start the slots fail: in the
+  room more whistles are doubtful (header 49 of 287 against 11; payload 61 against 17), because the room's echo makes each
+  whistle's track run on past its end: median 85 ms (90th percentile 156) as recorded, 8 (72) levelled to 40 dB, against 3
+  (8) without the room. The slot reader charges for track past a shape's end and tells shapes apart partly by their length.
+  The 3 Dec recording's frame start, 76 ms late, is probably the same: later candidates after the true start failed.
+- **Levelling lower:** to 30 dB, 41 of 41 in every condition, the control included (39 at 40 dB), with run-on 3 (13) ms;
+  to 25 dB, 41 of 41 with run-on as without the room. EXP-039's 12 dry-run recordings (clock drift, speaker, room and the
+  page's copy together) decode 12 of 12 levelled to 30 dB against 7 at 40 (scratch).
+- **Next, not adopted:** `[receiver] level_snr_db = 30`, the smallest change that repairs every message here, through the
+  receiver rule of 8.7. It changes only recordings that fail as they are and are louder than 30 dB, so the 214 sweep is
+  remade and its recordings over 30 dB that fail are decoded with and without it, as EXP-038 did.
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1474,3 +1525,7 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   with known keys, laid out as test A, so recordings can be decoded again; EXP-039. Kit ready (41 of 41); the scorer matched
   every dry-run recording and the 3 Dec recording; in the dry run the simulated speaker and room at in-air loudness broke 5
   of 12 messages (drift none), which the receiver's options do not repair. BUG-23 found (sender numerics).
+- **2026-12-05, WC-R16 diagnosis (nothing adopted or changed in the receiver):** new `inair_dev.py factors` and
+  `factors-level` (EXP-040). The room's echo, not the speaker, breaks messages from 40 dB: it makes tracks run on past their
+  whistles and slot reading fails. Levelling to 30 dB instead of 40 decodes 41 of 41 in every condition; that change is next,
+  under the receiver rule.
