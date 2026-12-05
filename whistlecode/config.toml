@@ -160,7 +160,7 @@ echo_gap_s          = 0.06         # [DECISION] starts within this after the oth
 echo_pitch_hz       = 300.0        # [DECISION] within this of the other track's last pitch
 echo_max_s          = 0.12         # [DECISION] and lasts less than this (the shortest data whistle is 0.1 s; see the adoption check)
 level_loud          = true         # [DECISION] adopted 2026-12-03 (D-037, EXP-037, EXP-038): a recording that does not decode and whose loud sounds sit more than level_snr_db over its own noise (a speaker near a microphone) is read once more with white noise added; EXP-037
-level_snr_db        = 40.0         # [DECISION] as silence_floor_snr_db; the detector learned on whistles up to about 25 dB and lost them from 50 dB (EXP-037)
+level_snr_db        = 30.0         # [DECISION] D-038 (2026-12-05, EXP-040, EXP-041): was 40 (D-037). A room's echo lengthens tracks above 30 dB and slot reading fails; at 30 dB the echo is under the added noise (room at 40-62 dB: 28-29 -> 41 of 41). The 214 sweep is unchanged and no false message appeared
 
 [model]                      # PLAN 3 (paths relative to the repository root)
 run_dir      = "models/vaegmm/V1_L64_b1e-4_critic_E191"

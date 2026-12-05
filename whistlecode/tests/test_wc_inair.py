@@ -211,3 +211,25 @@ def test_run_on_measures_how_far_tracks_outlast_the_whistles_they_carry():
            track(3.0, np.full(60, 12000.0))]                                        # another pitch: not a match
     med, p90 = ida.run_on_ms(rec, clean, 1.0)
     assert med == pytest.approx(0.5 * 15 * HOP * 1000) and p90 == pytest.approx(0.9 * 15 * HOP * 1000)
+
+
+def test_lazy_readings_follow_listen_at_any_level(cfg):
+    ida = _inair_dev()
+    x, fs = _tone_in_noise(35.0, cfg)                                               # louder than 30 dB, not than 40
+    rx, heard, calls = _spy_receiver(cfg, True, first_ok=False)
+    rd = ida.LazyReadings(rx, x, fs, cfg)
+    got, reading = rd.read("k", 40.0)
+    assert not got.ok and reading == 1 and len(heard) == 1                        # at 40 dB: no second reading
+    got, reading = rd.read("k", 30.0)
+    assert got.ok and reading == 2 and len(heard) == 2                            # at 30 dB: read once more, levelled
+    assert channel_loudness(heard[1], fs, cfg) == pytest.approx(30.0, abs=2.0)
+    rd.read("k", 30.0)
+    assert len(heard) == 2                                                        # each reading is detected once
+    rx, heard, _ = _spy_receiver(cfg, True, first_ok=True)
+    assert ida.LazyReadings(rx, x, fs, cfg).read("k", 30.0)[1] == 1 and len(heard) == 1
+
+
+def channel_loudness(x, fs, cfg):
+    from wcode import channel
+
+    return channel.loudness_db(x, fs, cfg)

@@ -12,6 +12,10 @@ Notable changes to this project, release by release. The format follows [Keep a 
 
 - **Two sender options for how whistles are played** (WC-R15, D-035): `[realism] jitter_hz` (random pitch jitter per frame on every synthesized whistle) and `[realism] data_voices` (`"steady"` or `"all"` recorded voices for data whistles). Both are off, so the sender and the page play exactly as before. Jitter of 5 Hz made whistles harder for a strong detector to spot on the development test but failed the frozen adoption rule, so it is not switched on.
 
+### Changed
+
+- **Decode reads loud recordings made in an echoing room** (WC-R16, D-038): a loud recording that does not decode as it is is now read again with faint noise added so its whistles sit 30 dB above it, instead of 40. A room's echo made each whistle look longer than it is, and at 30 dB the echo is hidden under that noise. In simulation this took a speaker in a room from 28 of 41 messages to 41 of 41. Sea recordings decode exactly as before, and no false message appeared.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

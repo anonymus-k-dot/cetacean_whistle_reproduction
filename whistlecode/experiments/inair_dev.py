@@ -22,9 +22,10 @@ saved, then decoded by the receiver variants. The adoption check decodes campaig
     python whistlecode/experiments/inair_dev.py listen-check # EXP-038: Receiver.listen end to end on loud and ordinary recordings
     python whistlecode/experiments/inair_dev.py factors     # EXP-040: which part of the speaker and room breaks messages at in-air loudness
     python whistlecode/experiments/inair_dev.py factors-level # EXP-040 addendum: the same recordings levelled to 40, 30 and 25 dB
+    python whistlecode/experiments/inair_dev.py level-rule  # EXP-041: the receiver rule for levelling to 30 dB on the 214 sweep
 
 Results: whistlecode/outputs/inair_dev/ (gitignored): calibration.json, tracks/, trials.json, scores.json, adopt.json, record_*.json,
-factors.json, factors_level.json.
+factors.json, factors_level.json, level_rule_30.json.
 """
 from __future__ import annotations
 
@@ -459,6 +460,98 @@ def factors_level(cfg: dict, log) -> dict:
     return {"levels_db": list(LEVEL_TRIES_DB), "summary": summary, "rows": rows}
 
 
+# ---------------------------------------------------------------------------------------------- levelling to 30 dB: the receiver rule (EXP-041)
+LEVEL_CANDIDATE_DB = 30.0           # [DECISION] EXP-040: the smallest change that repaired every message there
+
+
+class LazyReadings:
+    """One recording's tracks as Receiver.listen would read them at any level: as recorded, and levelled to a given level only
+    when asked (each detected once). Its loudness decides, as in listen, whether a levelled reading exists at all."""
+
+    def __init__(self, rx: receiver.Receiver, x: np.ndarray, fs: int, cfg: dict):
+        self.rx, self.fs, self.cfg = rx, fs, cfg
+        self.x = channel.quiet_floor(x, fs, cfg)
+        self.loudness_db = channel.loudness_db(self.x, fs, cfg)
+        self._first, self._levelled = None, {}
+
+    @property
+    def first(self) -> list:
+        if self._first is None:
+            self._first = self.rx.detector.tracks(self.x, self.fs)
+        return self._first
+
+    def levelled(self, level_db: float) -> list | None:
+        if self.loudness_db <= level_db:
+            return None
+        if level_db not in self._levelled:
+            c = copy.deepcopy(self.cfg)
+            c["receiver"]["level_snr_db"] = level_db
+            self._levelled[level_db] = self.rx.detector.tracks(channel.level_loud(self.x, self.fs, c), self.fs)
+        return self._levelled[level_db]
+
+    def read(self, key: str, level_db: float) -> tuple[receiver.Reception, int]:
+        """Receiver.listen's rule at this level: the levelled reading only when the first does not decode."""
+        got = self.rx.decode_tracks(self.first, key)
+        if got.ok or self.loudness_db <= level_db:
+            return got, 1
+        again = self.rx.decode_tracks(self.levelled(level_db), key)
+        return (again, 2) if again.ok else (got, 1)
+
+
+def level_rule(cfg: dict, tx: sender.Sender, log) -> dict:
+    """The receiver rule of 8.7 for [receiver] level_snr_db = LEVEL_CANDIDATE_DB against the deployed level: campaign v1's
+    encounter-214 sweep at 5-20 dB made again (its messages and channel seeds, today's sender), and the same noise with nothing
+    played; each read by both, with the trial's key and a wrong key."""
+    rows = [json.loads(s) for s in (V1 / "snr214" / "trials.jsonl").read_text(encoding="utf-8").splitlines() if s.strip()]
+    sweep = pe.message_sets()["sweep"]
+    rx = receiver.Receiver(cfg, rhythm_bank=tx.bank)
+    _ = rx.detector                 # the process's numerics before any send (BUG-23)
+    levels = {"deployed": float(cfg["receiver"]["level_snr_db"]), "candidate": LEVEL_CANDIDATE_DB}
+    out = []
+    for r in rows:
+        snr = float(r["cond"]["snr"])
+        if "error" in r or snr not in ADOPTION_SNRS:
+            continue
+        m = sweep[r["msg_index"]]
+        key, expected = m["key"], pe.expected_bytes(m)
+        sent = tx.send(pe.payload_of(m), key, int(m["nonce"]))
+        seed = pe.trial_seed("snr214", r["cond_index"], r["msg_index"])
+        row = {"snr_db": snr, "msg_index": r["msg_index"]}
+        for what, audio in (("message", sent.audio), ("noise only", np.zeros_like(sent.audio))):
+            heard = channel.through_channel(audio, sent.fs, snr, tx.pool, ENCOUNTER, seed, cfg, tx.pcfg)
+            rd = LazyReadings(rx, heard.audio, heard.fs, cfg)
+            v = {"loudness_db": round(rd.loudness_db, 2)}
+            for name, lv in levels.items():
+                got, reading = rd.read(key, lv)
+                bad, _ = rd.read(key + pe.WRONG_KEY_SUFFIX, lv)
+                v[name] = {"ok": bool(got.ok), "exact": bool(got.ok and got.payload == expected), "reading": reading if got.ok else None,
+                           "stage": got.stage, "wrong_key_ok": bool(bad.ok)}
+            row[what] = v
+        out.append(row)
+        if len(out) % 25 == 0:
+            log(f"{len(out)} trials read")
+    summary = {}
+    for snr in ADOPTION_SNRS:
+        mine = [r for r in out if r["snr_db"] == snr]
+        s = {"messages": len(mine)}
+        for name in levels:
+            s[name] = {"exact": sum(r["message"][name]["exact"] for r in mine),
+                       "wrong_text": sum(r["message"][name]["ok"] and not r["message"][name]["exact"] for r in mine),
+                       "wrong_key_ok": sum(r["message"][name]["wrong_key_ok"] for r in mine),
+                       "second_reading": sum(r["message"][name]["reading"] == 2 for r in mine),
+                       "noise_only_messages": sum(r["noise only"][name]["ok"] for r in mine),
+                       "noise_only_wrong_key": sum(r["noise only"][name]["wrong_key_ok"] for r in mine)}
+        s["lost"] = [r["msg_index"] for r in mine if r["message"]["deployed"]["exact"] and not r["message"]["candidate"]["exact"]]
+        s["gained"] = [r["msg_index"] for r in mine if r["message"]["candidate"]["exact"] and not r["message"]["deployed"]["exact"]]
+        s["louder_than_candidate"] = {"message": sum(r["message"]["loudness_db"] > LEVEL_CANDIDATE_DB for r in mine),
+                                      "noise only": sum(r["noise only"]["loudness_db"] > LEVEL_CANDIDATE_DB for r in mine)}
+        c = s["candidate"]
+        s["rule_met"] = bool(c["exact"] >= s["deployed"]["exact"] - 1 and c["wrong_text"] == 0 and c["wrong_key_ok"] == 0
+                             and c["noise_only_messages"] == 0 and c["noise_only_wrong_key"] == 0)
+        summary[f"{snr:g}"] = s
+    return {"levels_db": levels, "rule_met": all(v["rule_met"] for v in summary.values()), "summary": summary, "trials": out}
+
+
 # ---------------------------------------------------------------------------------------------- messages and decoding
 def messages() -> list[dict]:
     rng = np.random.default_rng([SEED, 1])
@@ -488,7 +581,7 @@ def decode(rxs: dict, tracks: list, key: str, expected: bytes, true_start: float
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=("calibrate", "run", "score", "adopt", "loud", "level-check", "listen-check", "factors", "factors-level"))
+    ap.add_argument("command", choices=("calibrate", "run", "score", "adopt", "loud", "level-check", "listen-check", "factors", "factors-level", "level-rule"))
     args = ap.parse_args()
     sys.stdout.reconfigure(errors="replace")
     cfg = default_config()
@@ -504,7 +597,7 @@ def main() -> int:
 
     OUT.mkdir(parents=True, exist_ok=True)
     script = pe._sha256(Path(__file__).resolve())
-    if args.command in ("calibrate", "run", "loud", "level-check", "listen-check", "factors", "factors-level"):
+    if args.command in ("calibrate", "run", "loud", "level-check", "listen-check", "factors", "factors-level", "level-rule"):
         tx = sender.Sender(cfg)
         record = OUT / f"record_{script[:8]}.json"
         if not record.exists():
@@ -537,6 +630,20 @@ def main() -> int:
             note(f"{m['id']}: tracks plain {row['plain']['n_tracks']}, speaker and room {row['room']['n_tracks']}")
         (OUT / "trials.json").write_text(json.dumps({"created_utc": stamp(), "script_sha256": script, "snr_db": SNR_DB, "rows": rows}, indent=1),
                                          encoding="utf-8")
+        return 0
+    if args.command == "level-rule":
+        path = OUT / f"level_rule_{LEVEL_CANDIDATE_DB:g}.json"
+        refuse(path)
+        res = level_rule(cfg, tx, note)
+        path.write_text(json.dumps({"created_utc": stamp(), "script_sha256": script, **res}, indent=1), encoding="utf-8")
+        for snr, v in res["summary"].items():
+            d, c = v["deployed"], v["candidate"]
+            note(f"{snr} dB: exact deployed {d['exact']} / candidate {c['exact']} of {v['messages']} (lost {v['lost']}, gained {v['gained']}); "
+                 f"wrong text {d['wrong_text']} / {c['wrong_text']}; wrong key {d['wrong_key_ok']} / {c['wrong_key_ok']}; noise-only messages "
+                 f"{d['noise_only_messages']} / {c['noise_only_messages']} (wrong key {d['noise_only_wrong_key']} / {c['noise_only_wrong_key']}); "
+                 f"second readings {d['second_reading']} / {c['second_reading']}; louder than {LEVEL_CANDIDATE_DB:g} dB: {v['louder_than_candidate']}; "
+                 f"rule {'met' if v['rule_met'] else 'NOT met'}")
+        note(f"receiver rule for level_snr_db = {LEVEL_CANDIDATE_DB:g}: {'MET' if res['rule_met'] else 'NOT MET'}")
         return 0
     if args.command == "factors-level":
         refuse(OUT / "factors_level.json")

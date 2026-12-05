@@ -1189,6 +1189,28 @@ tracks run on past their ends (median and 90th percentile).
   receiver rule of 8.7. It changes only recordings that fail as they are and are louder than 30 dB, so the 214 sweep is
   remade and its recordings over 30 dB that fail are decoded with and without it, as EXP-038 did.
 
+**Added 2026-12-05 (WC-R16, levelling to 30 dB), before its adoption check.**
+
+- **The change `[DECISION]`:** `[receiver] level_snr_db = 30` instead of 40, and nothing else. A recording is still read as
+  it is first, and read once more, levelled, only when that fails and it is louder than the level; the level is now 30 dB
+  both for that test and for the faint noise added.
+- **Adoption (the receiver rule of 8.7):**
+  - **Target condition:** the change must raise exact messages there. EXP-040 already shows it: the simulated room at
+    40-62 dB goes from 28-29 to 41 of 41, and EXP-039's dry run from 7 to 12 of 12.
+  - **The sea sweep:** campaign v1's encounter-214 sweep at 5, 10, 15 and 20 dB is made again as in EXP-038 (its messages
+    and channel seeds, today's sender), and each recording is decoded by the deployed receiver and by the candidate. The
+    candidate may lose at most 1 of 50 at each level, with no wrong text.
+  - **No false messages `[DECISION]`:** a lower level gives more recordings a second reading, so two more counts must also
+    be 0. No message may be read with a wrong key from these recordings. No message may be found in the same noise without
+    the message (the same channel seed with nothing played, read with that trial's key).
+  - **Where:** `experiments/inair_dev.py level-rule`.
+
+**Result (EXP-041): the rule is met, and the change is adopted** ([D-038](../project/DECISIONS.md#d-038)). On the remade
+sweep the deployed receiver and the candidate decode exactly the same messages: 5, 48, 49 and 49 of 50 at 5, 10, 15 and
+20 dB, none lost and none gained. Wrong text, wrong-key messages and messages found in the same noise without one: 0 for
+both. The change was exercised: at 30 dB, 9 failed message recordings and 19 no-message recordings were read a second
+time, against 3 and 3 at 40 dB, and none of those readings gave a message. `config.toml` now has `level_snr_db = 30`.
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1529,3 +1551,6 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
   `factors-level` (EXP-040). The room's echo, not the speaker, breaks messages from 40 dB: it makes tracks run on past their
   whistles and slot reading fails. Levelling to 30 dB instead of 40 decodes 41 of 41 in every condition; that change is next,
   under the receiver rule.
+- **2026-12-05, WC-R16 (levelling to 30 dB adopted, D-038):** `[receiver] level_snr_db` 40 -> 30. The receiver rule of 8.7
+  is met on the remade 214 sweep (EXP-041: the same 5, 48, 49 and 49 of 50 exact, no wrong text, no false message); the
+  target condition goes from 28-29 to 41 of 41 (EXP-040). New `inair_dev.py level-rule`.
