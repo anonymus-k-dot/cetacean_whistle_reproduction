@@ -8,7 +8,7 @@ Every failure that cost work, lost a result or took the page down: what happened
 
 | ID | Date | What | Impact | Status |
 |---|---|---|---|---|
-| [INC-004](#inc-004) | 2026-12-05 | The public page was down again with no containers, as in INC-003 | page off for an unknown part of 5 Dec (the last page job ran at 01:03 IST; found down at 19:15) | closed; prevention still OPS-14 |
+| [INC-004](#inc-004) | 2026-12-05 | The public page was down again with no containers, as in INC-003 | page off for an unknown part of 5 Dec (the last page job ran at 01:03 IST; found down at 19:15) | closed (prevention: OPS-14, done the same day) |
 | [INC-003](#inc-003) | 2026-11-29 | The public page was down after the laptop restarted, then came back on the stale GPU image | page unreachable from about 09:47 to 12:25 IST on review day; 3 minutes on unpatched packages | closed (prevention: OPS-14, OPS-15) |
 | [INC-001](#inc-001) | 2026-11-18 | Resuming VAE training on a Colab G4 GPU diverged twice | two Colab sessions lost; two days' delay to epoch 150 | closed |
 | [INC-002](#inc-002) | 2026-10-21 | Detector v2b training ran out of memory at step 1,100 | one training run repeated | closed |
@@ -22,6 +22,7 @@ Every failure that cost work, lost a result or took the page down: what happened
 - **Cause (most likely).** As in INC-003: the containers were removed (`docker compose down` or a prune) before the laptop restarted, so Docker Desktop had nothing to start again.
 - **Fix.** 19:17 IST: `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml up -d --no-build --pull never`, the containers created again from the local images (no download). Checked: healthy after 10 s; `python tools/repo.py health` UP v1.0.0 locally and through the public Funnel address; the page with no console errors; Encode "HI" and Decode read it exactly; Try it analysed the encounter-191 example; two loud dry-run recordings that need D-038's level decoded exactly through the page's Decode, and a wrong key read nothing.
 - **Prevention.** Still OPS-14, open since INC-003: `deploy/README.md` should say that `down` keeps the page off across restarts, and how to bring it back and check it after a reboot. A second occurrence makes it the next deployment task.
+- **Follow-up, 2026-12-05.** OPS-14 done: `deploy/README.md` now says that `down` or a prune keeps the page off across restarts, and its new section "After a restart, or when the address does not open" gives the check and the fix used here (`ps -a`, then `up -d --no-build --pull never`, then `repo.py health`). Deployment checklist step 3 in [RELEASES.md](RELEASES.md#deployment) starts with `ps -a`. Nothing yet notices by itself that the page is down: the 5-minute health task in [RELEASES.md](RELEASES.md#monitoring) only writes to a log.
 
 ## INC-003
 
@@ -33,6 +34,7 @@ Every failure that cost work, lost a result or took the page down: what happened
 - **Fix.** `docker compose -f deploy/docker-compose.yml up -d` at 12:30: the app container recreated on `whistle-app:cpu` (built 2026-11-26, every package at its locked version), the Tailscale container kept. Checked: healthy, `python tools/repo.py health` UP v1.0.0, the page from all three public relays (HTTP 200), the page in a browser with no console errors, and Encode "HI" through encounter-276 noise at 15 dB, decoded exactly through a public relay (18 of 20 whistles right, repaired); a wrong key reads nothing. `checksums verify` and `check --quick` pass.
 - **Prevention.** Both are records, left for after the v1.0.0 freeze: OPS-14 (`deploy/README.md`: `down` keeps the page off across restarts; say how to bring it back and how to check it after a reboot) and OPS-15 (rebuild the GPU image with the lock file before it is used again; until then deploy with the CPU command only).
 - **Follow-up, 2026-11-29 12:50.** At the owner's request the GPU image was rebuilt from the current `Dockerfile` (download OK'd by the owner): `pip check` clean, all 39 locked packages match `constraints.txt`, and the 22 packages outside the lock (torch's CUDA wheels, triton, pip, wheel) had no OSV advisory. The page now runs on it, on the RTX 5060; the live checks above passed again, and Try it analysed an example with both models on `cuda`. Left of OPS-15: the `deploy/README.md` sentence.
+- **Follow-up, 2026-12-05.** Both preventions are done: OPS-14 (see INC-004's follow-up) and the rest of OPS-15, a sentence in `deploy/README.md` that an image must be rebuilt after a lock change.
 
 ## INC-001
 

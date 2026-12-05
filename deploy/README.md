@@ -7,7 +7,8 @@ computers too. The steps are written for Windows with Docker Desktop, where they
 
 **The address works only while your computer is on, awake and running Docker Desktop.** When it is off, visitors get a
 connection error; the site comes back by itself when Docker Desktop starts again (both containers restart
-automatically).
+automatically), **but only if the containers still exist.** `down` and a prune delete them, and then the page stays off
+across every restart until you create them again: see [After a restart](#after-a-restart-or-when-the-address-does-not-open).
 
 ## What runs
 
@@ -89,18 +90,58 @@ docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml up 
 
 Use the same two `-f` options for the other commands while you run the GPU version.
 
+The CPU and GPU images are built separately, and each keeps the packages it was built with. After a change to
+`requirements-serve.txt`, `constraints.txt` or the `Dockerfile`, rebuild the image you run with `--build` (for the GPU,
+with both `-f` options), or the page runs on packages that are no longer in the lock file.
+
 ## Everyday commands
 
 | What | Command |
 |---|---|
-| stop (the address stops working) | `docker compose -f deploy/docker-compose.yml down` |
+| stop (the address stops working, and stays off after restarts until you start it again) | `docker compose -f deploy/docker-compose.yml down` |
 | start again | `docker compose -f deploy/docker-compose.yml up -d` |
-| new model files or code (restart the app only) | `docker compose -f deploy/docker-compose.yml restart app` |
+| are the containers there? (`-a` also lists stopped ones) | `docker compose -f deploy/docker-compose.yml ps -a` |
+| new model files or code (restart the app only; works only while the containers exist) | `docker compose -f deploy/docker-compose.yml restart app` |
 | a changed `requirements-serve.txt`, `constraints.txt` or `Dockerfile` | `docker compose -f deploy/docker-compose.yml up -d --build` |
 | sign the machine out of Tailscale for good | `docker compose -f deploy/docker-compose.yml down -v` (deletes the saved sign-in) |
 
 Port 8000 on your computer is taken while the containers run. To run `python whistlecode/whistlecode.py serve` at the same
 time, set `LOCAL_PORT=8001` in `deploy/.env`.
+
+## After a restart, or when the address does not open
+
+Docker Desktop starts the containers again only if they still exist. `down` deletes them, and so does a prune of stopped
+containers (`docker container prune`, `docker system prune`); the page then stays off across every restart, and
+`restart app` cannot help, because there is nothing to restart. After a reboot, or whenever the address does not open
+(with the GPU version, add `-f deploy/docker-compose.gpu.yml` after the first `-f` in step 2):
+
+1. See whether the containers exist. Both should show `Up` under STATUS, the app `Up ... (healthy)`:
+
+   ```
+   docker compose -f deploy/docker-compose.yml ps -a
+   ```
+
+2. If nothing is listed, or a container shows `Exited`, create or start them from the image already on your computer:
+
+   ```
+   docker compose -f deploy/docker-compose.yml up -d --no-build --pull never
+   ```
+
+   `--no-build --pull never` stops with an error instead of downloading when the image is missing; then build it as in
+   [Start](#start) (about 1 GB, several GB for the GPU). The Tailscale sign-in is kept in its volume, so no new link is needed.
+
+3. Wait until `ps -a` shows the app as `(healthy)` (up to 3 minutes while the models load), then check the public address.
+   It prints `UP` and the version when the page works:
+
+   ```
+   python tools/repo.py health https://whistle.<your tailnet>.ts.net
+   ```
+
+   Without an address it checks http://localhost:8000. If the app is healthy but the public address is not UP, look at
+   the `tailscale` container: `docker compose -f deploy/docker-compose.yml logs --tail 50 tailscale`.
+
+To have a check run every 5 minutes and write each result to `runs/health.log`, see "Watch it in the background" in
+[`project/RELEASES.md`](../project/RELEASES.md#monitoring).
 
 ## Who can open it
 

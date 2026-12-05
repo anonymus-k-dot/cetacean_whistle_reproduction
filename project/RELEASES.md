@@ -43,7 +43,8 @@ The page runs in Docker on the project laptop and reaches the internet through T
 
 1. `python tools/repo.py check` passes on the commit being deployed.
 2. The models in place match the registry: `python tools/repo.py checksums verify` (Try it needs both GMMs, Encode and Decode need the codebook and rhythm bank).
-3. Restart or rebuild:
+3. Restart or rebuild (the page runs the GPU image: add `-f deploy/docker-compose.gpu.yml` after the first `-f`):
+   - first `docker compose -f deploy/docker-compose.yml ps -a`: if it lists no containers, `restart` cannot work; create them with `up -d --no-build --pull never` instead ([`deploy/README.md`](../deploy/README.md#after-a-restart-or-when-the-address-does-not-open), INC-003, INC-004);
    - code or model files only: `docker compose -f deploy/docker-compose.yml restart app`;
    - `Dockerfile`, `requirements-serve.txt` or `constraints.txt` changed: `docker compose -f deploy/docker-compose.yml up -d --build`.
 4. Wait until `docker compose -f deploy/docker-compose.yml ps` shows the app as `healthy` (up to 3 minutes while the models load).
