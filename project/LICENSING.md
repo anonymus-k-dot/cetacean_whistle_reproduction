@@ -10,7 +10,7 @@ What licence covers each part of the repository, and every third-party work it u
 - **Patents:** every contributor grants a patent licence for their contributions, and loses it if they sue over patents in the work. This matters for a new communication scheme such as WhistleCode.
 - **Compatibility:** every dependency below is permissive (BSD, MIT, Apache-2.0, PSF, public domain), so there is no conflict.
 - **Scope:** the code and documents written here. `NOTICE` lists the third-party material it does not cover (below).
-- **Copyright line:** Shaik Mohammed Navab Alisha in `NOTICE`. The 5–24 kHz detector variant (`mod_detector_5_24/`) and its DCLDE 2011 and Silbido results are credited there to Bejjanki Sri Parjanya, who wrote them.
+- **Copyright line:** Shaik Mohammed Navab Alisha in `NOTICE`.
 
 ## Third-party material in the repository
 
@@ -26,7 +26,6 @@ What licence covers each part of the repository, and every third-party work it u
 | What | Where it is used | Terms |
 |---|---|---|
 | NOAA DCLDE 2022 recordings (HICEAS 2017, R/V *Lasker*) | raw audio, local only | public data; credit NOAA when used |
-| DCLDE 2011 benchmark recordings | the detector paper (`mod_detector_5_24/`) | public benchmark; credit the DCLDE 2011 organisers |
 | Elsevier paper "Whistle extraction" | `docs/private/` (never in git) | copyright; personal reading copy only |
 | Reference [32] text of unknown licence | `resources/reference_32_mca_cfar.md` (gitignored) | not redistributed |
 | Inception-V3 and VGG-16 weights (`inception_v3_google-0cc3c7bd.pth`, `vgg16-397923af.pth`) | Table 2 features, local only (`models/eval_weights/`, gitignored); downloaded 2026-11-27 with the owner's approval ([D-030](DECISIONS.md#d-030)) | torchvision release files; torchvision notes that pretrained weights may carry terms from their training data (ImageNet), so they are used for evaluation only and never redistributed |

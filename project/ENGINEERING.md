@@ -95,7 +95,6 @@ Every setting lives in a TOML file. No number that changes a result is written i
 | `configs/vaegmm.toml` | VAE training, the GMM and evaluation |
 | `configs/inference.toml` | Try it, the server and the model selector |
 | `whistlecode/config.toml` | WhistleCode: format, codebook, channel, receiver, web |
-| `mod_detector_5_24/*.toml` | the 5-24 kHz detector variant |
 
 **Rules**
 

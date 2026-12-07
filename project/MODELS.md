@@ -47,7 +47,6 @@ Each fit folder also holds `gmm.json` (settings, seed 20261022, final log-likeli
 | **ridgenet-v2c** | 14,209 | `c00d66a0e70e` | **final, live** ([D-002](DECISIONS.md#d-002)): built the dataset; WhistleCode's receiver |
 | ridgenet-v2d | 16,545 | `eb7459f43a4f` | kept |
 | ridgenet-v2e | 14,209 | `ae932aab54d1` | kept |
-| ridgenet-5-24 | 14,209 | `6636c9f6728d` | final for the detector paper (`mod_detector_5_24/`) |
 
 All are in git (`models/detector/<version>/checkpoint.pt`), with `train_info.json`, and evaluations where run. The comparisons that chose v2c are the `compare_*.json` files in `models/detector/`.
 

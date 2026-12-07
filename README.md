@@ -225,24 +225,16 @@ The paper's detector is not available, so the detector here is a new, compact ne
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/figures/detector_synthetic_sample.png" alt="Three panels over 3 s: a training input with synthetic whistles and clicks over a noisy background; the target, the ridge of the loud whistle; and the ignored parts, whistles too faint to see"></td>
-<td width="50%" valign="top"><img src="docs/figures/detector_stages_real_clip.png" alt="Four panels over 2.5 s of a real melon-headed whale recording: the spectrogram, the input relative to the local noise floor, the network's confidence per point, and the tracked whistles in orange over the experts' labels in blue"></td>
+<td width="50%" valign="top"><img src="docs/figures/detector_v2c_synthetic_sample.png" alt="Three panels over 3 s: a training input with five synthetic whistles laid over a real 2017 recording; the target, the ridges of those whistles where they are loud enough to see; and the ignored parts, faint parts and probable real whistles already in the recording"></td>
+<td width="50%" valign="top"><img src="docs/figures/detector_v2c_real_2017.png" alt="Four panels over 3 s of a real 2017 false killer whale recording: the spectrogram, the input relative to the local noise floor, the network's confidence per point, and the tracked whistles drawn in colour over the spectrogram"></td>
 </tr>
 <tr>
-<td valign="top"><sub><b>How it learns.</b> One synthetic training sample: whistles of known shape and clicks laid over a background recording (A). The network is taught the ridge of the loud whistle (B) and is not marked down on whistles too faint to see (C). Illustrative only: this background is a scrambled DCLDE recording, not one of the encounter-191 recordings used in training.</sub></td>
-<td valign="top"><sub><b>On a real recording.</b> 2.5 s of a melon-headed whale recording from DCLDE 2011, 5–24 kHz variant: the spectrogram (A), the input relative to the local noise floor (B), the network's confidence that each point lies on a whistle (C), and the tracked whistles (orange) over the experts' labels (blue) (D).</sub></td>
+<td valign="top"><sub><b>How it learns.</b> One training sample: five synthetic whistles of known shape laid over a real 2017 recording (A). The network is taught the ridges of the whistles wherever they are loud enough to see (B). It is not marked down on parts too faint to see, nor on probable real whistles already in the recording (C), the change that made version v2c the best.</sub></td>
+<td valign="top"><sub><b>On a real recording.</b> False killer whales, encounter 191, 2017: the spectrogram (A), the input relative to the local noise floor (B), the network's confidence that each point lies on a whistle (C), and the whistles the tracker follows, one colour each (D).</sub></td>
 </tr>
 </table>
 
-A 5–24 kHz variant was scored on real recordings labelled by experts: the 12 DCLDE 2011 test recordings of Li *et al.* (2023), from four other toothed whale species, with their scoring protocol ([`mod_detector_5_24/`](mod_detector_5_24/README.md)). Silbido, an established whistle extractor, was run on the same recordings and scored the same way:
-
-| DCLDE 2011, species average | Precision | Recall | F1 |
-|---|---:|---:|---:|
-| RidgeNet 5–24 kHz (this work; never trained on these data) | 56.3 % | 86.9 % | 67.1 % |
-| Silbido (graph search, same recordings and scoring) | 76.4 % | 72.9 % | 74.6 % |
-| Li *et al.* 2023, best system (5–50 kHz, their setup) | 88.8 % | 85.8 % | 87.2 % |
-
-RidgeNet finds more of the whistles than Silbido but makes many more false detections. The last row uses another band and setup, so it is context, not a head-to-head comparison. The full benchmark, and how the six detector versions were compared on synthetic whistles, are in the [detector study guide](docs/whistle_detector_guide.md) (section 9) and the [technical reference](docs/TECHNICAL_REFERENCE.md#s5-detector-experiments).
+Six versions were compared on identical synthetic recordings, whistle by whistle, and version v2c was adopted. In a held-out synthetic test it finds 73 % of the visible whistles, and 65 % of the faint ones only 5–10 dB above the noise, with no false tracks on whistle-free noise. No labelled 2017 recordings exist, so its accuracy on real whistles is not known; on real recordings it is checked by eye, as in the figure. How it works, step by step, is in the [detector study guide](docs/whistle_detector_guide.md), and the comparisons are in the [technical reference](docs/TECHNICAL_REFERENCE.md#s5-detector-experiments).
 
 ## Getting started
 
@@ -301,8 +293,6 @@ Every other command (preprocessing, detector training, VAE training and evaluati
 ├── post_training/          checks after training; comparison records against the paper
 ├── web/                    the project web page: illustrated introduction, Encode, Decode, Try it
 ├── deploy/                 self-hosting with Docker + Tailscale Funnel
-├── mod_detector_5_24/      the 5–24 kHz detector variant for the DCLDE 2011 benchmark
-├── results/                the detector's benchmark records (DCLDE 2011, recordings without whistles)
 ├── resources/              Park et al.'s paper and the preprocessing / training specifications
 ├── metadata/               encounter tables and the SHA-256 manifest of every raw file
 ├── colab/                  notebook for the training run on Google Colab
@@ -319,7 +309,7 @@ Every other command (preprocessing, detector training, VAE training and evaluati
 
 **What comes from Park *et al.* and what does not.** Preprocessing stages S1–S4 and S7–S9, the VAE-GMM architecture and its evaluation protocol follow the paper. The paper's S5 detector (its ref. [31]) and S6 tracker (refs. [32], [33]) are described only in the authors' own two-page Korean conference papers (KICS Winter Conference 2024; KIMST Annual Conference 2024), which were not obtained. S5 and S6 here are new designs that meet the functional requirements in [spec](resources/PREPROCESSING_SPECIFICATION.md) §11, and they are not claimed to be equivalent to the originals. The message system, its threat model and its tests are this project's own.
 
-**Related work used.** P. Li *et al.*, "Learning deep models from synthetic data for extracting dolphin whistle contours", arXiv:2005.08894 (2020), is the paper's ref. [30], not its detector. It was used only as methodological inspiration (injecting known shapes into whistle-free backgrounds; per-node confidence maps), and none of its numbers were adopted. The DCLDE 2011 benchmark above follows Li *et al.*, *J. Acoust. Soc. Am.* (2023), [doi:10.1121/10.0020274](https://doi.org/10.1121/10.0020274). The biomimetic-communication work the message system is compared with is reviewed in [`RELATED_WORK.md`](whistlecode/RELATED_WORK.md).
+**Related work used.** P. Li *et al.*, "Learning deep models from synthetic data for extracting dolphin whistle contours", arXiv:2005.08894 (2020), is the paper's ref. [30], not its detector. It was used only as methodological inspiration (injecting known shapes into whistle-free backgrounds; per-node confidence maps), and none of its numbers were adopted. The biomimetic-communication work the message system is compared with is reviewed in [`RELATED_WORK.md`](whistlecode/RELATED_WORK.md).
 
 **Where the whistle model departs from the paper:**
 
@@ -339,7 +329,7 @@ Every other command (preprocessing, detector training, VAE training and evaluati
 - **Held-out delivery misses its mark.** 84.5 % exact at 10 dB in the held-out sea noise, against 95 %. The drift correction added afterwards has been measured on development noise only.
 - **Slow, and not secret.** About 1.2 bit/s. The key scrambles the message but is not encryption, and there is no protection against replayed or forged messages ([`THREAT_MODEL.md`](whistlecode/THREAT_MODEL.md)).
 - **The whistle model is below the paper's reconstruction quality.** Only SSIM matches in Table 1, and Table 3 values trail the paper's even though its structure matches. Epoch 150 does better on Table 1 but still matches only SSIM, and it has not been used for messages.
-- **No real-data detector accuracy is known for the 2017 recordings.** No labelled 2017 data exists. The detector is nearly blind below about 5 dB local SNR and can swap identities in very dense crossings. On the labelled DCLDE 2011 recordings, the 5–24 kHz variant's precision is 56.3 %, against Silbido's 76.4 %.
+- **No real-data detector accuracy is known for the 2017 recordings.** No labelled 2017 data exists. The detector is nearly blind below about 5 dB local SNR and can swap identities in very dense crossings.
 - **Reduced scope.** The whistle model is trained on one encounter, with a smaller mixture than the paper's and one hydrophone channel (channel 0, chosen arbitrarily). Fig. 11, Table 2 and one row of Table 4 were computed for epoch 150 only, at K = 3,000; Table 5 was not computed.
 - **Not peer reviewed.** This is a course project, and nothing in it has been published after peer review.
 
@@ -361,7 +351,6 @@ The full, observed list for the whistle model is in the [technical reference](do
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the components, modules, web server and deployment fit together |
 | [`web/README.md`](web/README.md) | Running the project page; Encode, Decode and Record; serving two computers |
 | [`deploy/README.md`](deploy/README.md) | Self-hosting with Docker and Tailscale Funnel |
-| [`mod_detector_5_24/README.md`](mod_detector_5_24/README.md) | The 5–24 kHz detector variant and the DCLDE 2011 benchmark |
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes per release |
 
 Working on the code: [`project/README.md`](project/README.md) explains how the project is run, and [`docs/INDEX.md`](docs/INDEX.md) lists every document.

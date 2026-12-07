@@ -6,7 +6,7 @@ Notable changes to this project, release by release. The format follows [Keep a 
 
 ### Added
 
-- **The detector paper is public as a preprint**: *RidgeTrace: extracting toothed whale whistle contours without annotated training data*, bioRxiv, [doi:10.64898/2026.11.22.768378](https://doi.org/10.64898/2026.11.22.768378). Cited in `mod_detector_5_24/README.md`.
+- **The detector paper is public as a preprint**: *RidgeTrace: extracting toothed whale whistle contours without annotated training data*, bioRxiv, [doi:10.64898/2026.11.22.768378](https://doi.org/10.64898/2026.11.22.768378). Cited in the README as the description of the whistle detector.
 - **An in-air test kit with known keys** (EXP-039): `whistlecode/experiments/inair_kit.py` builds 41 development messages as 48 kHz 16-bit WAVs to play through a speaker, with their texts and keys kept beside them and a run sheet, checks that every file decodes, and scores recordings of them afterwards: which file was played, exact or not, where it failed, loudness, start offset and clock drift. It collects the page's microphone recordings into the kit, so they can be decoded again later. A software dry run with a simulated speaker and room decoded 7 of 12. The receiver's result now says whether it needed its second, levelled reading (`levelled`).
 - **Decode reads loud microphone recordings** (WC-R16, D-037): a message played from a speaker near the microphone in a quiet room can be 50-60 dB over the room's noise, far louder than the detector learned on, and failed to decode. Such a recording, if it does not decode as it is, is now read once more with faint noise added. Recordings that decode as they are are never changed. Two further receiver options (overtone and echo-tail tracks) are in the code, off.
 
@@ -20,8 +20,11 @@ Notable changes to this project, release by release. The format follows [Keep a 
 
 ### Fixed
 
-- **The detector's DCLDE 2011 score** in the README, the technical reference and the detector guide's questions was a provisional result on 9 recordings (precision 53.6 %, recall 84.9 %, F1 65.2 %). It is now the final result on all 12 recordings (56.3 %, 86.9 %, 67.1 %), shown beside Silbido scored the same way on the same recordings (76.4 %, 72.9 %, 74.6 %).
 - **The README no longer says that no message has been played through a speaker**: one informal try in air, on 3 December, did not decode. The technical reference no longer says that no licence has been chosen.
+
+### Removed
+
+- **A detector variant that is not part of this project**, with its benchmark records and every mention of it in the documents and records ([D-040](project/DECISIONS.md#d-040)). The project's detector is RidgeNet v2c alone; the detector guide and the README's detector figures now use it on 2017 recordings.
 
 ## [1.0.0] - 2026-11-27
 
@@ -46,7 +49,7 @@ Notable changes to this project, release by release. The format follows [Keep a 
 - **Data-whistle share reconciled** (WC-R7): one in four rhythm-bank whistles can carry data, and about a third of a played message does. `TEST_PROTOCOL.md` is corrected, with a dated note, and so is its outdated line on epoch 150.
 
 - **The project is presented as what it now is** (D-024): a biomimetic messaging system that hides short text messages in synthetic false killer whale whistles, under the temporary name Falsetto, and no longer as a reproduction of Park et al. The README leads with the message system and its results beside their pass marks; the VAE-GMM generator is "the whistle model", which follows Park et al.'s method and is checked against their paper. `CITATION.cff` cites the project and lists the paper under references. `pyproject.toml`, `NOTICE`, the page's title and footer and the CI step names follow. No numbers changed.
-- **README files rewritten for credibility** (no numbers changed): the main README now says the work is an independent, unofficial course project, written with an AI assistant; states the gaps to the paper beside the matches; uses the paper's term "biomimetic" instead of "covert"; names checkpoints by epoch; shows the DCLDE 2011 score beside Li et al.'s; gives full references; and has a "What runs from a clone" table with download sizes. `CITATION.cff` gains an abstract. `project/README.md`, `web/README.md`, `deploy/README.md` and `cluster/node/README_CLUSTER.md` are written for an outside reader.
+- **README files rewritten for credibility** (no numbers changed): the main README now says the work is an independent, unofficial course project, written with an AI assistant; states the gaps to the paper beside the matches; uses the paper's term "biomimetic" instead of "covert"; names checkpoints by epoch; gives full references; and has a "What runs from a clone" table with download sizes. `CITATION.cff` gains an abstract. `project/README.md`, `web/README.md`, `deploy/README.md` and `cluster/node/README_CLUSTER.md` are written for an outside reader.
 
 ### Fixed
 
@@ -100,7 +103,6 @@ The first versioned release. It covers everything up to this date.
 - **WhistleCode campaign v1**: 4,200 trials and 500 empty-recording tries ([`whistlecode/paper/RESULTS.md`](whistlecode/paper/RESULTS.md)).
 - **Web page**: the scroll film, Try it with the model selector (Nyx, Delphi), Encode, Decode and Record; self-hosting with Docker and Tailscale Funnel.
 - **Reproduction**: preprocessing S1-S9 over 1,415 files (180,154 images); the RidgeNet replacement detector (v2c adopted); VAE run V1 to epoch 150; GMMs at K = 3,000 for epochs 101 and 150; paper evaluation of epoch 101 (Tables 1, 3, 6; Figs. 7-10, 12).
-- **Detector variant** for 5-24 kHz and its DCLDE 2011 benchmark (`mod_detector_5_24/`).
 
 ### Changed
 

@@ -50,8 +50,9 @@ deploy/                Docker + Tailscale Funnel deployment of the whole page
 colab/                 Colab notebook for the main VAE training + make_colab_bundle.py (its output colab/dist/ is not in git)
 post_training/         laptop versions of notebook cells 10-11, finalize_run.py, gmm_check.py, table6_warm.py,
                        compare_paper.py; out/ = their records
-mod_detector_5_24/     5-24 kHz detector variant for the DCLDE 2011 benchmark (own configs and outputs)
 tests/                 pytest, small synthetic fixtures; none needs the full dataset
+tools/                 repo.py (every check, lock, health, release-check); detector_figures.py (the detector guide's
+                       two figures and the numbers of its worked examples, from ridgenet-v2c on 2017 recordings)
 models/detector/<ver>/ checkpoint.pt, train_info.json, calibration.json, eval_*.json
 models/vaegmm/<run_id>/  VAE runs: train_info.json, train_log.jsonl, sample grids, checkpoints/final.pt (+ last.pt),
                        gmm_K<k>/, eval/, figures/; _gates/ = gate records. gmm.npz and *.npy files are not in git
@@ -317,13 +318,6 @@ is noise of that size, so only v2d's slowdown is clearly real.
   (more tracks to link).
 * **v2c is adopted** (`[decisions.s5].checkpoint`) for the multi-encounter dataset; the S6 threshold 0.5 was kept (not
   recalibrated for v2c). The check runs and the dataset build were re-run with it (see [Dataset record](#dataset-record)).
-* **Out of domain:** the 5–24 kHz variant `ridgenet-5-24` ([`mod_detector_5_24/`](../mod_detector_5_24/README.md)) was
-  scored on the 12 DCLDE 2011 test recordings of Li et al. (2023): species-average P 56.3, R 86.9, F1 67.1 (harmonics
-  kept, detections ≥ 150 ms, 5–24 kHz, no 30 % coverage rule). Silbido's graph search on the same recordings, scored the
-  same way: 76.4 / 72.9 / 74.6. Li et al.'s best over 5–50 kHz, for context: 88.8 / 85.8 / 87.2. Score files:
-  `results/dclde2011_detections/<tag>/score_gt2011_min150ms_ov0.json`; the other scoring variants are in
-  [`whistle_detector_guide.md`](whistle_detector_guide.md), section 9.3. *(Corrected 2026-12-07: this item gave a
-  provisional result on 9 recordings, P 53.6, R 84.9, F1 65.2, from before Li et al.'s test set was read as 12.)*
 
 ## VAE-GMM
 

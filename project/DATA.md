@@ -29,7 +29,6 @@ Every dataset the project uses: where it comes from, where it lives, its size, i
 | **Whistle image dataset** (128 × 128 contours, 8 encounters) | `preprocessed/` | 19 GB | no | `python whistle.py build-dataset` (S1-S9, detector ridgenet-v2c) | `dataset_info.json` (counts, detector hash `c00d66a0`, processing config hash `78f1bb1b`); per-encounter `images.csv` in [`checksums/models.sha256`](checksums/models.sha256) |
 | Preprocessing check outputs | `preprocessing_checks/` | 127 MB | no | `python whistle.py run` / `validate-run` | regenerable |
 | **Synthetic detector data** (whistle-free backgrounds with injected shapes; validation and test sets) | `data/synthetic/` | 691 MB | no | `python whistle.py build-backgrounds`, `build-ridge-masks` | `backgrounds/test.json`, build log |
-| Detector benchmark (DCLDE 2011, 12 recordings; 145.5 min whistle-free) | Google Drive, `mod_detector_5_24/` scripts | — | scores not yet (DET-2) | `mod_detector_5_24/dclde2011.py` | — |
 | WhistleCode noise cache, campaigns, job folders | `whistlecode/outputs/` | 5.9 GB | no | WhistleCode commands and experiments | campaign records (`paper/RESULTS.md` header hashes) |
 
 ## Rules

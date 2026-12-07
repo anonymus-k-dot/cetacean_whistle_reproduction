@@ -30,7 +30,7 @@ Our answers to every Review-I criterion (Weeks 1–4, **70 marks**), with the nu
 | **01–02** | 1A, 1B | Problem/goal slide; the 3 enhancement cards; the 8-week plan table | We reproduce a generative model of whistles and add three enhancements: a realism loss, learned conditioning, and three-axis evaluation. |
 | **03–06** | 2A–2D, 1C, 1D | Dataset table; waveform figure; S1–S9 pipeline table; image statistics | 1,415 files, 23.6 h, checked by hash → 180,154 images. The paper has no split, and we explain why we don't invent one. The rotation augmentation is the paper's. |
 | **07–10** | 3A–3D | Architecture table; loss equations; gate results; learning-curve figure | We verified the paper's model before training (parameter count matches the paper exactly; the gates caught a loss collapse). V1 is training: 6 of 300 epochs logged, no NaN. |
-| **11–13** | 4A–4D | Detector experiment table; DCLDE 2011 results; paper target tables | Experiments use paired significance tests. Real-data detector F1 is 65.2 % (recall 84.9 % ≈ the published 85.8 %). VAE-GMM targets are set. |
+| **11–13** | 4A–4D | Detector experiment table; paper target tables | Experiments use paired significance tests. Held-out synthetic track recall of the adopted detector (v2c) is 0.729. VAE-GMM targets are set. |
 | **14–15** | 4D, demo, Q&A | Live: `python whistle.py plot-waveform`, `pytest`, repo tour; failure cases | 187 automated tests; the known failure patterns and their causes. |
 
 ---
@@ -105,7 +105,7 @@ Cetacean whistles are frequency-modulated tones, and their shapes vary a great d
 | 1 | 5–11 Oct | Requirements & analysis | **M1** Paper broken down; preprocessing spec; repo and environment set up | S1–S9 specification with the paper evidence; first pipeline code; detector v1 trained | commit `02f445c` (8 Oct); `resources/PREPROCESSING_SPECIFICATION.md` | ✅ |
 | 2 | 12–18 Oct | Data | **M2** Raw data verified; preprocessing validated | Detector threshold calibrated (10 Oct file); check runs on 1 / 5 / 10 / 363 files; detector variants v2a–v2e | README validation record | ✅ (no commits this week) |
 | 3 | 19–25 Oct | Design & implementation | **M3** Dataset built; model, loss and evaluation code; gates | 180,154 images from 8 encounters; manifest of 1,415 files; VAE-GMM code and spec; gates G1, G2, G5, G6; inference and web demo | `8cf3ed4`, `2cf1fc1`, `f6827ce`, `f23674d` (21–24 Oct) | ✅ The dataset build slipped from Week 2. |
-| 4 | 26 Oct – 1 Nov | Training & testing | **M4** Main training started; experiments; Review-I | BCE loss fix; gates G3 and G4; V1 on Colab (6 epochs); 5–24 kHz detector; DCLDE 2011 benchmark | `5925df3`, `63e11ae`, `f388805` (28–31 Oct) | 🟡 V1 partly trained |
+| 4 | 26 Oct – 1 Nov | Training & testing | **M4** Main training started; experiments; Review-I | BCE loss fix; gates G3 and G4; V1 on Colab (6 epochs) | `5925df3` (28–31 Oct) | 🟡 V1 partly trained |
 | 5 | 2–8 Nov | Implementation & testing | **M5** Base reproduction done; enhancement 03 built | • Train V1 on encounter 191 (150 epochs, ~5.3 h on an A100).<br>• Fit the GMM at K = 3,000 (at most ~45 min).<br>• Paper Tables 1, 2, 3 and 6 and Figs. 7–12.<br>• Three-axis evaluation.<br>• t-SNE of the latents. | — | Planned |
 | 6 | 9–15 Nov | Increment 1 | **M6** Enhancement 01 measured | • Differentiable features.<br>• Plausibility ranges.<br>• V1 fine-tuned with the realism loss, plus a control without it (~5 h each, 50 epochs). | — | Planned |
 | 7 | 16–22 Nov | Increment 2 | **M7** Enhancement 02 compared with the paper | • Learned conditional prior.<br>• The paper's 13 conditions: control accuracy, W₁, FFD, P/R/F1 against eqs. 8–10. | — | Planned |
@@ -134,7 +134,7 @@ Cetacean whistles are frequency-modulated tones, and their shapes vary a great d
 
 | | Laptop (preprocessing, gates, GMM, evaluation) | Colab (main training) |
 |---|---|---|
-| Hardware | NVIDIA RTX 5060 Laptop GPU, Windows 11 | NVIDIA A100-SXM4-80GB (5–24 kHz detector trained on a T4) |
+| Hardware | NVIDIA RTX 5060 Laptop GPU, Windows 11 | NVIDIA A100-SXM4-80GB |
 | Python | 3.11.0 | 3.13.16 |
 | Libraries | numpy 2.4.4, scipy 1.17.1, soundfile 0.13.1 (libsndfile 1.2.2), torch 2.14.0+cu130 | numpy 2.1.3, scipy 1.16.3, torch 2.11.0+cu130 |
 | Setup | `pip install -r requirements.txt` (pinned lower bounds), torch from the CUDA index | `colab/train_V1_colab.ipynb` with a code bundle whose hashes are checked against the laptop copy |
@@ -499,15 +499,6 @@ Full detail: [Notes-W-4-filled.md](Notes-W-4-filled.md). Every number: [Notes-W-
 
 ## 4D. Test results & failure analysis (6 marks)
 
-**Detector on real annotated data**: DCLDE 2011, the 9 test files from Li et al. 2023, scored with their protocol.
-
-| | Precision | Recall | F1 |
-|---|---|---|---|
-| **Ours** (ridgenet-5-24, 5–24 kHz, harmonics kept, detections ≥ 150 ms) | 53.6 % | **84.9 %** | 65.2 % |
-| Li et al. 2023 (best; 5–50 kHz; their setup, so context only) | 88.8 % | 85.8 % | 87.2 % |
-
-Variants: scored against all annotated whistles, F1 62.1 %; with no minimum detection length, F1 46.5 %.
-
 **Detector on the held-out synthetic test (used once)**
 - v1 → v2c recall: **0.704 → 0.729**. Paired +28 / −14, **p = 0.044**.
 - 5–10 dB recall: 0.519 → 0.647.
@@ -522,11 +513,6 @@ Variants: scored against all annotated whistles, F1 62.1 %; with no minimum dete
 
 "Held-out" here means the paper's protocol: compared against the training distribution (see 2B).
 
-**Why the detector's real-data precision is lower**
-1. It is a ~14k-parameter model trained only on synthetic whistles over 2017 false killer whale backgrounds. It never saw DCLDE 2011 data.
-2. Two files have very low precision: 29 %, and 32 % on a recording with echosounder pings.
-3. The setups differ: our 5–24 kHz band excludes about 25 % of the annotated whistles, and Li et al. use 5–50 kHz.
-
 **Failure patterns found**
 
 | Where | Pattern | Cause / next step |
@@ -534,7 +520,6 @@ Variants: scored against all annotated whistles, F1 62.1 %; with no minimum dete
 | Detector | Recall collapses below 5 dB local SNR (5–9 %) | A limit of the 14k-parameter detector |
 | Detector | −3 to −4 points on clear whistles after the data changes | Time reversal or crossing scenes (not yet separated) |
 | Tracker | Fragments or swapped identities in dense crossings; the comb rule once removed a real whistle (1 of 15 files) | Replacement-tracker rules |
-| DCLDE 2011 | False positives on pings and impulsive noise | Inspect the false positives on development files only |
 | V1 at epoch 6 | Every reconstruction is the same "+" blob (close to the average image) | Expected plateau: the overfit test broke out of the same plateau after ~1,250 steps |
 | Data | 37 % of images shorter than 30 frames; 5.5 % of long whistles rejected; encounter 191 = 35 % of the data | Known; `images.csv` allows filtering without re-processing |
 

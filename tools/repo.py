@@ -62,7 +62,6 @@ RAW_MANIFEST = ROOT / "metadata" / "manifest_all.csv"
 # Files whose checksums are kept (`checksums make`). Tracked ones are verified in CI too; the rest only where they exist.
 MODEL_GLOBS = [
     "models/detector/*/checkpoint.pt",
-    "mod_detector_5_24/models/detector/*/checkpoint.pt",
     "models/vaegmm/*/checkpoints/final.pt",
     "models/vaegmm/*/checkpoints/last.pt",
     "models/vaegmm/*/latents_mu.npy",

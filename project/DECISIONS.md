@@ -43,6 +43,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 | [D-028](#d-028) | 2026-11-26 | Try it, with its model selector (Nyx, Delphi), is back on the page as section 08, after Decode; `model.html` leads there | in force; merged into `main` 2026-11-27 (`9f91c3b`), in v1.0.0 |
 | [D-029](#d-029) | 2026-11-27 | Fig. 11's clustering scores are computed for Delphi (epoch 150) at K = 3,000 only; no fits at other K | in force |
 | [D-030](#d-030) | 2026-11-27 | Table 2 is computed for Delphi (epoch 150) at K = 3,000 only; the Inception-V3 and VGG-16 weights are downloaded | in force |
+| [D-040](#d-040) | 2026-12-07 | A detector variant that is not part of this project is removed with every mention of it, history included; RidgeNet v2c is the project's only detector | in force |
 | [D-039](#d-039) | 2026-12-07 | The README is written for visitors: no status table, roadmap, tracker codes or contributor setup | in force |
 | [D-038](#d-038) | 2026-12-05 | Loud recordings are levelled to 30 dB instead of 40, so a room's echo sinks under the added noise | in force |
 | [D-037](#d-037) | 2026-12-03 | The receiver reads a recording far louder than the sea once more with faint noise added (`[receiver] level_loud`); the overtone and echo-tail options are not adopted | in force; its level changed to 30 dB by D-038 |
@@ -280,6 +281,10 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 **The README is written for visitors** (OPS-18). *Decided by:* the owner, 2026-12-07 ("Yes, README first", after a review that found the README's project-status parts useless to anyone who is not a developer). *What:* `README.md` says what the project is, how it works, what was measured against which pass marks, what is not done, how to run it, where it comes from, and how to cite it. It carries no project-status table, roadmap, tracker or test codes (WC-R…, E1…), dates of internal steps, or contributor setup. Developer detail goes to `docs/TECHNICAL_REFERENCE.md`; the current state lives only in `WORKLOG.md`; contributor setup in `project/ENGINEERING.md` and `project/HANDOVER.md`. D-023 stands: unofficial, a course project, written with an AI assistant, gaps beside matches, checkpoints named by epoch. *Why:* the status table was dated 23 Nov and already wrong by 7 Dec, and a visitor cannot use it. *Alternative:* keep the table and update it with every change. *Consequence:* the README changes only when a result, a limitation or how to run the project changes; the other public documents follow under OPS-19. *Added 2026-12-07 (owner, "do not remove image examples. images make it easier to understand"):* no figure is removed from the README or the other documents, and figures are added, each with a short caption, wherever they make a point easier to understand.
 
+### D-040
+
+**RidgeNet v2c is the project's only detector** (removal of another variant). *Decided by:* the owner, 2026-12-07 ("not used in this project ... should never be used anywhere in the project or mentioned in the project anywhere"; then, asked: rewrite history too; keep the RidgeTrace preprint citation; rewrite the detector guide for v2c). *What:* a detector variant that was never part of this project, with its code, model, benchmark records and every mention of it, is removed from the repository, including dated history: work-log entries, released changelog sections, the two audits and the course notes and slides already submitted. This is a one-time exception to "old entries are never rewritten" (`CLAUDE.md`), approved by the owner; the old text stays in git's history. The RidgeTrace preprint is still cited, as the description of RidgeNet's design, without its results. The detector guide and the README's detector figures now use v2c on 2017 recordings (`tools/detector_figures.py`). The experiment row that covered the variant is kept as "withdrawn", so experiment IDs are not reused. *Why:* the variant is not part of this project. *Consequence:* the detector has no real-data score in this repository; its accuracy on real whistles is stated as unknown. The local, untracked code map in `floorplan/` still shows the removed folder until it is redrawn (OPS-19).
+
 ## Inline decision tags
 
 Where the parameter-level `[DECISION]` tags are (counted 2026-11-21; `git grep -c "\[DECISION"` gives the current numbers):
@@ -291,7 +296,6 @@ Where the parameter-level `[DECISION]` tags are (counted 2026-11-21; `git grep -
 | `configs/vaegmm.toml` | 38 |
 | `resources/TRAINING_SPECIFICATION.md` | 33 |
 | `configs/pipeline.toml` | 26 |
-| `mod_detector_5_24/pipeline.toml` | 26 |
 | `configs/inference.toml` | 15 |
 | `web/PLAN.md` (added 2026-11-26) | 14 |
 | `web/PLAN-SCENE.md` (added 2026-11-26) | 5 |

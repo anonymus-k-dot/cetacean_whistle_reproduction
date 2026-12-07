@@ -1,7 +1,6 @@
 # SHA-256 of every model, mixture, codebook and dataset index file (project/MODELS.md, project/DATA.md).
 # Verify: python tools/repo.py checksums verify    Rewrite (only when a model is added on purpose): ... make
-# Written 2026-11-27 from the files on the project laptop.
-6636c9f6728d7ecaec418f27edceb230d9adedb7e366deb35bcb265ae98021dd  mod_detector_5_24/models/detector/ridgenet-5-24/checkpoint.pt
+# Written 2026-12-07 from the files on the project laptop.
 58798cb466320335df1eea682c2523234867948f210e8b84377e4d696bc9e4f6  models/detector/ridgenet-v1/checkpoint.pt
 6b2a9b0ca0e90cea47bf0e80e60d3068dd7b165e3a06e061c137658420d8f0de  models/detector/ridgenet-v2a/checkpoint.pt
 179a78a6b3147e7c476f14b141dcec8f5d556dc93a6a09448af793ca875f7859  models/detector/ridgenet-v2b/checkpoint.pt

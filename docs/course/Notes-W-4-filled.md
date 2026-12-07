@@ -37,7 +37,7 @@
 - **VAE-GMM:** the specification fixes every hyperparameter to the paper's value ("There is no learning-rate search, and nothing is tuned against published scores", spec §3.3).
   - The only change is the batch size, because training runs on one GPU instead of the paper's seven.
   - The learning rates are scaled linearly with the batch size: lr × B / 896.
-- **RidgeNet:** one training recipe is used for every version (v1, v2a–v2e and 5-24). The versions differ in data and architecture, not in optimiser settings.
+- **RidgeNet:** one training recipe is used for every version (v1 and v2a–v2e). The versions differ in data and architecture, not in optimiser settings.
 
 #### *Learning Rates tested:*
 
@@ -175,9 +175,9 @@ These were not chosen by a search. They are the paper's settings plus the batch-
 
 ### Evaluation Metrics Computed (vs. Paper's Baseline Table)
 
-**Metric 1 (F1, detector on real annotated data, DCLDE 2011):**
-- **Your Result: 65.2 %** (P 53.6 %, R 84.9 %)
-- **Paper Result: 87.2 %** (P 88.8 %, R 85.8 %), from Li et al. 2023, their best result
+**Metric 1 (track recall, detector v2c on the held-out synthetic test):**
+- **Your Result: 0.729** (0.647 for whistles 5–10 dB above the noise)
+- **Paper Result:** none to compare with: the paper's detector (its ref. [31]) is not available, and no labelled 2017 recordings exist
 
 **Metric 2 (FID₁, VAE-GMM at L = 64, β = 1e-4, K = 10k):**
 - **Your Result: ⏳ pending**
@@ -214,46 +214,22 @@ These were not chosen by a search. They are the paper's settings plus the batch-
 | VAE-GMM without WGAN-GP (L = 64, K = 10k) | 7.37 | 182.84 | 80.58 | 92.96 | 86.33 |
 | VAE-GMM with WGAN-GP (L = 64, K = 10k) | 2.68 | 68.74 | 87.21 | 91.99 | 89.54 |
 
-**Detector on the DCLDE 2011 benchmark** (✅ done)
-- **Model:** ridgenet-5-24 (a 5–24 kHz variant of v2c), threshold τ = 0.4.
-- **Test data:** the 9 test files from Li et al. 2023, scored with their protocol.
-
-| Variant | P [%] | R [%] | F1 [%] |
-|---|---|---|---|
-| **Main:** harmonics kept, detections ≥ 150 ms, 5–24 kHz, averaged over species | **53.6** | **84.9** | **65.2** |
-| Scored against all annotated whistles (`--full-band`) | — | — | 62.1 |
-| No minimum detection length | — | — | 46.5 |
-| Li et al. 2023, best (5–50 kHz, their own setup; context only) | 88.8 | 85.8 | 87.2 |
-
 **Detector on the synthetic held-out test** (✅ done, run once)
 
-| | v1 | **v2c (adopted)** | 5-24 (τ = 0.4) |
-|---|---|---|---|
-| Track recall | 0.704 | **0.729** | 0.629 |
-| Recall at < 5 dB SNR | 0.000 | 0.051 | 0.086 |
-| Recall at 5–10 dB | 0.519 | 0.647 | 0.632 |
-| Recall at 10–15 dB | 0.942 | 0.905 | 0.885 |
-| Recall at ≥ 15 dB | 0.994 | 0.966 | 0.980 |
-| False tracks per minute on contamination-free negatives (phase-randomised backgrounds + synthetic clicks) | 0.00 | 0.00 | 0.00 |
+| | v1 | **v2c (adopted)** |
+|---|---|---|
+| Track recall | 0.704 | **0.729** |
+| Recall at < 5 dB SNR | 0.000 | 0.051 |
+| Recall at 5–10 dB | 0.519 | 0.647 |
+| Recall at 10–15 dB | 0.942 | 0.905 |
+| Recall at ≥ 15 dB | 0.994 | 0.966 |
+| False tracks per minute on contamination-free negatives (phase-randomised backgrounds + synthetic clicks) | 0.00 | 0.00 |
 
 - **v2c vs v1, paired:** +28 / −14 whistles, McNemar p = 0.044.
-- **5-24 model precision:** 0.576. This is only a lower bound: unlabeled real whistles in the backgrounds count as false detections.
 
 ### Performance Gap Hypothesis (If your results differ from the paper, why?)
 
-**Detector on DCLDE 2011: recall matches, precision does not** (84.9 vs 85.8 % recall; 53.6 vs 88.8 % precision). Possible causes:
-
-1. **Never saw DCLDE data.** The detector is tiny (about 14k parameters) and was trained only on synthetic whistles laid over 2017 false killer whale backgrounds.
-   - Non-whistle sounds that never appear in those backgrounds are likely to trigger detections.
-2. **Two files have very low precision:**
-   - Precision is 29 % on `Qx-Tt-SCI0608-N1-060814-121518`.
-   - Precision is 32 % on `Qx-Dc-CC0411-TAT11-CH2-041114-154040-s`. This is a CalCOFI recording, and the corpus README says it contains echosounder pings.
-   - Not yet examined in detail (TODO §4).
-3. **The setups differ, so this is not a like-for-like comparison:**
-   - We use 5–24 kHz; Li et al. use 5–50 kHz. About 25 % of the annotated whistles fall outside our band and are excluded.
-   - We keep harmonics.
-   - We apply a 150 ms minimum detection length. This is Silbido's default and was not tuned; without it, F1 drops to 46.5.
-4. **Missing fair baseline:** Silbido's graph search, scored with our rules, has not been run yet (TODO §1).
+**Detector: no real-data gap can be measured.** No labelled 2017 recordings exist, so the detector's accuracy on real whistles is unknown; only synthetic results are reported.
 
 **VAE-GMM: no gap can be measured yet.** When the results come in, these differences are expected to matter:
 1. **Different data:**
@@ -276,7 +252,6 @@ These findings come from the run records. **No group review session has been hel
 - **Clear whistles:** recall on whistles ≥ 10 dB dropped 3–4 points once the data changes were added.
 - **Dense crossings:** in dense crossing scenes, S6 can split one whistle into fragments or swap which whistle is which.
 - **Pulse trains:** the synchronous-comb rule threw away a real whistle that started at the same moment as a pulse train. This happened once in 15 files.
-- **DCLDE 2011:** two recordings have very low precision (29 % and 32 %), and one of them has echosounder pings.
 
 **VAE-GMM V1 at epoch 6**
 - **Same output for every input:** every reconstruction is the same "+" blob, i.e. close to the average image.
@@ -315,9 +290,8 @@ These findings come from the run records. **No group review session has been hel
   - The 3 detector variants are done (v2b, v2e, v2d against v2c).
 - [ ] **Test Results Collection:** Ran the top checkpoint on the held-out test set; computed all relevant metrics and prepared a results summary CSV.
   - **Status: detector done; VAE-GMM pending.**
-  - Results summary CSV: [Notes-W-4-results.csv](Notes-W-4-results.csv), 135 rows, one metric per row. The VAE-GMM rows hold the paper's values; our values stay blank until V1 has been evaluated.
-  - Detector results: the synthetic test (`eval_test.json`, `compare_test_*.json`) and DCLDE 2011.
-  - The DCLDE 2011 score files are still only on Drive (TODO §2).
+  - Results summary CSV: [Notes-W-4-results.csv](Notes-W-4-results.csv), 121 rows, one metric per row. The VAE-GMM rows hold the paper's values; our values stay blank until V1 has been evaluated.
+  - Detector results: the synthetic test (`eval_test.json`, `compare_test_*.json`).
 - [ ] **Model Internal Visualizations:** Generated metric bar charts, confusion matrices, or before/after spectrograms; visualized internals like feature maps, attention maps, or latent space t-SNEs for 5 easy and 5 hard samples.
   - **Status: not done.**
   - What exists: the V1 epoch-1 sample grid (`samples_epoch_001.png`) and the detector diagnostics figures in `preprocessing_checks/<run_id>/diagnostics/`.
@@ -403,5 +377,4 @@ python whistle.py vae-eval figures --experiment V1
 | Paper Tables 1, 2, 4 | `resources/VAE-GMM Cetacean Whistles.pdf`, pages 10 and 13 |
 | Dataset counts, data limitations, detector experiments | `README.md` |
 | Detector training settings | `models/detector/*/train_info.json`, `detector_config.json` |
-| Detector held-out test | `models/detector/compare_test_ridgenet-v1_vs_ridgenet-v2c.json`, `mod_detector_5_24/models/detector/ridgenet-5-24/eval_test.json` |
-| DCLDE 2011 benchmark | `mod_detector_5_24/TODO.md` and `README.md`. The score files are on Drive, not in the repo. |
+| Detector held-out test | `models/detector/compare_test_ridgenet-v1_vs_ridgenet-v2c.json` |

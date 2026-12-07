@@ -1,10 +1,11 @@
 # The whistle detector: a complete study guide
 
-**Detector name:** RidgeNet (stage S5) + the tracker (stage S6).
-**Versions:** `ridgenet-v2c` (2–24 kHz, builds the VAE-GMM dataset) and `ridgenet-5-24` (5–24 kHz, DCLDE 2011 benchmark).
+**Detector name:** RidgeNet (stage S5) + the tracker (stage S6), version `ridgenet-v2c` (2–24 kHz). It finds the whistles
+that build the whistle model's dataset, and it reads the whistles in the message receiver.
 
 **About the numbers.** The worked examples were produced by running the project's real functions on small inputs and on a
-real recording, unless marked *hand-picked illustration*. Results are copied from the saved result files or `mod_detector_5_24/TODO.md`.
+real 2017 recording, unless marked *hand-picked illustration*. Results are copied from the saved result files in
+`models/detector/`. The two figures are drawn by `tools/detector_figures.py`.
 
 ---
 
@@ -43,10 +44,11 @@ fake whistles drawn onto real ocean noise. Because we drew them ourselves, we kn
 
 Below is the whole chain on a real recording. The rest of this guide explains how each panel turns into the next.
 
-![Detector stages on a real clip](figures/detector_stages_real_clip.png)
+![The detector's stages on a real 2017 recording](figures/detector_v2c_real_2017.png)
 
-*Real clip: melon-headed whale recording `palmyra102006-061020-204327_4`, 8.68–11.17 s, `ridgenet-5-24`, harmonics kept. Panels A to D are S4,
-the conditioned input, S5's confidence and S6's tracks.*
+*Real recording: false killer whales, encounter 191, file `1705_20170930_015147_062`, 4.0–7.0 s, `ridgenet-v2c`. Panels A
+to D are S4, the conditioned input, S5's confidence and S6's tracks. No one has labelled the whistles in these recordings,
+so there is no answer key to draw against.*
 
 ---
 
@@ -70,20 +72,8 @@ the conditioned input, S5's confidence and S6's tracks.*
 
    Depthwise-separable blocks were also tried. They do fewer multiplications but ran *slower* in practice (GPU 1.3–1.7×, CPU 4–6×), so
    the network stayed with ordinary "dense" blocks.
-5. **`ridgenet-5-24`.** The public DCLDE 2011 benchmark labels whistles from 5 kHz upward, so we retrained the same design with its band starting at
-   5 kHz. It lives in `mod_detector_5_24/`, is used for the benchmark only, and leaves the main pipeline untouched.
-
-### Where the two versions differ
-
-| Setting | `ridgenet-v2c` | `ridgenet-5-24` |
-|---|---|---|
-| Band | 2–24 kHz, bins 22–256 (235 bins) | 5–24 kHz, bins 54–256 (203 bins) |
-| Synthetic whistle range | 2,300–23,700 Hz | 5,300–23,700 Hz |
-| S6 threshold `peak_threshold` | 0.5 | 0.4 |
-| Background banks | Its own | Rebuilt in the new band (may keep different windows) |
-| Everything else | Same | Same (network, seed, conditioning, 6,000 steps) |
-
-All examples below use `ridgenet-5-24`.
+All examples below use `ridgenet-v2c`, the adopted version. Its band is 2–24 kHz, bins 22–256 (235 bins); its synthetic
+whistles range over 2,300–23,700 Hz; and the tracker's threshold `peak_threshold` is 0.5.
 
 ---
 
@@ -107,9 +97,9 @@ Only differences are meaningful in our recordings, because the levels are uncali
 
 | Sound | Shape on the spectrogram | Panel A above |
 |---|---|---|
-| Whistle | Thin line, 1–3 bins tall, 20–100+ frames long | The curving dark lines |
-| Harmonic | A copy of a whistle at 2×, 3× its pitch, usually fainter | The 10 kHz line and its copy near 20 kHz |
-| Click | Tall vertical streak, 1–3 frames wide | The vertical stripes near 11 s |
+| Whistle | Thin line, 1–3 bins tall, 20–100+ frames long | The curving dark lines between about 5 and 10 kHz |
+| Harmonic | A copy of a whistle at 2×, 3× its pitch, usually fainter | The faint line near 14 kHz at 4.7–5.0 s, twice the pitch of the 7 kHz whistle below it |
+| Click | Tall vertical streak, 1–3 frames wide | The vertical stripes near 4.15, 4.4 and 5.6 s |
 | Background noise | Grainy texture | Everything else |
 
 This table is the root of the whole design: **the network must prefer long thin horizontal things and reject tall thin vertical things.**
@@ -123,7 +113,7 @@ training and real data made in exactly the same way.
 
 ### S1: pick one channel (`audio.py`)
 Our files have 6 hydrophones. We use channel 0 and scale the 16-bit integers to the range −1 to 1. Example: sample value 16384 → 16384 / 32768 = 0.5.
-Channel 0 is an arbitrary choice. The DCLDE recordings are already single channel.
+Channel 0 is an arbitrary choice.
 
 ### S2: resample to 192 kHz (`dsp.py`)
 | Parameter | Value | Meaning |
@@ -133,13 +123,11 @@ Channel 0 is an arbitrary choice. The DCLDE recordings are already single channe
 | Ratio | 48/125 | 500,000 × 48 / 125 = 192,000 |
 | `kaiser_beta` | 5.0 | Filter shape (scipy default) |
 
-One second of 500 kHz audio (500,000 samples) becomes 192,000 samples. DCLDE audio is already at 192 kHz, so nothing happens to it.
+One second of 500 kHz audio (500,000 samples) becomes 192,000 samples.
 
 ### S3: remove low rumble (`dsp.py`)
 A 4th-order Butterworth high-pass at 2 kHz, run forward and backward (`zero_phase = true`), so whistle timing is not shifted. Running it twice gives −6 dB at 2 kHz.
 *Real life:* like the rumble filter on a mixing desk. It removes ship and sea noise and leaves whistles.
-
-This stays at 2 kHz even in the 5–24 kHz version, because the paper's values are locked. The 5 kHz edge comes from the band S5 looks at.
 
 ### S4: make the spectrogram (`dsp.stft_db`)
 | Parameter | Value | What it does |
@@ -170,7 +158,7 @@ So one pure tone lights up about 3 bins strongly. That is why a whistle looks 1�
 Tone energy also follows a formula: amplitude A gives peak magnitude `A × 552.96` (half the window's sum), so A = 1 at the exact centre of a bin gives 54.85 dB. The synthetic generator uses this
 to set a whistle's loudness precisely.
 
-**Output shape:** `(T, 1025)`. S5 only keeps its band, so `ridgenet-5-24` uses bins 54–256 = **203 bins** (5,062.5–24,000 Hz).
+**Output shape:** `(T, 1025)`. S5 only keeps its band, so `ridgenet-v2c` uses bins 22–256 = **235 bins** (2,062.5–24,000 Hz).
 
 ---
 
@@ -214,15 +202,15 @@ Tiny case with a floor at −80 dB:
 | Very loud click | −30 | +50 | +40 | **2.0** |
 | Dropout | −95 | −15 | −10 | **−0.5** |
 
-Real node, recording above, frame 1877, around 12.7 kHz:
+Real node, recording above, frame 1242 (t ≈ 6.63 s), around 7.1 kHz:
 
-| Bin | 134 | 135 | **136** | 137 | 138 |
+| Bin | 74 | 75 | **76** | 77 | 78 |
 |---|---|---|---|---|---|
-| S4 dB | −21.5 | −15.4 | **−14.9** | −21.2 | −22.8 |
-| Floor dB | −26.1 | −26.0 | **−27.5** | −27.4 | −28.1 |
-| x | 0.23 | 0.53 | **0.63** | 0.31 | 0.27 |
+| S4 dB | −19.1 | −9.8 | **−5.4** | −18.5 | −29.8 |
+| Floor dB | −22.4 | −22.0 | **−23.7** | −24.4 | −24.9 |
+| x | 0.17 | 0.61 | **0.92** | 0.29 | −0.24 |
 
-Check bin 136: (−14.9 − (−27.5)) / 20 = 12.6 / 20 = **0.63**.
+Check bin 76: (−5.4 − (−23.7)) / 20 = 18.3 / 20 = **0.92**.
 
 This is internal to S5. The S4 output itself is never changed, and training and inference call this same function.
 
@@ -233,18 +221,18 @@ This is internal to S5. The S4 output itself is never changed, and training and 
 ### 6.1 The structure
 
 ```
-Input x         (1 × T × 203)      1 value per node
+Input x         (1 × T × 235)      1 value per node
   │
-  ├─ Stem:      3×3 conv → BatchNorm → ReLU                       (16 × T × 203)
+  ├─ Stem:      3×3 conv → BatchNorm → ReLU                       (16 × T × 235)
   ├─ Block 1:   3×3 conv, dilation (time 1, freq 1) → BN → ReLU, + skip
   ├─ Block 2:   dilation (2, 1)
   ├─ Block 3:   dilation (4, 2)
   ├─ Block 4:   dilation (8, 2)
   ├─ Block 5:   dilation (1, 1)
-  ├─ Block 6:   dilation (2, 1)                                   (16 × T × 203)
-  ├─ Head:      1×1 conv                                          (1 × T × 203)
+  ├─ Block 6:   dilation (2, 1)                                   (16 × T × 235)
+  ├─ Head:      1×1 conv                                          (1 × T × 235)
   └─ Sigmoid                                                       values 0 to 1
-Output          (T × 203)          1 confidence per node
+Output          (T × 235)          1 confidence per node
 ```
 
 The width and height never change, since there is no pooling. That keeps the output aligned pixel for pixel with the spectrogram.
@@ -321,13 +309,15 @@ So it sees **±19 frames (208 ms total) × ±9 bins (1.8 kHz total)**. I checked
 
 From the real node in section 5:
 
-| Bin | 132 | 133 | 134 | 135 | **136** | 137 | 138 | 139 | 140 |
+| Bin | 72 | 73 | 74 | 75 | **76** | 77 | 78 | 79 | 80 |
 |---|---|---|---|---|---|---|---|---|---|
-| x (input) | 0.17 | −0.09 | 0.23 | 0.53 | **0.63** | 0.31 | 0.27 | 0.02 | 0.09 |
-| conf (output) | 0.000 | 0.000 | 0.000 | 0.984 | **0.999** | 0.102 | 0.000 | 0.000 | 0.000 |
+| x (input) | −0.03 | −0.12 | 0.17 | 0.61 | **0.92** | 0.29 | −0.24 | −0.37 | −0.50 |
+| conf (output) | 0.000 | 0.000 | 0.000 | 0.990 | **0.999** | 0.424 | 0.000 | 0.000 | 0.000 |
 
-Bins 134 and 137 stand out by similar amounts in *x* (0.23, 0.31), yet confidence at 134 is 0 and at 137 only 0.10. Just looking at brightness at a single point couldn't separate these.
-The network uses the 39 × 19 window to decide that only bins 135–136 lie on the line. That is visible in the figure too: panel B is grainy, while panel C is nearly clean.
+Across these nine bins the input changes gradually. The output is nearly a switch: two bins are almost certain (0.990 and
+0.999), the shoulder at bin 77 is unsure (0.42), and the rest round to 0, including bin 74, which stands 3 dB above its
+floor. The network uses the 39 × 19 window around each node to decide which bins lie on the line. That is visible in the
+figure too: panel B is grainy, while panel C is nearly clean.
 
 ### 6.6 Running it on long files
 
@@ -336,7 +326,7 @@ The network uses the 39 × 19 window to decide that only bins 135–136 lie on t
 | `tile_frames` | 2048 | Split long files into tiles to save memory |
 | `halo_frames` | 32 | Extra context on each side; must be ≥ 19 (code checks) |
 
-Example, 12,223 frames: the first tile outputs frames 0–2047 from input 0–2079. The second outputs 2048–4095 from input 2016–4127. Because the halo exceeds the 19-frame radius, the output is identical with or without tiling (a test verifies this).
+Example, a 60 s file of 11,249 frames: the first tile outputs frames 0–2047 from input 0–2079. The second outputs 2048–4095 from input 2016–4127. Because the halo exceeds the 19-frame radius, the output is identical with or without tiling (a test verifies this).
 
 **S5's output** (`DetectionMap`) has shape `(T, F)`, with values in 0–1. S5 does **no thresholding**. Deciding what counts as a whistle is left to S6.
 
@@ -383,7 +373,7 @@ The flat result matches the config comment ("a single 0.3 s whistle scores ~0.10
 | `p_n_whistles` | 0.10, 0.25, 0.25, 0.18, 0.12, 0.10 | Chance of 0, 1, 2, 3, 4, 5 whistles per window (average 2.27) |
 | `p_scenario` | random 0.6, crossing 0.2, parallel 0.2 | How the second whistle relates to the first |
 | `duration_s` | 0.10–1.00, log-uniform | Median about 0.32 s |
-| `f_range_hz` | 5,300–23,700 | Allowed pitch range |
+| `f_range_hz` | 2,300–23,700 | Allowed pitch range |
 | `slope_max_hz_per_s` | 60,000 | Fastest allowed sweep |
 | `n_knots` | 2–6 | Number of control points |
 | `p_ripple`, `ripple_rate_hz`, `ripple_depth_hz` | 0.3, 5–20, 30–250 | Optional wobble |
@@ -421,7 +411,7 @@ They are never labelled as positives, so the network learns to ignore them.
 | `level_db` | 10–35 | Above the window's RMS |
 | `p_sweep_train` | 0.2 | Repeating broadband sweeps, imitating echosounders |
 
-The input panel of the figure below shows both kinds. The clicks are loud but carry no target, so the network is punished for reacting to them.
+They are loud but carry no target, so the network is punished for reacting to them.
 
 ### 7.4 Answer key: target y and weight w (`_labels`)
 
@@ -434,9 +424,9 @@ The input panel of the figure below shows both kinds. The clicks are loud but ca
 
 **Why a soft ridge?** True pitch usually falls between bins, and energy spreads over about 3 bins (section 4). A hard yes/no on a single pixel would be wrong.
 
-**Worked example.** At some frame the whistle is at 10,000 Hz: 10,000 / 93.75 − 54 = **position 52.67** in the band. Then `y = exp(−0.5 × (distance / 0.8)²)`:
+**Worked example.** At some frame the whistle is at 10,000 Hz: 10,000 / 93.75 − 22 = **position 84.67** in the band. Then `y = exp(−0.5 × (distance / 0.8)²)`:
 
-| Band position | 51 | 52 | 53 | 54 | 55 |
+| Band position | 83 | 84 | 85 | 86 | 87 |
 |---|---|---|---|---|---|
 | Distance | 1.67 | 0.67 | 0.33 | 1.33 | 2.33 |
 | y | 0.113 | 0.704 | **0.918** | 0.251 | 0.014 |
@@ -448,10 +438,12 @@ The input panel of the figure below shows both kinds. The clicks are loud but ca
 
 *Real life:* a teacher doesn't mark a question that got smudged off the photocopy.
 
-![One synthetic training sample](figures/detector_synthetic_sample.png)
+![One synthetic training sample](figures/detector_v2c_synthetic_sample.png)
 
-*One sample from the real generator, illustrative only: the background here is a phase-randomised DCLDE window, not the encounter-191 bank used in training. Of its 4 whistles (SNR 19.1, −0.4, 0.6, 1.6 dB), only the
-loud one and a short strip of another are targets. The faint ones are in the ignore panel. Clicks appear in A with no target in B.*
+*One sample from the real generator with v2c's settings, over an encounter-191 background from the training bank. Its 5
+whistles have SNRs of 4.5, 19.8, 6.0, 13.1 and 16.6 dB; each is a target wherever it is loud enough to see (B). Panel C
+shows the parts too faint to see and, from section 7.5, probable real whistles already in the background. The network is
+marked neither way on those.*
 
 ### 7.5 The background-label fix: the v2c improvement
 
@@ -498,7 +490,7 @@ With no ridge, 0 % of nodes were marked.
 | `dice_weight` | 1.0 | Equal share for Dice |
 
 **Why two parts?**
-- **BCE** judges each node separately. On its own there's a trap: in the sample above only about 0.18 % of nodes are whistle, so answering "no whistle anywhere" would look nearly perfect. Hence `pos_weight`.
+- **BCE** judges each node separately. On its own there's a trap: in the sample above only about 0.78 % of nodes are whistle, so answering "no whistle anywhere" would look nearly perfect. Hence `pos_weight`.
 - **Dice** measures overlap between predicted and true shapes. It ignores the sea of empty background.
 
 **Worked example (real run)** with 4 nodes: y = [1, 0.46, 0, 0], w = [1, 1, 1, **0**].
@@ -524,7 +516,7 @@ Dice = 1 − (2×1.13 + 1) / (1.45 + 1.46 + 1)           = 0.166
 ```
 
 What this shows:
-- Missing a whistle costs far more than a false alarm, which favours recall by design. It's also a likely contributor to the precision weakness in section 9, though I haven't tested that.
+- Missing a whistle costs far more than a false alarm, which favours recall by design.
 - The last row equals the first: the ignored node really has no effect.
 - The good row isn't 0, because a soft target such as 0.46 can't reach zero BCE.
 
@@ -546,15 +538,16 @@ What this shows:
 4. Update the weights with AdamW.
 5. Every 500 steps, score validation and **save only if node F1 is the best so far**.
 
-**Actual run (`ridgenet-5-24`), Colab Tesla T4, 6,070 s (about 101 min):**
+**Actual run (`ridgenet-v2c`), RTX 5060 Laptop GPU, 3,878 s (about 65 min):**
 
-| Step | 500 | 1000 | 1500 | **2000** | 2500 | 3000 | 4000 | 5000 | 6000 |
+| Step | 500 | 1000 | **1500** | 2000 | 2500 | 3000 | 4000 | 5000 | 6000 |
 |---|---|---|---|---|---|---|---|---|---|
-| Node precision | 0.484 | 0.520 | 0.443 | **0.518** | 0.499 | 0.437 | 0.443 | 0.464 | 0.449 |
-| Node recall | 0.617 | 0.596 | 0.669 | **0.609** | 0.620 | 0.707 | 0.712 | 0.682 | 0.701 |
-| Node F1 | 0.542 | 0.555 | 0.533 | **0.559** | 0.553 | 0.540 | 0.546 | 0.552 | 0.548 |
+| Node precision | 0.616 | 0.723 | **0.675** | 0.652 | 0.658 | 0.658 | 0.620 | 0.632 | 0.618 |
+| Node recall | 0.689 | 0.659 | **0.715** | 0.742 | 0.715 | 0.732 | 0.762 | 0.748 | 0.762 |
+| Node F1 | 0.651 | 0.690 | **0.695** | 0.694 | 0.686 | 0.693 | 0.683 | 0.686 | 0.683 |
 
-**The saved checkpoint comes from step 2000**, not 6000. F1 barely moves after step 500 (0.533–0.559), so the choice between these steps is close to noise.
+**The saved checkpoint comes from step 1500**, not 6000. F1 barely moves after step 1000 (0.681–0.695), so the choice
+between these steps is close to noise.
 
 ---
 
@@ -566,17 +559,17 @@ Confidence maps are still only pixels. S6 turns them into separate whistles, in 
 
 | Parameter | Value | Meaning |
 |---|---|---|
-| `peak_threshold` (τ) | 0.4 (v2c: 0.5) | Minimum confidence |
+| `peak_threshold` (τ) | 0.5 | Minimum confidence |
 | `broadband_frame_fraction` | 0.30 | Skip the frame if more than this share of nodes is above τ |
 | `min_peak_separation_bins` | 2 | Closer peaks merge (187.5 Hz) |
 
 **Steps, per frame:**
 1. Mark local maxima along frequency that are ≥ τ.
-2. If more than 30 % of the band is above τ (more than 60 of 203 nodes), treat the frame as a click and drop it.
+2. If more than 30 % of the band is above τ (more than 70 of 235 nodes), treat the frame as a click and drop it.
 3. Refine to a fraction of a bin: `k' = k + (right − left) / (left + centre + right)`.
 4. If two peaks are under 2 bins apart, keep the stronger.
 
-**Worked example (real run).** One frame, τ = 0.4:
+**Worked example (real run).** One frame, τ = 0.5:
 
 ```
 bin:   0    1    2    3    4    5    6     7    8    9
@@ -587,8 +580,8 @@ conf: 0.1  0.2  0.7 [0.9] 0.6  0.1  0.05  0.3 [0.5] 0.2     (remaining bins 0)
 
 **Too close:** conf = 0.1, **0.8**, 0.3, **0.6**, 0.1 gives peaks at 1.167 and 2.800, which are 1.63 bins apart. They merge and only the stronger, 1.167, survives.
 
-**On the real node:** band index 82 is bin 136, with neighbours 0.984 and 0.102:
-`136 + (0.102 − 0.984) / (0.984 + 0.999 + 0.102) = 135.577`, and × 93.75 = **12,710.3 Hz**. That's exactly the frequency on the real track.
+**On the real node:** band index 54 is bin 76, with neighbours 0.990 and 0.424:
+`76 + (0.424 − 0.990) / (0.990 + 0.999 + 0.424) = 75.765`, and × 93.75 = **7,103.0 Hz**. That's exactly the frequency on the real track.
 
 ### 8.2 Step 2: link peaks over time
 
@@ -667,7 +660,7 @@ Also: seven tracks starting within a frame, with 14–15 frame lengths, were all
 
 **Harmonic check:** track at 8,000 Hz and one at 16,000 Hz gives a ratio of 2.00. With 3 % tolerance, 1.94–2.06 counts. At least 70 % of the upper track must overlap the lower in time, and at least 80 % of overlapping frames must fit the ratio.
 
-**The switch:** the VAE-GMM dataset wants fundamentals, so suppression is on. DCLDE annotations include harmonics, so the benchmark runs with `decisions.s6.suppress_harmonics=false`.
+**The switch:** the VAE-GMM dataset wants fundamentals, so suppression is on (`decisions.s6.suppress_harmonics`).
 
 ### 8.4 Output
 
@@ -678,144 +671,80 @@ Each track has `frames`, `freq_hz` (one value per frame), `conf` and `observed`.
 ## 9. Choosing τ and measuring performance
 
 ### 9.1 Calibration of τ (`eval-synth --calibrate`)
-Rule: over τ = 0.30, 0.35, … 0.80, keep those with ≤ 2 false tracks/min on clean negatives, keep those within 0.01 of the best recall, then choose the one nearest 0.5.
+Rule: over τ = 0.30, 0.35, … 0.80, keep those with ≤ 2 false tracks/min on clean negatives, keep those within 0.01 of the
+best recall, then choose the one nearest 0.5. It was applied once, to `ridgenet-v1` on synthetic validation
+(`models/detector/ridgenet-v1/calibration.json`), and gave **0.5**. v2c was compared, and is used, at that same threshold;
+it was not recalibrated.
 
-| τ | 0.30 | 0.35 | **0.40** | 0.45 | 0.50 |
-|---|---|---|---|---|---|
-| Validation recall | 0.651 | 0.647 | **0.642** | 0.637 | 0.632 |
-
-Best is 0.651, so the cutoff is 0.641. That leaves 0.30, 0.35, 0.40, and 0.40 is nearest 0.5. The curve is nearly flat (spread 0.04 over the grid), so the exact value matters little. Only synthetic validation was used, never real scores.
+Every candidate had 0 false tracks/min on clean negatives, and validation recall changed by only 0.015 across the grid, so
+the data do not pick a precise value; 0.5 is the natural decision boundary of a confidence trained this way. Only
+synthetic validation was used, never real recordings.
 
 **Clean negatives** are backgrounds with phase randomised: same sound spectrum, but no whistle can survive. They give a false-alarm rate unaffected by leftover real whistles.
 
-### 9.2 Synthetic test (`ridgenet-5-24`, τ = 0.4, run once)
+### 9.2 Synthetic test (`ridgenet-v2c`, τ = 0.5, run once)
 
 A whistle counts as found if one track covers ≥ 60 % of its visible frames within 1.5 bins (140.6 Hz).
 
 | Metric | Value |
 |---|---|
-| Node average precision | 0.553 (validation: 0.400) |
-| Track recall | 0.629 (338 of 537) |
-| Track precision | 0.576 (a *lower bound*: leftover real whistles count as false) |
-| False tracks on clean negatives | **0.0/min** over 4.55 min |
+| Node average precision | 0.584 |
+| Track recall | 0.729 (399 of 547) |
+| False tracks on clean negatives | **0.0/min** over 4.6 min |
 
 | Whistle SNR | < 5 dB | 5–10 dB | 10–15 dB | ≥ 15 dB |
 |---|---|---|---|---|
-| Recall | 0.09 | 0.63 | 0.89 | 0.98 |
+| Recall | 0.05 | 0.65 | 0.91 | 0.97 |
 
-So it is reliable above 10 dB, and nearly blind under 5 dB.
-
-### 9.3 Real benchmark: DCLDE 2011 (`mod_detector_5_24/dclde2011.py`)
-12 recordings (43.2 min, 6,011 marked whistles) and 4 species, using the Li et al. (2023) protocol, re-implemented from Silbido's scoring code. The detector never saw this data in training.
-
-**Rules:**
-- **Whistle must be found (expected):** ≥ 150 ms, > 10 dB SNR over ≥ ⅓ of it, and entirely inside 5–24 kHz.
-- **Match:** mean frequency difference ≤ 350 Hz, and the detection covers > 30 % of the whistle.
-- **Precision** = detections matching expected whistles / (those + detections matching nothing). Detections matching only non-expected whistles count neither way.
-- **Recall** = expected whistles matched / expected whistles.
-- Pool per species, then average over the 4 species.
-
-**Worked example (real run).** Three annotated whistles, each 0.49 s, all expected; four detections:
-
-| Detection | Situation | Result |
-|---|---|---|
-| A | Along whistle 1, 100 Hz off | **Match** (100 ≤ 350) |
-| B | First 0.09 s of whistle 2 | No: covers 18 %, needs > 30 % |
-| C | Where no whistle exists | False positive |
-| D | Along whistle 3, 800 Hz off | No: 800 > 350 |
-
-Precision = 1/(1+3) = **25 %**. Recall = 1/3 = **33.3 %**. F1 = 2 × 25 × 33.3 / (25 + 33.3) = **28.6 %**.
-
-**Results** (final run, 12 recordings, harmonics kept, detections ≥ 150 ms, 2011 annotations, species average;
-files in `results/dclde2011_detections/`):
-
-| Scoring | Silbido P / R / F1 | RidgeNet 5-24 P / R / F1 |
-|---|---|---|
-| **5–24 kHz, no 30 % rule (recommended main)** | **76.4 / 72.9 / 74.6** | **56.3 / 86.9 / 67.1** |
-| 5–24 kHz, with 30 % rule | 64.5 / 70.0 / 67.1 | 47.1 / 85.2 / 59.9 |
-| All frequencies, no 30 % rule | 71.4 / 72.4 / 71.6 | 57.6 / 76.6 / 63.8 |
-| All frequencies, with 30 % rule | 61.3 / 69.8 / 65.1 | 48.5 / 74.5 / 57.3 |
-| *Context only:* Li et al. 2023 best (5–50 kHz) | | 88.78 / 85.78 / 87.20 |
-
-Other RidgeNet 5-24 settings (5–24 kHz, with 30 % rule): no minimum detection length 25.6 / 93.3 / 39.3; harmonics
-removed 46.5 / 79.2 / 57.9; 2025 annotations 47.9 / 85.2 / 60.5.
-
-**The 30 % rule.** Li et al.'s text says a detection must cover more than 30 % of the whistle, but Silbido's scoring code
-has no such rule. Our Silbido run matches their published Silbido scores much better without it (all frequencies: ours
-P 71.4, R 72.4, deviation 101 Hz, coverage 80.5 %, fragmentation 1.23; theirs 81.13, 72.28, 101 Hz, 81.05 %, 1.23;
-with the rule our fragmentation is 1.10). Precision still falls short in common dolphins (53.0 vs 75.4) and
-melon-headed whales (55.9 vs about 66.7); that gap is unexplained.
-
-**Per recording** (no 30 % rule): Silbido has the higher F1 on 8, RidgeNet 5-24 on 3, and 1 is a tie. RidgeNet's
-weakest are `palmyra092007FS192-070925-023000` (precision 18 %), `Qx-Tt-SCI0608` (35 %) and `Qx-Dc-CC0411` (35 %, a
-CalCOFI recording; the corpus README warns of echosounder pings there, unconfirmed as the cause). Silbido's weakest
-are `Qx-Dc-CC0411` (F1 23.5) and `palmyra092007FS192-071004-032342` (46.0).
-
-**The takeaway:** RidgeNet 5-24 finds about 14 points more of the whistles than Silbido and follows them more
-closely (pitch error 94 vs 100 Hz, coverage 86.6 vs 80.7 %), but precision is its weak point, and Silbido leads F1
-by about 7.5 points under both rules. An earlier version of this section reported a provisional 9-recording
-result (F1 65.2): Li et al.'s Table III repeats some file names, so their 12-file set was first read as 9.
+Against `ridgenet-v1` on the same whistles, paired: +28 / −14, p = 0.044
+(`models/detector/compare_test_ridgenet-v1_vs_ridgenet-v2c.json`). So it is reliable above 10 dB, and nearly blind
+under 5 dB. These numbers describe the synthetic task only: no one has labelled whistles in the 2017 recordings, so its
+accuracy on real whistles is not known.
 
 ---
 
 ## 10. Full walkthrough on one real recording
 
-File: `palmyra102006-061020-204327_4.wav`, melon-headed whales, run on CPU.
+File: `1705_20170930_015147_062.flac`, false killer whales (encounter 191, 30 Sep 2017), run on the laptop's CPU.
 
 | # | Stage | Input → output | Real numbers |
 |---|---|---|---|
-| 1 | Read WAV | File → samples | 12,517,376 samples at 192 kHz = 65.19 s, mono |
-| 2 | S2 | Resample | Already 192 kHz, no change |
+| 1 | Read FLAC (S1) | File → samples | 6 channels × 30,000,000 samples at 500 kHz = 60.0 s; channel 0 kept |
+| 2 | S2 | Resample | 11,520,000 samples at 192 kHz |
 | 3 | S3 | High-pass 2 kHz | Same length |
-| 4 | S4 | Samples → dB | (12,223 × 1025) |
-| 5 | Band | Keep bins 54–256 | (12,223 × 203) = 2,481,269 nodes |
+| 4 | S4 | Samples → dB | (11,249 × 1025) |
+| 5 | Band | Keep bins 22–256 | (11,249 × 235) = 2,643,515 nodes |
 | 6 | Conditioning | dB → x | Same shape, values from −0.5 to 2.0 |
-| 7 | RidgeNet | x → confidence | Same shape; 2.6 % of nodes ≥ 0.4 |
-| 8 | Peaks | Confidence → peaks | 26,147 peaks; 69 frames skipped as broadband |
-| 9 | Linking | Peaks → tracks | 954 tracks; 49 single-peak ones dropped → 905 |
-| 10 | Filter | Tracks → kept | −261 too short, −31 low observed, −16 comb → **597** |
-| 11 | Harmonics off/on | Benchmark / dataset | **597** kept / −114 harmonic → **483** |
-| 12 | Scoring filter | ≥ 150 ms | **310** detections |
-| 13 | Score | Against annotations | See below |
+| 7 | RidgeNet | x → confidence | Same shape; 1.9 % of nodes ≥ 0.5 |
+| 8 | Peaks | Confidence → peaks | 21,914 peaks; 7 frames skipped as broadband |
+| 9 | Linking | Peaks → tracks | 678 tracks; 25 single-peak ones dropped → 653 |
+| 10 | Filter | Tracks → kept | −159 too short, −18 low observed, −41 comb, −57 harmonic → **378** |
 
-Whole run: about **2.8 s** on CPU for 65 s of audio (`detect_info.json`).
+Whole run: about **3.5–5 s** on the laptop's CPU for 60 s of audio, over two runs (S1–S4 about 2 s, most of it reading
+the 6-channel FLAC; S5 0.6–2.1 s; S6 0.8 s). `python tools/detector_figures.py walkthrough` prints every number in this
+section and in sections 5, 6.5 and 8.1.
 
-**Scoring this file (stored result):**
-```
-601 annotated whistles
- − 349 too short (< 150 ms)
- −  86 low SNR
- −  13 outside the band
- = 153 expected
+**Following one real whistle (track 35):**
 
-Of 310 detections:  141 match expected whistles, 71 match nothing,
-                    98 match only non-expected whistles (count neither way)
-
-Precision     = 141 / (141 + 71) = 66.5 %
-Recall        = 127 of 153 found = 83.0 %
-Fragmentation = 141 / 127        = 1.11 detections per found whistle
-Mean deviation 81 Hz, mean coverage 90 %
-```
-
-**Following one real whistle (track 134):**
 | Property | Value |
 |---|---|
-| Frames | 1812–1941 (130 frames, 693 ms) |
-| Pitch | Falls from about 12,800 Hz to 11,751 Hz |
-| Observed | 116 of 130 frames (89 %) ≥ 50 % → pass |
-| Mean confidence | 0.964 ≥ 0.55 → pass |
-| At frame 1877 (t ≈ 10.02 s) | Sections 5, 6.5 and 8.1: 12.6 dB above floor → 0.999 → 12,710.3 Hz |
+| Frames | 1146–1337 (192 frames, 1,024 ms) |
+| Pitch | Falls from about 9,360 Hz to 4,890 Hz |
+| Observed | 180 of 192 frames (94 %) ≥ 50 % → pass |
+| Mean confidence | 0.996 ≥ 0.55 → pass |
+| At frame 1242 (t ≈ 6.63 s) | Sections 5, 6.5 and 8.1: 18.3 dB above floor → 0.999 → 7,103.0 Hz |
 
-In panel D this is the long track near 12.7 kHz around 10 s. It's clearly a line in panel A, yet no annotation lies along most of it. Tracks like this can count against precision, so before reading every false positive as a mistake, it's worth inspecting them: some may be faint whistles the annotators skipped. That needs a by-eye check.
+In panel D this is the long track falling from about 9.4 to 5 kHz, from 6.1 s to the end of the window.
 
-Panel D also shows the tracker's characteristic error. Near 9.9 s the track follows a whistle's fast upward sweep with a straight jump, where the annotation curves.
+Panel C also shows what S6 removed. Two short lines near 14 kHz, at 4.7 s and 6.5 s, sit at twice the pitch of the
+whistles below them, so they are dropped as harmonics and do not appear in panel D.
 
 ---
 
 ## 11. Known limitations
 
 **From the project's own records**
-- No real-data accuracy exists yet for `ridgenet-v2c` on our 2017 recordings. The DCLDE result is for the 5–24 kHz version on different species.
+- No real-data accuracy exists for `ridgenet-v2c`: no one has labelled whistles in the 2017 recordings.
 - Nearly blind below about 5 dB SNR.
 - Backgrounds come only from encounter 191, which is whistle-dense, so clean windows are scarce.
 - The comb rule can discard a real whistle that starts with a pulse train (seen once in 15 files).
@@ -823,12 +752,12 @@ Panel D also shows the tracker's characteristic error. Near 9.9 s the track foll
 - In very dense crossings, S6 can fragment or swap identities.
 
 **Noticed while writing this guide (please check them before relying on them)**
-1. **Pile-up at the lower edge in the 5–24 kHz version.** `whistles.py:50` draws starting pitch from a hard-coded 3,000–17,000 Hz, which `f_range_hz` doesn't change. Whistles starting too low then get shifted up to the edge. Measured over 4,000 contours, **20 % of 5–24 kHz whistles sit exactly at the 5,400 Hz limit**, against 6 % for v2c at its 2,400 Hz limit. Effect on the scores is unknown. The README's claim that only `f_range_hz` differs is true of the config but hides this.
+1. **Pile-up at the lower edge.** `whistles.py:50` draws most starting pitches from a hard-coded 3,000–17,000 Hz, which
+   `f_range_hz` doesn't change, and whistles that wander too low are shifted up to the edge. Measured over 4,000 contours,
+   6 % of v2c's synthetic whistles sit exactly at its 2,400 Hz limit. The effect on the scores is unknown.
 2. **The screen misses sweeping whistles** above about 3.5 kHz/s (section 7.1). The label fix partly covers this.
-3. **The checkpoint comes from step 2000 of 6000**, since it's chosen by node F1 at τ = 0.5, a nearly flat curve. Later steps have higher recall and lower precision.
-4. **Peak threshold vs mean confidence.** τ went from 0.5 to 0.4, but `min_mean_conf` stayed at 0.55. So tracks still need 0.55 on average, and lowering τ has less effect than it seems.
-5. **Validation and test differ** more than you might expect (node AP 0.40 vs 0.55), due to different background files. On clean negatives, the maximum node confidence is 0.31 on validation and 0.97 on test, though neither produced a false track.
-6. **Resolved (5 Nov 2026):** Silbido was run on all 12 recordings and scored; section 9.3 has the final results and `mod_detector_5_24/TODO.md` is up to date.
+3. **The checkpoint comes from step 1500 of 6000**, since it's chosen by node F1 at τ = 0.5, a nearly flat curve. Later
+   steps have higher recall and lower precision.
 
 ---
 
@@ -847,34 +776,33 @@ Panel D also shows the tracker's characteristic error. Near 9.9 s the track foll
 | Data loading | `src/whistlepipe/synth/dataset.py` | |
 | Training, loss | `src/whistlepipe/train.py` | `[train]` |
 | Synthetic evaluation | `src/whistlepipe/evaluate.py` | |
-| DCLDE benchmark | `mod_detector_5_24/dclde2011.py` | |
+| This guide's figures | `tools/detector_figures.py` | |
 
-Config files: `configs/pipeline.toml` and `configs/detector.toml` (v2c); `mod_detector_5_24/pipeline.toml` and `detector.toml` (5-24).
-Saved model: `mod_detector_5_24/models/detector/ridgenet-5-24/`.
+Config files: `configs/pipeline.toml` (the pipeline; `[decisions.s5].checkpoint` names v2c) and v2c's own generator and
+training settings, `models/detector/ridgenet-v2c/detector_config.json` (`configs/detector.toml` holds v1's).
+Saved model: `models/detector/ridgenet-v2c/`.
 
-**Rebuild the 5–24 kHz detector** (needs `encounter_191_audio/`):
+**Train and test a new version** (needs `encounter_191_audio/`; checkpoints are never overwritten, so a new run gets a
+new version name, and its full settings are saved beside it):
 ```bash
-python mod_detector_5_24/whistle_5_24.py build-backgrounds
-python mod_detector_5_24/whistle_5_24.py build-ridge-masks
-python mod_detector_5_24/whistle_5_24.py train --version ridgenet-5-24
-python mod_detector_5_24/whistle_5_24.py eval-synth --version ridgenet-5-24 --split val --calibrate
-python mod_detector_5_24/whistle_5_24.py eval-synth --version ridgenet-5-24 --split test
+python whistle.py build-backgrounds
+python whistle.py build-ridge-masks
+python whistle.py train --version ridgenet-v3
+python whistle.py eval-synth --version ridgenet-v3 --split val --calibrate
+python whistle.py eval-synth --version ridgenet-v3 --split test
+python whistle.py compare-synth --versions ridgenet-v2c ridgenet-v3 --split test
 ```
 
-**Run and score the benchmark:**
+**Redraw this guide's figures:**
 ```bash
-python mod_detector_5_24/dclde2011.py selftest
-python mod_detector_5_24/dclde2011.py detect --tag ridgenet-5-24_keep-harmonics --override decisions.s6.suppress_harmonics=false
-python mod_detector_5_24/dclde2011.py score --tag ridgenet-5-24_keep-harmonics --min-det-ms 150
+python tools/detector_figures.py real
+python tools/detector_figures.py synthetic
 ```
 
 ### Must be stated whenever you document results
 - S5 and S6 are **new replacements**, not the paper's detector and not claimed to be equivalent.
 - Synthetic metrics describe the synthetic task only, and aren't real-world accuracy.
-- The band is 5–24 kHz, and annotated whistles not entirely inside it are excluded (about 25 %); the full-band result (F1 62.1) is reported too.
-- Harmonics are kept for the benchmark but suppressed for the VAE-GMM dataset.
-- The 150 ms minimum is Silbido's default, not tuned; the no-minimum score (F1 46.5) is reported too.
-- Li et al.'s numbers are context, not a direct comparison.
+- No one has labelled whistles in the 2017 recordings, so the detector's real-data accuracy is not known.
 
 ---
 
@@ -894,4 +822,4 @@ python mod_detector_5_24/dclde2011.py score --tag ridgenet-5-24_keep-harmonics -
 12. **Why the Hungarian algorithm?** It gives the best *overall* assignment of peaks to tracks.
 13. **What does coasting do?** It lets a track survive up to 12 missed frames (64 ms), including through crossings.
 14. **How is a click rejected?** The network learns to ignore it, frames with over 30 % of nodes active are skipped, and short tracks are filtered.
-15. **Main DCLDE result?** P 56.3, R 86.9, F1 67.1 on 12 recordings (Silbido 76.4 / 72.9 / 74.6): good recall, weak precision.
+15. **Main result?** Held-out synthetic track recall 0.729, 0.65 for whistles 5–10 dB above the noise, and no false tracks on clean negatives. Real-data accuracy is unknown.
