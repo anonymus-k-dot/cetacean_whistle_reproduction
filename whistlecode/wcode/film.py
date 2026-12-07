@@ -1,4 +1,4 @@
-"""The page's film data (web/PLAN.md, WEB-5): real records only, exported once to web/film/ so the film runs without a server.
+"""The page's film data (project/plans/page-retelling.md, WEB-5): real records only, exported once to web/film/ so the film runs without a server.
 
     python whistlecode/whistlecode.py export-film [--device auto]
 

@@ -269,7 +269,7 @@ play_peak         = 0.89           # [DECISION] the copy is scaled to this peak
 tls_dir           = "whistlecode/outputs/web_tls"   # serve --lan: the self-signed certificate and its key (never committed)
 tls_days          = 365            # [DECISION] how long the certificate lasts
 
-[film]                       # the page's film (web/PLAN.md, WEB-5): real records exported once by export-film (wcode/film.py)
+[film]                       # the page's film (project/plans/page-retelling.md, WEB-5): real records exported once by export-film (wcode/film.py)
 out_dir           = "web/film"     # relative to the repository root; small files, in git, so the film runs without a server
 text              = "MEET AT DAWN" # [DECISION] the example message; the same text Encode starts with
 key               = "reef-42"      # [DECISION] a fixed, public demonstration key (Encode keeps drawing random keys)

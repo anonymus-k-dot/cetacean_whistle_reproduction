@@ -266,6 +266,17 @@ python -m pytest                     # whistle-model tests
 python whistlecode/whistlecode.py serve       # http://127.0.0.1:8000
 ```
 
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/figures/page_encode.jpg" alt="The page's Encode section after Hide it: the message MEET AT DAWN with the key reef-42, six stations from letters to real rhythm, one tile per whistle, and the spectrogram of the sound the sender plays"></td>
+<td width="50%" valign="top"><img src="docs/figures/page_decode.jpg" alt="The page's Decode section after Read it: six stations from Listen to Check, the text MEET AT DAWN marked Exact match, and the spectrogram with the slots the key pointed to"></td>
+</tr>
+<tr>
+<td valign="top"><sub><b>Encode</b> on the page: a message and a key become whistles, step by step.</sub></td>
+<td valign="top"><sub><b>Decode</b> on the page: the same file read back with the key alone.</sub></td>
+</tr>
+</table>
+
 To put it on the internet from your own computer, follow [`deploy/README.md`](deploy/README.md) (Docker + Tailscale Funnel).
 
 **From the command line** (`--help` lists every option):

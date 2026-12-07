@@ -40,7 +40,7 @@ class SentData:
 
 @dataclass(frozen=True)
 class PlayedCover:
-    """A cover whistle as it was played (the page's film draws these; web/PLAN.md)."""
+    """A cover whistle as it was played (the page's film draws these; project/plans/page-retelling.md)."""
     bank_index: int
     start_s: float                  # in the frame, like a data slot's start_s
     fc_hz: float                    # mid-range pitch as played: its real one, or the one it moved to

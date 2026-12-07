@@ -1,6 +1,6 @@
 # WhistleCode: related work and novelty
 
-Second-round step R1, written 2026-11-21 and revised the same day after a review (section 9). It places WhistleCode among published biomimetic covert underwater communication schemes, states what appears new and what does not, and lists what this changes for the rest of the second round ([`PLAN.md`](PLAN.md) section 8.7). The threat model and current claims are in [`THREAT_MODEL.md`](THREAT_MODEL.md).
+Written 2026-11-21 and revised the same day after a review (section 9). It places WhistleCode among published biomimetic covert underwater communication schemes, and states what appears new and what does not. The threat model and current claims are in [`THREAT_MODEL.md`](THREAT_MODEL.md).
 
 **How the literature was found.**
 
@@ -118,25 +118,15 @@ Numbers below are as the authors report them. Their SNR and error definitions di
 
 Check this statement again before submission against section 7, above all the *Ocean Engineering* 2026 generative framework, and after the searches the "Not covered" item at the top asks for.
 
-## 6. Consequences for the second round
+## 6. What it changed here
 
-- **Threat model** (`THREAT_MODEL.md`, revisions of 2026-11-21):
-  - adversary A5, the channel-stability interceptor;
-  - adversary A6, the projector-distortion detector;
-  - the published hash-tree scheme, named as a remedy for the missing replay and forgery protection (not built).
-- **Campaign v2 additions** (reported, no pass mark; defined in PLAN 8.7):
-  - in-band SNR per trial;
-  - the whistle (symbol) error rate;
-  - the share of coded whistles a whistle-against-noise classifier accepts, which is the weaker test of Bilal *et al.* 2026;
-  - the ECSM3 score, if its definition can be obtained. It is apparently the IEEE JOE 2025 covertness evaluation, judging by its title; not yet confirmed.
-- **R5 (in-air test):** it measures delivery only. A laptop speaker adds its own distortion, so its recordings must not be read as evidence of covertness.
-- **R3 (shape covertness):** note the learned-embedding approach of training the sender against a discriminator, as a direction only, since VAE shapes are the decided voice.
-- **Literature, still open:** search IEEE Xplore, Google Scholar and CNKI, and follow the reference lists of the 2018 review and the IEEE JOE 2025 trends review.
-- **Write-up:** present WhistleCode as the low-rate, high-naturalness design point. Compare it in prose with Ahn *et al.* 2020 (groups as symbols), WhistleGAN (generated carriers) and the learned embeddings.
+- **Threat model** (`THREAT_MODEL.md`): two adversaries from the literature, A5 (the channel-stability interceptor) and A6 (the projector-distortion detector), and the published hash-tree scheme, named as a remedy for the missing replay and forgery protection (not built).
+- **Tests:** later test campaigns also report the in-band SNR of each trial, the whistle (symbol) error rate, and the share of coded whistles a whistle-against-noise classifier accepts, the weaker test of Bilal *et al.* 2026 (reported only, with no pass mark; [`PLAN.md`](PLAN.md) section 8.7).
+- **In air:** a test between a speaker and a microphone measures delivery only. A speaker adds its own distortion, so such recordings are not evidence of covertness.
 
-## 7. Still to read in full
+## 7. Not read in full
 
-**Open access, can be read next:**
+**Open access:**
 
 - *Sci. Rep.* 2023, projector distortion makes biomimicking discoverable (10.1038/s41598-023-29413-2);
 - IEEE Access 2020, synthesis of cetacean tonal sounds (10.1109/access.2020.3004282);

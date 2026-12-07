@@ -12,6 +12,15 @@ across every restart until you create them again: see [After a restart](#after-a
 
 ## What runs
 
+```mermaid
+flowchart LR
+    V["Visitor"] -->|https://whistle.&lt;tailnet&gt;.ts.net| F["Tailscale Funnel"]
+    F --> TS["container: tailscale<br/>https on 443"]
+    TS -->|127.0.0.1:8000| APP["container: app<br/>python whistlecode/whistlecode.py serve"]
+    L["Your own browser"] -->|localhost:8000| TS
+    APP --- REPO["the repository, mounted read-only<br/>(writable: whistlecode/outputs/, runs/)"]
+```
+
 | Container | Image | Job |
 |---|---|---|
 | `tailscale` | `tailscale/tailscale:v1.104.4` | joins your tailnet as the machine `whistle`, gets its https certificate, forwards port 443 to the app, and with Funnel opens it to the internet |

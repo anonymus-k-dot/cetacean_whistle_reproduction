@@ -22,7 +22,6 @@ WhistleCode is a research prototype. Its message encryption is **not** claimed t
 
 - **Pre-commit hook:** refuses a commit whose staged files contain a private key, a known token format (GitHub, Tailscale, AWS, Google, Slack, Hugging Face, AI services), a secret assigned in code, or a key or `.env` file (`python tools/repo.py secrets --staged`).
 - **CI:** the same scan over every file and every past commit, on every push.
-- **State on 2026-11-21:** 0 findings in 374 files and in the full history.
 
 **If a secret reaches git:** revoke it at its provider first (that is what makes it harmless), then remove it from the files. A public commit stays readable in forks and caches, so removing it from history is not enough on its own. Record an incident ([`project/INCIDENTS.md`](../project/INCIDENTS.md)).
 
@@ -44,10 +43,8 @@ WhistleCode is a research prototype. Its message encryption is **not** claimed t
 
 - The server image installs every package at its version in `constraints.txt`, the lock file that pins everything else too: its own list (`deploy/requirements-serve.txt`) and all they pull in, PyTorch's dependencies and setuptools included. `pip check` runs at build time and `tests/test_deploy.py` keeps the pins in step. pip itself is pinned in `deploy/Dockerfile`.
 - CI's dependency audit (`pip-audit`) reports known vulnerabilities in both, on every push, as warnings on the run (`python tools/repo.py ci-report` lists them). It does not block; read it before every release and deployment.
-- **State on 2026-11-22:** none of the 57 pins has a known advisory (OSV). The same morning eight had: anyio, certifi, cryptography, filelock, fsspec, pillow, pytest and setuptools; all were upgraded to fixed versions (OPS-7). The page exposed little of it: its uploads are audio files, which pillow never decodes. The running server picks up pillow 13 when its image is rebuilt (`project/RELEASES.md`, Deployment).
-- **2026-11-24:** the image was rebuilt and runs pillow 13.0.0. The first rebuild showed it did not hold every pin (BUG-9): 14 of its 38 packages differed from `constraints.txt`, among them filelock 4.2.4 from the PyTorch index, setuptools 79.0.1 and pip 24.0 from the base image (the lock has filelock 4.2.12 and setuptools 84.2.1; pip 24.0 has 12 advisories). Rebuilt the same day with the fix: all 39 locked packages match, pip is 26.2.2 (no advisory) and wheel 0.46.3 (none).
 - A vulnerable package is upgraded like any other change: rewrite the lock, run the checks, log it, and redeploy.
 
 ## Data and privacy
 
-The recordings are of animals and hold no personal data. The listening test (WC-R4) is anonymous and stores no personal data. Unpublished drafts and copyrighted papers are kept in `docs/private/`, which is never committed.
+The recordings are of animals and hold no personal data. The planned listening test is anonymous and stores no personal data. Unpublished drafts and copyrighted papers are kept in `docs/private/`, which is never committed.

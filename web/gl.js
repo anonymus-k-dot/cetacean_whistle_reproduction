@@ -1,5 +1,5 @@
 /**
- * Small WebGL 2 helpers for the film's scene (scene.js): no library (web/PLAN.md, "The 3D scene"; web/PLAN-SCENE.md).
+ * Small WebGL 2 helpers for the film's scene (scene.js): no library (project/plans/page-retelling.md, "The 3D scene"; project/plans/film-scene.md).
  *
  *   context(canvas)          a WebGL 2 context, or null (the film then shows its words over still water)
  *   program(gl, vs, fs)      a linked program and its uniform locations (throws with the log if a shader fails)

@@ -58,7 +58,7 @@ Every arrow that produces a file also writes its lineage: the configuration and 
 | `detect.py`, `classify.py`, `receiver.py` | audio to tracks (the whistle model's detector), tracks to symbols, symbols to text, with drift correction |
 | `baseline.py` | the chirp-alphabet baseline modem |
 | `web.py` | Encode and Decode routes, jobs, `/healthz`, `serve` and `serve --lan` |
-| `film.py` | `export-film`: the page film's data from real records (one send decoded in sea noise, every latent, the codebook, one training image) to `web/film/` (`web/PLAN.md`) |
+| `film.py` | `export-film`: the page film's data from real records (one send decoded in sea noise, every latent, the codebook, one training image) to `web/film/` ([plan](../project/plans/page-retelling.md)) |
 
 `whistlecode/experiments/` holds the scripts behind each experiment (`project/EXPERIMENTS.md`); they import `wcode` but nothing imports them.
 

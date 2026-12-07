@@ -2,7 +2,7 @@
 
 **Status:** approved by the owner 2026-11-26 (D-025). Started 2026-11-26, at the owner's request, on the branch `web-retelling`; done (P1-P6) and merged into `main` the same day (`f5b794e`), so it ships in the v1.0.0 freeze release (29 Nov 2026) instead of a later v1.1.0 (D-025, update 2026-11-26). It carries out the page story of WC-R7 (Listen → Learn → Speak → Hide → Hear) and includes WEB-2 (real model output in the film). Desktop only (D-015); controls stay minimal, with no explanatory panels.
 
-`[DECISION]` marks a choice this plan makes. The main ones are recorded together as [D-025](../project/DECISIONS.md#d-025); the rest stay here.
+`[DECISION]` marks a choice this plan makes. The main ones are recorded together as [D-025](../DECISIONS.md#d-025); the rest stay here.
 
 ## Why
 

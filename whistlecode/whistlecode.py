@@ -22,7 +22,7 @@ The message pipeline (format v2):
 
     python whistlecode/whistlecode.py export-film [--out web/film] [--device auto]
         write the page film's data from real records: one send, decoded in sea noise; every latent; the codebook; one
-        training image (wcode/film.py, web/PLAN.md). A few minutes
+        training image (wcode/film.py, project/plans/page-retelling.md). A few minutes
 
 P1 commands (the whistle alphabet):
 
@@ -311,7 +311,7 @@ def main(argv=None) -> int:
     s.add_argument("--device", default=None, help="Try it's model device (auto | cuda | cpu)")
     s.add_argument("--lan", action="store_true", help="serve other computers on this network too, over https, so they can record")
     s.set_defaults(fn=cmd_serve)
-    s = sub.add_parser("export-film", help="write the page film's real data to web/film/ (web/PLAN.md)")
+    s = sub.add_parser("export-film", help="write the page film's real data to web/film/ (project/plans/page-retelling.md)")
     s.add_argument("--out", default=None, help="output folder; default from config.toml [film] (web/film)")
     s.add_argument("--device", default=None, help="device for the component assignment (auto | cuda | cpu)")
     s.set_defaults(fn=cmd_export_film)

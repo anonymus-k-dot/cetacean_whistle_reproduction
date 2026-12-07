@@ -1,4 +1,4 @@
-"""The page film's data (wcode/film.py, web/PLAN.md WEB-5)."""
+"""The page film's data (wcode/film.py, project/plans/page-retelling.md WEB-5)."""
 import base64
 import hashlib
 import json

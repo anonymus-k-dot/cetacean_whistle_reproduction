@@ -36,6 +36,7 @@ Each entry below is a plain file in this repository or a check, not an outside s
 | 23 | Security and secrets | [`../.github/SECURITY.md`](../.github/SECURITY.md) | hook and CI secret scan, dependency audit |
 | 24 | Licensing | [LICENSING.md](LICENSING.md) | third-party inventory |
 | 25 | Incident post-mortems | [INCIDENTS.md](INCIDENTS.md) | one entry per failure that cost work |
+| 26 | Finished plans | [`plans/`](plans/) | the plans the page was built from, kept as records once carried out |
 
 ## Daily use
 

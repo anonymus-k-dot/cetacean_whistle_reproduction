@@ -164,7 +164,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-025
 
-**The page is retold as Falsetto, following [`web/PLAN.md`](../web/PLAN.md)** (WEB-5). *Decided by:* the owner, who approved the plan on 2026-11-26. *What:*
+**The page is retold as Falsetto, following [`project/plans/page-retelling.md`](plans/page-retelling.md)** (WEB-5). *Decided by:* the owner, who approved the plan on 2026-11-26. *What:*
 - The film's research beats become Listen → Learn → Speak → Hide → Hear (WC-R7). They are one 3D scene drawn with WebGL 2 and no library, built only from real records that a new `export-film` command writes to `web/film/`, which is tracked in git. Learn shows all 63,490 whistles.
 - Encode and Decode follow the film directly. Try it moves to its own page, `web/model.html`, which keeps the model selector.
 - The header reads "Falsetto", and the footer states the limits (simulation only; the coded shapes can still be told from real ones).
@@ -180,7 +180,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 - WEB-2 is covered by WEB-5.
 - Work starts after the v1.0.0 freeze and ships as v1.1.0.
 - The data-whistle share (WC-R7) must be settled first.
-- The plan's other `[DECISION]` tags stay inline in `web/PLAN.md`.
+- The plan's other `[DECISION]` tags stay inline in `project/plans/page-retelling.md`.
 
 *Update 2026-11-26:* at the owner's request, the work started before the freeze, on the branch `web-retelling`. `main` stays ready to freeze as v1.0.0, and the branch merges after it. The prerequisite is met: the data-whistle share is reconciled (WC-R7).
 
@@ -192,7 +192,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-026
 
-**The film's 3D scene is redrawn, following [`web/PLAN-SCENE.md`](../web/PLAN-SCENE.md)** (WEB-6). *Decided by:* the owner, who judged the WEB-5 scene odd and unprofessional and approved the plan on 2026-11-26. *What:*
+**The film's 3D scene is redrawn, following [`project/plans/film-scene.md`](plans/film-scene.md)** (WEB-6). *Decided by:* the owner, who judged the WEB-5 scene odd and unprofessional and approved the plan on 2026-11-26. *What:*
 - The research beats go dark, as in deep water, and only the data glows: a high-range picture with glow, tone mapping, depth of field and fog; solid lit surfaces instead of wireframes; smoothed ribbons instead of one-pixel lines; one spline camera path.
 - Still hand-written WebGL 2 with no library.
 - Full quality is designed for the owner's NVIDIA RTX 5060; the scene steps down by itself on weaker chips.
@@ -205,13 +205,13 @@ Project-level choices: what was decided, why, what else was considered, and what
 *Consequence:*
 - A page cannot choose the graphics chip: Chrome on Windows gives WebGL the Radeon 610M whatever the page asks (measured 2026-11-26). The RTX 5060 is set per browser in Windows.
 - The work is on the branch `web-scene-v2`; it merges before the v1.0.0 freeze only if its checks pass by 28 Nov, otherwise it ships as v1.1.0.
-- The plan's other `[DECISION]` tags stay inline in `web/PLAN-SCENE.md`.
+- The plan's other `[DECISION]` tags stay inline in `project/plans/film-scene.md`.
 
 *Superseded in part by [D-027](#d-027) (2026-11-26):* the look (deep water, glow, tone mapping, lit surfaces, quality steps). The redraw itself, hand-written WebGL 2, the graphics-chip finding and the timing rule stay.
 
 ### D-027
 
-**The redrawn scene keeps the page's own blue water and is drawn in fine lines** (WEB-6, [`web/PLAN-SCENE.md`](../web/PLAN-SCENE.md)). Supersedes D-026's look. *Decided by:* the owner, who on 2026-11-26 judged the first style frame (dark water, glow, a translucent sheet of light) childish and unprofessional, and asked for the old theme, kept minimal, sophisticated and well planned. *What:*
+**The redrawn scene keeps the page's own blue water and is drawn in fine lines** (WEB-6, [`project/plans/film-scene.md`](plans/film-scene.md)). Supersedes D-026's look. *Decided by:* the owner, who on 2026-11-26 judged the first style frame (dark water, glow, a translucent sheet of light) childish and unprofessional, and asked for the old theme, kept minimal, sophisticated and well planned. *What:*
 - The canvas stays transparent over the page's water, as in WEB-5.
 - The scene is fine white lines and small dots, with one amber accent (the whistle the film follows; the key in Hear) and coral only for the misread whistle. No glow, bloom, fills, particles or post-processing. Depth is shown by fading into the water.
 - Labels in the page's mono with a soft shadow, numbers with units, never over the words.
@@ -297,6 +297,6 @@ Where the parameter-level `[DECISION]` tags are (counted 2026-11-21; `git grep -
 | `resources/TRAINING_SPECIFICATION.md` | 33 |
 | `configs/pipeline.toml` | 26 |
 | `configs/inference.toml` | 15 |
-| `web/PLAN.md` (added 2026-11-26) | 14 |
-| `web/PLAN-SCENE.md` (added 2026-11-26) | 5 |
+| `project/plans/page-retelling.md` (added 2026-11-26) | 14 |
+| `project/plans/film-scene.md` (added 2026-11-26) | 5 |
 | Code docstrings and comments (`src/`, `whistlecode/`, `post_training/`) | about 35 |

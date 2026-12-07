@@ -1,4 +1,4 @@
-# WhistleCode test protocol (for the paper's Methods section)
+# WhistleCode test protocol: campaign v1
 
 This is how the results in `RESULTS.md` were produced. The plan behind it is `../PLAN.md`, section 8. Scripts:
 `experiments/paper_eval.py` (reliability), `experiments/paper_covert.py` (covertness) and `experiments/paper_analysis.py`
@@ -10,13 +10,17 @@ The system tested is exactly the one deployed on the project web page, with noth
 
 | Part | As tested |
 |---|---|
-| Model | VAE-GMM V1 (L = 64, beta = 1e-4, critic), epoch 101, trained on encounter 191; GMM K = 3,000 fitted on its latents. Epoch 101 is the final model: the resume to epoch 150 was not completed (PLAN.md section 3.2). *(Corrected 2026-11-26, WC-R7: the resume did complete epoch 150 on 2026-11-20, as a second model (Delphi, D-007). Epoch 101 stays the final model, and every test here used it; WhistleCode has not been tested on epoch 150.)* |
+| Model | VAE-GMM V1 (L = 64, beta = 1e-4, critic), epoch 101, trained on encounter 191; GMM K = 3,000 fitted on its latents. Epoch 101 is the final model, and every test here used it. The same training run was later continued to epoch 150 (a second model, Delphi), which the message system does not use. |
 | Alphabet | 16 GMM components chosen for low mutual confusion (each holds at least 32 training whistles), plus 1 signature component for the start signal. Mean decodes last 101-416 ms. |
 | Symbol | 6 bits per data whistle: 4 bits choose the shape, 2 bits choose one of four key-dependent pitches (quantiles of the real centre-frequency pool, at least 1,054 Hz apart). |
 | Frame | 3 signature whistles; a 7-whistle header (mode, length, nonce) protected by RS(7, 3) over GF(64); payload of compact 5-bit text or raw bytes, plus CRC-16/CCITT-FALSE, scrambled with the key and nonce, protected by Reed-Solomon over GF(64) with max(8, ceil(k / 2)) parity symbols per block of at most 63 symbols. |
-| Timing | Borrowed real rhythm: a message is laid over a stretch of a bank of 73,791 real whistles from encounters 191 and 214 (19,432 can carry data). Every bank whistle is played at its real time; about one in four can carry data, the rest are cover whistles re-synthesised from their real contours. The sender uses every eligible whistle its spacing rules allow, so in a played message about a third carry data, header included: the median compact-text message played 66 data whistles among 198 (RESULTS.md section 6). *(Corrected 2026-11-26, WC-R7: this row said "about one in four carries data", which is the bank's share, not a message's.)* |
+| Timing | Borrowed real rhythm: a message is laid over a stretch of a bank of 73,791 real whistles from encounters 191 and 214 (19,432 can carry data). Every bank whistle is played at its real time; about one in four can carry data, the rest are cover whistles re-synthesised from their real contours. The sender uses every eligible whistle its spacing rules allow, so in a played message about a third carry data, header included: the median compact-text message played 66 data whistles among 198 (RESULTS.md section 6). |
 | Sound | Each whistle takes the loudness pattern and 2nd and 3rd harmonics of one of 3,383 clean recorded whistles, belongs to one of 6 virtual animals, and recorded clicks (53,729 available) are played at their recorded times. Latent variation tau = 0.5 around each component mean, with a self-check that the shape still reads as its type. The file is silent between sounds: the sea supplies the background. |
-| Receiver | The reproduction's detector (ridgenet-v2c) and tracker; frame search by voting on the key's known whistle times and pitches; each slot read by comparing each of the 16 shapes with the part of the track where that shape would sound (banded DTW plus a length term); doubtful whistles erased (distance ratio > 0.85); Reed-Solomon errors-and-erasures decoding with a soft retry; CRC check before any text is released. The receiver knows only the key. |
+| Receiver | The whistle model's detector (ridgenet-v2c) and tracker; frame search by voting on the key's known whistle times and pitches; each slot read by comparing each of the 16 shapes with the part of the track where that shape would sound (banded DTW plus a length term); doubtful whistles erased (distance ratio > 0.85); Reed-Solomon errors-and-erasures decoding with a soft retry; CRC check before any text is released. The receiver knows only the key. |
+
+<p align="center"><img src="figures/fig_alphabets.png" width="680" alt="Left: the 16 whistle shapes of the alphabet. Right: the 16 straight chirps of the baseline modem"></p>
+
+<p align="center"><sub>The alphabet under test (left) and the 16-chirp baseline it is compared with (right).</sub></p>
 
 ## 2. Data
 
@@ -40,6 +44,10 @@ The same sweep-set messages are sent at every test point, so differences between
 - **SNR:** narrowband, per 93.75 Hz bin: the level of a data whistle in its own bin above the median noise level in that bin, at the median pitch of the pool. The whole message is played with one gain, as a real source would be. SNR refers to the quietest level a data whistle can have; WhistleCode's data whistles sit 0-5 dB above it (the virtual animals' loudness range), the baseline's 2.5 dB above it, the same median.
 - **Sea model (E3):** image method with four paths (direct, surface -0.9, bottom 0.4, surface-bottom), each falling as 1 / length and losing Thorp absorption over its own length; Doppler as one time-scaling of the whole recording by 1 + v / c (c = 1,500 m/s). Random sea per message: range 0.2 / 0.5 / 1 / 2 km, water depth 50-1,000 m (log-uniform), source depth 5-30 m, receiver depth 5-50 m, closing speed -3 to +3 m/s. Each message keeps its own sea in every condition. Noise is added last.
 - **Clean condition (E1):** the sent file goes straight to the receiver, which adds faint white noise 40 dB below the loud whistles because the detector misses whistles in digital silence.
+
+<p align="center"><img src="figures/fig_example_message.png" width="760" alt="Spectrogram of a sent message, whistles and clicks only, and of the same message at the hydrophone in encounter-276 sea noise at 10 dB SNR"></p>
+
+<p align="center"><sub>One test message as sent (whistles and clicks only) and as received in encounter-276 sea noise at 10 dB.</sub></p>
 
 ## 5. Experiments
 
@@ -76,7 +84,7 @@ Per trial, from the receiver given only the key:
 
 ## 7. Covertness measures
 
-- **Whistle shapes (E7):** gradient boosting (scikit-learn HistGradientBoosting, depth 4, 200 iterations) trained to tell coded data whistles from real encounter-276 whistles on 14 features (duration, span, centre, mean slope, slope changes, contour roughness, net rise, curve-fit error, three loudness features, 2nd and 3rd harmonic levels, 2nd-harmonic change). Coded whistles are sent through encounter-214 noise at 15 and 20 dB and picked up by the same detector. Both sides are restricted to 100-450 ms, centre 5-12 kHz and span 0.3-5 kHz, balanced within signal-to-noise bands, and split by recording or message (5 splits). Score: ROC AUC (0.5 = indistinguishable). Also the Wasserstein-1 distance of the reproduction's 7 contour features (L, f_min, f_max, df, f_start, f_end, f_c).
+- **Whistle shapes (E7):** gradient boosting (scikit-learn HistGradientBoosting, depth 4, 200 iterations) trained to tell coded data whistles from real encounter-276 whistles on 14 features (duration, span, centre, mean slope, slope changes, contour roughness, net rise, curve-fit error, three loudness features, 2nd and 3rd harmonic levels, 2nd-harmonic change). Coded whistles are sent through encounter-214 noise at 15 and 20 dB and picked up by the same detector. Both sides are restricted to 100-450 ms, centre 5-12 kHz and span 0.3-5 kHz, balanced within signal-to-noise bands, and split by recording or message (5 splits). Score: ROC AUC (0.5 = indistinguishable). Also the Wasserstein-1 distance of the whistle model's 7 contour features (L, f_min, f_max, df, f_start, f_end, f_c).
 - **Rhythm (E9):** 44 s windows of detected tracks, 11 timing features (rate, median gap, gap variation, burstiness, local variation, gap percentiles, longest silence, busy fraction, overlap, clumping). Trained on real encounter-214 windows against coded windows of half the messages, tested on real encounter-276 windows against coded windows of the other half, then swapped. A positive control replays format v1's steady 0.55-0.95 s gaps.
 
 ## 8. Statistics and pass marks

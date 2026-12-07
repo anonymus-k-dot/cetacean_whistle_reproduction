@@ -1,6 +1,6 @@
 /**
  * The page's water, below the film: the tide the film ends under (index.html only), and the sea itself (both pages).
- * Moved unchanged from lab.js (WEB-5, web/PLAN.md), so the film's page no longer needs Try it's code.
+ * Moved unchanged from lab.js (WEB-5, project/plans/page-retelling.md), so the film's page no longer needs Try it's code.
  *
  *   setupTide   four swells roll in over the film as #lab comes up, back ones first; the front swell is the page's own water,
  *               and its crest is a whistle that draws itself. Then the first heading rises (CSS .lab.anim / .in).

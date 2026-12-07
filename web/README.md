@@ -3,24 +3,24 @@
 One page, `index.html`: a scroll-driven film about whistles, then **Encode** (hide a message in whistles), **Decode**
 (read it back with the key) and **Try it**, the whistle model on its own (Nyx or Delphi): upload a recording, see every
 whistle found, hear the model's recreation and new whistles of the same type, or generate without a recording. Desktop
-only, by design. (`model.html`, Try it's own page during WEB-5, now leads to `#try`.)
+only, by design. (`model.html` leads to `#try`.)
 
-Status: retold as Falsetto ([`PLAN.md`](PLAN.md), WEB-5, done 2026-11-26, in v1.0.0). The film's data comes from real
-records (`film/`, `export-film`); the research section is one WebGL 2 scene drawn only from `film/`
-(Listen → Learn → Speak → Hide → Hear); Encode and Decode follow the film; Try it follows them (back on the page since
-2026-11-26); the footer states the limits.
+The film draws only from real records (`film/`, made by `export-film`). Its research section is one WebGL 2 scene in
+five beats: Listen → Learn → Speak → Hide → Hear. Encode and Decode follow the film, Try it follows them, and the footer
+states the limits.
 
 ## Run it
 
-With the inference API (from the project root):
+From the project root:
 
 ```
-python whistle.py serve
+python whistlecode/whistlecode.py serve
 ```
 
-Then open http://127.0.0.1:8000 in Chrome or Edge on a desktop (Try it: http://127.0.0.1:8000/#try). The film
-alone (no API) still runs with `python web/serve.py` (http://localhost:5178); Try it then shows only the pre-rendered
-examples, and Encode and Decode say how to start their server.
+Then open http://127.0.0.1:8000 in Chrome or Edge on a desktop (Try it: http://127.0.0.1:8000/#try). This server runs
+everything on the page. `python whistle.py serve` runs the page with Try it only, and the film alone (no API) runs with
+`python web/serve.py` (http://localhost:5178); Try it then shows only the pre-rendered examples, and Encode and Decode
+say how to start their server.
 
 Both servers answer HTTP Range requests, which the browser needs to seek inside the video files. Python's built-in
 `http.server` does not, so the return shot would start from the wrong frame.
@@ -29,14 +29,25 @@ Both servers answer HTTP Range requests, which the browser needs to seek inside 
 
 Right after the film (the tide brings in Encode), two places hide a text message in whistles and read it back:
 
-- **04 · Encode:** type a message and a key. Six stations show each step with the real values (letters to bits, checksum, key
+- **06 · Encode:** type a message and a key. Six stations show each step with the real values (letters to bits, checksum, key
   scramble, spare whistles, whistles, real rhythm) and one tile per whistle. "Hide it" makes the sound the sender plays, and
   "Through the sea" mixes it into a real sea recording.
-- **05 · Decode:** drop in a recording (or use one made above) and type the key. The decoder gets only the audio and the key.
+- **07 · Decode:** drop in a recording (or use one made above) and type the key. The decoder gets only the audio and the key.
   For a file made above, the page afterwards checks each whistle against the sender's record and says so. **Record** listens
   with the microphone instead: press it, play the message near the computer, press Stop, and the recording goes straight to
   the decoder (with the key already typed, it reads it at once). The microphone's sound is kept as it is: no echo cancelling,
   noise suppression or automatic gain.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="../docs/figures/page_encode.jpg" alt="The Encode section after Hide it: the message MEET AT DAWN with the key reef-42, six stations from letters to real rhythm, one tile per whistle, and the spectrogram of the sound the sender plays"></td>
+<td width="50%" valign="top"><img src="../docs/figures/page_decode.jpg" alt="The Decode section after Read it: six stations from Listen to Check, the text MEET AT DAWN marked Exact match, the whistles as read, and the spectrogram with the slots the key pointed to"></td>
+</tr>
+<tr>
+<td valign="top"><sub><b>Encode.</b> "MEET AT DAWN" under the key <code>reef-42</code>: the six stations with their real values, one tile per whistle, and the sound the sender plays, whistles and clicks only.</sub></td>
+<td valign="top"><sub><b>Decode.</b> The same file read back with the key alone: the six stations, the text with its check, and where the key told the decoder to look.</sub></td>
+</tr>
+</table>
 
 They need the WhistleCode server, which also serves everything else, Try it included:
 
@@ -76,8 +87,8 @@ docker compose -f deploy/docker-compose.yml up -d --build
 ## The model files
 
 Nothing in `web/` changes after training. The server reads the files from where the training commands write them:
-`models/vaegmm/V1_L64_b1e-4_critic_E191/checkpoints/last.pt` (`train-vae --experiment V1`, written every epoch; the page
-says so while it is a mid-training checkpoint) and
+`models/vaegmm/V1_L64_b1e-4_critic_E191/checkpoints/last.pt` (written by `train-vae --experiment V1`; a checkpoint from
+the middle of a training run is labelled as such on the page) and
 `.../gmm_K3000/gmm.npz` (`fit-gmm --experiment V1`), optionally `.../gmm_K3000/component_features.npy`
 (`vae-eval components`) for the Table 3 conditions. `python whistle.py model-status` checks them; a running server
 picks them up on restart (or `POST /api/reload-model`, once `[server] allow_reload = true` in `configs/inference.toml`;
@@ -87,7 +98,7 @@ pre-rendered examples include the model's output too.
 ### Choosing the model
 
 Try it can offer several trained models side by side. They are listed in `configs/inference.toml` under `[[models]]`
-(the first is the default); each entry is `[model]` with its own keys replaced. Today:
+(the first is the default); each entry is `[model]` with its own keys replaced. The models on offer:
 
 | id | shown as | checkpoint | can do |
 |---|---|---|---|
@@ -137,7 +148,7 @@ Without them, an internet visitor's page falls back to the 4K files. Without the
 
 ## The film's data (`film/`)
 
-The film draws only from real records, exported once so it runs without a server (`web/PLAN.md`, P1):
+The film draws only from real records, exported once so it runs without a server ([plan](../project/plans/page-retelling.md), P1):
 
 ```
 python whistlecode/whistlecode.py export-film
@@ -153,7 +164,7 @@ fails if the model or codebook changed since the export. Settings: `whistlecode/
 ## What's where
 
 - `index.html`: the four movements (Ocean, Listen, Research, Return), their copy, then the lab: Encode, Decode, Try it
-- `model.html`: a redirect to Try it (`#try`), its own page during WEB-5
+- `model.html`: a redirect to Try it (`#try`)
 - `shots.js`: the edit: shot windows, depth curve, text and visualisation timings (all in scroll position)
 - `app.js`: the film controller: playback, cross-fades, the text layer, "Hear it" (plays `film/hear_it.wav`); drives the
   research scene and parks the film (videos paused, layer hidden) while the lab covers the screen

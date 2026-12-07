@@ -1,12 +1,10 @@
 # WhistleCode plan: hiding messages in whistles
 
-Status: plan written 2026-11-17 and revised twice the same day (section 14). P0 (keys, framing, Reed-Solomon, tests, the `frame` and `roundtrip` commands) and P1 (the codebook, with the pieces of P2-P4 it needs: whistle synthesis, noise and SNR, the detector wrapper and classifier A) were built on 2026-11-18, followed by P2 (the transmitter and the `send` command). P1 changed some plan values after measuring them; section 14 lists the changes. The idea was finalised on 2026-11-18 (next section), and the complete format v2 pipeline was built the same day: `send`, `channel` and `receive` now use format v2. The `frame` and `roundtrip` commands still show format v1.
-
-This enhancement replaces WhistleFlow. WhistleFlow was dropped and its folder removed. WhistleFlow's no-images rule does not apply here, because this enhancement reuses the reproduction's spectrogram detector and VAE.
+The message system's working notebook: its design, each experiment and what it showed, and the pass marks frozen before the tests they govern. It grew as the work went on, so dated sections record how the design changed; where an older section disagrees with a newer one, the newer one wins, and "Final idea" below is the summary. The `frame` and `roundtrip` commands still show the first message format; `send`, `channel` and `receive` use the current one.
 
 How to read this document:
 
-- `[DECISION]` marks a choice made here because nothing fixes it. It is the same tag the reproduction's configs use. Every one is listed again in section 13 with its default.
+- `[DECISION]` marks a choice made here because nothing fixes it. It is the same tag the whistle model's configs use. Every one is listed again in section 13 with its default.
 - Thresholds in sections 8.6 and 8.7 are frozen before the test runs they govern, so a result cannot move its own goalpost.
 - The threat model and the claims that may be made today are in [`THREAT_MODEL.md`](THREAT_MODEL.md).
 - "The reproduction" (since 2026-11-23 called "the whistle model" in the public documents, D-024) means `src/whistlepipe`, `configs/`, `models/`, `preprocessed/` and the encounter audio folders. WhistleCode only imports from them and never edits them.
@@ -1309,7 +1307,7 @@ only when `s` repeats (1 in `K` per pair of messages), and the payload skeleton 
 
 **Stage 5: adoption and records.** Format v3 is adopted only when every gate below passes on encounter 214. Campaign v2
 then reports it on encounter 276. The "Unlinkability" row and the claims in `THREAT_MODEL.md` are updated with the measured
-numbers, and the page's Encode film follows (`web/PLAN.md`).
+numbers, and the page's Encode film follows (`project/plans/page-retelling.md`).
 
 **Gates `[DECISION]`, frozen now, decided on encounter 214 only:**
 

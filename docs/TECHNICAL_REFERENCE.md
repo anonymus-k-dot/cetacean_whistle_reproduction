@@ -467,7 +467,7 @@ python whistle.py generate --n 8            # new whistles from the GMM; --condi
 python whistle.py serve                     # the page + API on http://127.0.0.1:8000 (Try it is section 08, #try)
 python whistlecode/whistlecode.py serve     # the same, plus WhistleCode's Encode and Decode places
 python whistle.py export-web                # example excerpts + pre-rendered results -> web/data/ (static hosting)
-python whistlecode/whistlecode.py export-film   # the film's data from real records -> web/film/ (in git; web/PLAN.md)
+python whistlecode/whistlecode.py export-film   # the film's data from real records -> web/film/ (in git; project/plans/page-retelling.md)
 python whistle.py check-rates               # detector on 96 / 48 kHz copies of real files vs the 500 kHz originals
                                             #   (--rates 96000 48000 44100 adds 44.1 kHz)
 ```

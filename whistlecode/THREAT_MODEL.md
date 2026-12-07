@@ -1,10 +1,8 @@
 # WhistleCode: threat model and claims
 
-Written 2026-11-21, as the first step of presenting the project as covert biomimetic communication rather than a reproduction. It fixes three things before any further work: whom WhistleCode is meant to fool, what it does and does not protect, and what may be claimed today. The protocol and pass marks for the next round of work are frozen beside it in [`PLAN.md`](PLAN.md) section 8.7.
+Written 2026-11-21. It fixes three things: whom WhistleCode is meant to fool, what it does and does not protect, and what may be claimed today. The pass marks for further tests are frozen beside it in [`PLAN.md`](PLAN.md) section 8.7.
 
 Rows in this document are never edited to fit a later result. New results are added as a new dated column or revision (section 8).
-
-**Working title** `[DECISION]`: *WhistleCode: covert biomimetic underwater messaging with a learned generative model of false killer whale whistles.*
 
 ## 1. What is protected
 
@@ -32,12 +30,12 @@ Covertness also rests on conditions WhistleCode cannot test in simulation, state
 
 | Id | Adversary | Capabilities | What would give a message away | How WhistleCode is tested against it | Status (campaign v1) |
 |---|---|---|---|---|---|
-| A1 | Human analyst | Listens to recordings and looks at spectrograms; no special training on WhistleCode | Whistles that sound artificial, repetitive or out of place | Listening test (second round, mark L) | Not tested |
-| A2 | Automated monitoring pipeline | Whistle detectors and species classifiers run over long recordings; flags unusual sounds | Coded whistles not detected or not classified as false killer whale, or scored as anomalies | The reproduction's detector picks the whistles up (it is the receiver); likelihood under the species model was planned (PLAN 8.5) but not yet reported | Partly tested |
+| A1 | Human analyst | Listens to recordings and looks at spectrograms; no special training on WhistleCode | Whistles that sound artificial, repetitive or out of place | Listening test (planned; pass mark L in PLAN 8.7) | Not tested |
+| A2 | Automated monitoring pipeline | Whistle detectors and species classifiers run over long recordings; flags unusual sounds | Coded whistles not detected or not classified as false killer whale, or scored as anomalies | The whistle model's detector picks the whistles up (it is the receiver); likelihood under the species model was planned (PLAN 8.5) but not yet reported | Partly tested |
 | A3 | Steganalyst | Has recordings of the species, including the public DCLDE 2022 data; knows WhistleCode's design; trains classifiers on whistle shapes and timing | Shape statistics (E7); timing (E9); real whistle timing and cover contours matched against the public recordings the bank came from | E7 and E9; matching against public recordings not tested | Rhythm alone passes; rhythm in noise and shapes fail |
 | A4 | Array listener | Several hydrophones; localises sources | Every whistle comes from one point, which a group of animals does not do | Not tested | Stated limitation |
-| A5 | Channel-stability interceptor (added 2026-11-21 from R1) | One hydrophone; compares the propagation channel between consecutive calls (IEEE IoT J. 2024, 10.1109/jiot.2024.3399742) | A fixed source gives a far more stable channel from call to call than moving, turning animals | Not tested; the simulated sea gives every whistle of a message the same channel, so the simulation cannot show this weakness | Stated limitation |
-| A6 | Projector-distortion detector (added 2026-11-21, R1 review) | One hydrophone; entropy metrics on received calls (*Sci. Rep.* 2023, 10.1038/s41598-023-29413-2; shown in two field experiments) | An electro-acoustic projector distorts animal sounds differently from an animal's own sound-producing organs | Not tested: no test plays WhistleCode through a projector or speaker model. The in-air test (R5) uses a laptop speaker but measures delivery only | Stated limitation |
+| A5 | Channel-stability interceptor | One hydrophone; compares the propagation channel between consecutive calls (IEEE IoT J. 2024, 10.1109/jiot.2024.3399742) | A fixed source gives a far more stable channel from call to call than moving, turning animals | Not tested; the simulated sea gives every whistle of a message the same channel, so the simulation cannot show this weakness | Stated limitation |
+| A6 | Projector-distortion detector | One hydrophone; entropy metrics on received calls (*Sci. Rep.* 2023, 10.1038/s41598-023-29413-2; shown in two field experiments) | An electro-acoustic projector distorts animal sounds differently from an animal's own sound-producing organs | Not tested: no test plays WhistleCode through a projector or speaker model. An in-air test with a laptop speaker measures delivery only | Stated limitation |
 
 Out of scope: an adversary who holds the key; active attacks such as jamming, or replaying and injecting recorded messages.
 
@@ -65,7 +63,7 @@ A published remedy for the missing authentication and replay protection exists f
 
 ## 6. Claims
 
-State on 2026-11-21: campaign v1 ([`paper/RESULTS.md`](paper/RESULTS.md)), model Nyx (epoch 101), simulation with real ocean recordings. Rates are exact messages; message sets as in [`paper/TEST_PROTOCOL.md`](paper/TEST_PROTOCOL.md).
+Evidence from test campaign v1 ([`paper/RESULTS.md`](paper/RESULTS.md)), model Nyx (epoch 101), simulation with real ocean recordings. Rates are exact messages; message sets as in [`paper/TEST_PROTOCOL.md`](paper/TEST_PROTOCOL.md).
 
 | # | Claim | Evidence (v1) | Status |
 |---|---|---|---|
@@ -76,12 +74,23 @@ State on 2026-11-21: campaign v1 ([`paper/RESULTS.md`](paper/RESULTS.md)), model
 | C5 | The timing passes as real whistling (A3, stream on its own) | Rhythm AUC 0.440 (mark 0.60) | Supported |
 | C6 | The timing passes as real whistling inside real sea noise | Rhythm AUC 0.684 | Not supported |
 | C7 | The whistle shapes pass as real (A3) | Shape AUC 0.944 (mark 0.75; two real encounters score 0.696) | Not supported |
-| C8 | It survives the sea channel (echoes and Doppler) | Random sea 4 / 20 / 40 % at 5 / 10 / 20 dB; closing speed ±2 m/s 14-22 % at 15 dB | Not supported (no drift correction yet) |
-| C9 | It is more noise-robust than an artificial chirp alphabet | About 10 dB less SNR for the same success | Supported, with a caveat: both were read by the whistle receiver; a matched-filter modem is the fair reference (second round) |
+| C8 | It survives the sea channel (echoes and Doppler) | Random sea 4 / 20 / 40 % at 5 / 10 / 20 dB; closing speed ±2 m/s 14-22 % at 15 dB | Not supported (campaign v1 had no drift correction) |
+| C9 | It is more noise-robust than an artificial chirp alphabet | About 10 dB less SNR for the same success | Supported, with a caveat: both were read by the whistle receiver; a matched-filter modem is the fair reference (planned) |
 | C10 | It works over a physical acoustic link | — | Not tested |
 | C11 | It passes human listeners (A1) | — | Not tested |
 | C12 | Throughput | Median 1.08-1.38 bit/s (sweep set, compact text, binary) | Measured |
 | C13 | Message confidentiality | — | Not claimed |
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="paper/figures/fig_success_vs_snr.png" alt="Share of messages decoded exactly against narrowband SNR in two noise encounters and for a chirp baseline"></td>
+<td width="50%" valign="top"><img src="paper/figures/fig_covert_shapes.png" alt="Bar chart of discriminator AUC against real encounter-276 whistles: real encounter-214 whistles 0.696, coded whistles 0.932 to 0.944, chirp baseline 0.992, pass mark 0.75"></td>
+</tr>
+<tr>
+<td valign="top"><sub>Behind C2, C3 and C9: messages decoded exactly against SNR, and the chirp baseline.</sub></td>
+<td valign="top"><sub>Behind C7: a trained classifier tells coded whistle shapes from real ones (0.5 would mean it cannot).</sub></td>
+</tr>
+</table>
 
 **What may be said today**, in one sentence: in simulation with real ocean recordings, WhistleCode delivers exact text at 15 dB and above, never accepted a false message, and its timing passes as real false killer whale whistling; a trained classifier can still tell its whistle shapes from real ones, and it has not been tested over a real acoustic link.
 
@@ -95,5 +104,5 @@ State on 2026-11-21: campaign v1 ([`paper/RESULTS.md`](paper/RESULTS.md)), model
 ## 8. Revisions
 
 - **2026-11-21:** first version, with the claims of campaign v1. After campaign v2, its results are added as a new column in section 6; the v1 column stays.
-- **2026-11-21, after R1 ([`RELATED_WORK.md`](RELATED_WORK.md)):** adversary A5 added, a single-hydrophone interceptor that uses the stability of the propagation channel, from the published literature. No claim changed.
-- **2026-11-21, after the R1 review:** adversary A6 added, a projector-distortion detector from the published literature. A note under section 5 names a published remedy for the missing authentication and replay protection (not built). No claim changed.
+- **2026-11-21, after the literature review ([`RELATED_WORK.md`](RELATED_WORK.md)):** adversary A5 added, a single-hydrophone interceptor that uses the stability of the propagation channel, from the published literature. No claim changed.
+- **2026-11-21, after a review of the literature review:** adversary A6 added, a projector-distortion detector from the published literature. A note under section 5 names a published remedy for the missing authentication and replay protection (not built). No claim changed.
