@@ -14,8 +14,14 @@ Notable changes to this project, release by release. The format follows [Keep a 
 
 ### Changed
 
+- **The README is written for visitors** (D-039): it says what the project is, how it works, what was measured and what is not done, without the project-status table, the roadmap, tracker codes or contributor setup. The stage table, how the paper's MSE is read and the scale of the reconstruction loss moved to `docs/TECHNICAL_REFERENCE.md` (new section "Stages and their basis"); the long command reference now lives only there. The whistle detector has its own section, with the RidgeTrace preprint.
 - **Decode reads loud recordings made in an echoing room** (WC-R16, D-038): a loud recording that does not decode as it is is now read again with faint noise added so its whistles sit 30 dB above it, instead of 40. A room's echo made each whistle look longer than it is, and at 30 dB the echo is hidden under that noise. In simulation this took a speaker in a room from 28 of 41 messages to 41 of 41. Sea recordings decode exactly as before, and no false message appeared.
 - **Self-hosting notes: bringing the page back after a restart** (OPS-14, INC-003, INC-004): `deploy/README.md` now says that the page comes back by itself only while its containers exist, which `down` or a prune ends, and a new section gives the check and the fix without a download (`ps -a`, `up -d --no-build --pull never`, `repo.py health`). It also says an image must be rebuilt after a change to the lock file.
+
+### Fixed
+
+- **The detector's DCLDE 2011 score** in the README, the technical reference and the detector guide's questions was a provisional result on 9 recordings (precision 53.6 %, recall 84.9 %, F1 65.2 %). It is now the final result on all 12 recordings (56.3 %, 86.9 %, 67.1 %), shown beside Silbido scored the same way on the same recordings (76.4 %, 72.9 %, 74.6 %).
+- **The README no longer says that no message has been played through a speaker**: one informal try in air, on 3 December, did not decode. The technical reference no longer says that no licence has been chosen.
 
 ## [1.0.0] - 2026-11-27
 

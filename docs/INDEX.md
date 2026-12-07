@@ -19,7 +19,7 @@ Every document in the repository: what it is the authority on, and its state. Wh
 | [`resources/PREPROCESSING_SPECIFICATION.md`](../resources/PREPROCESSING_SPECIFICATION.md) | paper evidence for every preprocessing stage; parameter table | current |
 | [`resources/TRAINING_SPECIFICATION.md`](../resources/TRAINING_SPECIFICATION.md) | training specification, discrepancies, deviations, gates | current (updated for epoch 150) |
 | `resources/VAE-GMM Cetacean Whistles.pdf` | Park et al.'s paper, whose method the whistle model follows (CC BY-NC-ND 4.0) | — |
-| [`docs/TECHNICAL_REFERENCE.md`](TECHNICAL_REFERENCE.md) | dataset layout, lineage, detector experiments, training record, inference, every command | current |
+| [`docs/TECHNICAL_REFERENCE.md`](TECHNICAL_REFERENCE.md) | stages and their basis, dataset layout, lineage, detector experiments, training record, inference, every command | current |
 | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | how the components, modules, server and deployment fit together | current |
 | `docs/figures/` | figures used in the course documents | — |
 

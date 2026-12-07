@@ -894,4 +894,4 @@ python mod_detector_5_24/dclde2011.py score --tag ridgenet-5-24_keep-harmonics -
 12. **Why the Hungarian algorithm?** It gives the best *overall* assignment of peaks to tracks.
 13. **What does coasting do?** It lets a track survive up to 12 missed frames (64 ms), including through crossings.
 14. **How is a click rejected?** The network learns to ignore it, frames with over 30 % of nodes active are skipped, and short tracks are filtered.
-15. **Main DCLDE result?** P 53.6, R 84.9, F1 65.2: good recall, weak precision.
+15. **Main DCLDE result?** P 56.3, R 86.9, F1 67.1 on 12 recordings (Silbido 76.4 / 72.9 / 74.6): good recall, weak precision.

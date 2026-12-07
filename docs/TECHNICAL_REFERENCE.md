@@ -9,7 +9,7 @@ from either specification is repeated here beyond what is needed to run and exte
 **Contents:** [Evidence tags](#evidence-tags) · [Layout](#layout) · [Setup](#setup) · [Commands](#commands) ·
 [Dataset layout](#dataset-layout) · [Storage and lineage](#storage-and-lineage) · [S5 contract](#s5-contract) ·
 [Synthetic training](#synthetic-training) · [Evaluation categories](#evaluation-categories) ·
-[Implementation decisions](#implementation-decisions) · [Dataset record](#dataset-record) ·
+[Stages and their basis](#stages-and-their-basis) · [Implementation decisions](#implementation-decisions) · [Dataset record](#dataset-record) ·
 [ridgenet-v1 validation record](#ridgenet-v1-validation-record) · [S5 detector experiments](#s5-detector-experiments) ·
 [VAE-GMM](#vae-gmm) · [Inference and the web demo](#inference-and-the-web-demo) · [Known limitations](#known-limitations)
 
@@ -71,7 +71,8 @@ preprocessing_checks/<run_id>/   small check runs with full debug detail (never 
   encounter's first and last file prefix; the false killer whale encounters used here are the eight in
   `configs/pipeline.toml` `[paths].raw_dirs`. Put each encounter's files in `encounter_<id>_audio/` in the project root.
   `metadata/manifest_all.csv` already holds the SHA-256 of every file; `build-manifest` creates it for a new collection.
-* **Licence:** none has been chosen yet. The paper PDF in `resources/` is CC BY-NC-ND 4.0 (its first page).
+* **Licence:** the code is Apache 2.0 (`LICENSE`, with a `NOTICE` for what it does not cover). The paper PDF in
+  `resources/` is CC BY-NC-ND 4.0 (its first page).
 
 ## Commands
 
@@ -198,6 +199,20 @@ Kept separate.
 
 The paper's counts (228,673 vectors, ≈ 91.98 per file) are **not** optimisation targets.
 
+## Stages and their basis
+
+| Stage | Operation | Basis |
+|---|---|---|
+| S1 | Read channel 0 of the 6-channel, 500 kHz FLAC | Decision (the paper is silent) |
+| S2 | Polyphase resampling to 192 kHz (Kaiser FIR, 48/125) | Paper; filter is a decision |
+| S3 | High-pass above 2 kHz (4th-order Butterworth, zero-phase) | Paper; filter is a decision |
+| S4 | STFT: Hamming, 2,048 points, 50 % overlap, giving 93.75 Hz × 5.333 ms | Paper |
+| S5 | RidgeNet: per-node whistle confidence, 2–24 kHz | **New design** (paper's ref. [31] not available) |
+| S6 | Tracker: confidence map to individual whistle contours | **New design** (refs. [32], [33] not available) |
+| S7 | One time–frequency vector per whistle | Paper |
+| S8 | Centre the whistle and re-render at a 12 kHz baseband; reject tracks > 128 frames | Paper; details are decisions |
+| S9 | 128 × 128 linear-magnitude image, normalised to its maximum | Paper |
+
 ## Implementation decisions
 
 These are NOT paper evidence; the full list is the `[DECISION]` / `[REPLACEMENT]` tags in `configs/pipeline.toml`.
@@ -303,9 +318,12 @@ is noise of that size, so only v2d's slowdown is clearly real.
 * **v2c is adopted** (`[decisions.s5].checkpoint`) for the multi-encounter dataset; the S6 threshold 0.5 was kept (not
   recalibrated for v2c). The check runs and the dataset build were re-run with it (see [Dataset record](#dataset-record)).
 * **Out of domain:** the 5–24 kHz variant `ridgenet-5-24` ([`mod_detector_5_24/`](../mod_detector_5_24/README.md)) was
-  scored on the 9 DCLDE 2011 test files of Li et al. (2023): species-average P 53.6, R 84.9, F1 65.2 (harmonics kept,
-  detections ≥ 150 ms, 5–24 kHz; Li et al.'s best over 5–50 kHz: 88.8 / 85.8 / 87.2). The score files are on Drive, not
-  yet in the repository ([`mod_detector_5_24/TODO.md`](../mod_detector_5_24/TODO.md)).
+  scored on the 12 DCLDE 2011 test recordings of Li et al. (2023): species-average P 56.3, R 86.9, F1 67.1 (harmonics
+  kept, detections ≥ 150 ms, 5–24 kHz, no 30 % coverage rule). Silbido's graph search on the same recordings, scored the
+  same way: 76.4 / 72.9 / 74.6. Li et al.'s best over 5–50 kHz, for context: 88.8 / 85.8 / 87.2. Score files:
+  `results/dclde2011_detections/<tag>/score_gt2011_min150ms_ov0.json`; the other scoring variants are in
+  [`whistle_detector_guide.md`](whistle_detector_guide.md), section 9.3. *(Corrected 2026-12-07: this item gave a
+  provisional result on 9 recordings, P 53.6, R 84.9, F1 65.2, from before Li et al.'s test set was read as 12.)*
 
 ## VAE-GMM
 
@@ -335,6 +353,10 @@ learning rates scaled linearly, lr × B / 896, K = 3,000 instead of 10,000, and 
   | `model1` (Nyx) | `models/vaegmm/V1_L64_b1e-4_critic_E191/` | epoch 101 (`fcb1a2e6…`) | 111 iterations, mean ll 221.71, `gmm.npz` `d8087ed2…`; check passed (FFD 4.63, NN ratio 1.02) | paper evaluation, WhistleCode, Try it (default) |
   | `model2` (Delphi) | `models/vaegmm/V1_L64_b1e-4_critic_E191_epoch150/` | epoch 150 (`1db44d81…`) | 150 iterations, mean ll 211.04, `gmm.npz` `4354547e…`; check passed (FFD 4.47, NN ratio 1.04) | paper evaluation (EXP-025), Try it |
 
+  For scale, the reconstruction loss (rec) is a per-image BCE sum: a perfect reconstruction scores 141.6 and always
+  predicting the average image scores 421.9 (spec §2.1). A nearest-neighbour ratio near 1 means generated latents are no
+  closer to training latents than those are to one another, so the mixture is not copying them.
+
   The paper evaluation (Tables 1, 3, 6; Figs. 7–10, 12) and the WhistleCode campaign are frozen on epoch 101; epoch 150
   was evaluated as well, in its own folder (below). To evaluate epoch 150 further, work in the `_epoch150` folder (`--experiment V1_L64_b1e-4_critic_E191_epoch150`). Refreshing the main
   folder instead would silently turn `model1` into epoch 150, and stale outputs block it: `encode` reuses an existing
@@ -353,7 +375,8 @@ learning rates scaled linearly, lr × B / 896, K = 3,000 instead of 10,000, and 
 Side by side with the paper: `post_training/out/paper_comparison.csv` (`python post_training/compare_paper.py`).
 
 * **Table 1** (L = 64): MSE 8.52, PSNR 32.84 dB, SSIM 0.9898, KL 860.6, against the paper's 0.5778, 44.53 dB, 0.9861,
-  43.19; only SSIM is reproduced (likely causes in spec §3.10).
+  43.19; only SSIM is reproduced (likely causes in spec §3.10). The paper's MSE column is read as a per-image sum of
+  squared errors, because that is what its PSNR values imply (PSNR = 10 log₁₀(16384 / MSE); spec §3.7).
 * **Table 3 / Fig. 12:** the Fig. 12 structure is reproduced (every diagonal entry is its row's minimum), but recall,
   precision and F1 are lower than the paper's (F1 75–83 % vs 90–94 %).
 * **Figs. 7–10** are made (`figures/`).
@@ -507,4 +530,5 @@ Observed, not hidden.
 * WhistleCode uses epoch 101. The paper evaluation was run on both checkpoints (epoch 150 on 2026-11-27); epoch 150
   has not been used for messages.
 * WhistleCode is tested in simulation only: drift correction (WC-R2) is measured on encounter-214 development noise only, shape covertness fails (discriminator AUC 0.944),
-  and no message has been played through a speaker and recorded ([`whistlecode/paper/RESULTS.md`](../whistlecode/paper/RESULTS.md)).
+  and no message has yet been decoded after playing through a real speaker; one informal try in air (phone to laptop
+  microphone, 2026-12-03) failed ([`whistlecode/paper/RESULTS.md`](../whistlecode/paper/RESULTS.md)).
