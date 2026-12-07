@@ -63,6 +63,14 @@ flowchart LR
 2. **Timing.** Whistle times are borrowed from real false killer whale recordings. Data whistles sit among cover whistles, recorded voices and clicks, at slots that only the key reveals.
 3. **Receiver.** It runs the whistle model's own detector and tracker, finds the three-whistle start signal, reads each whistle at its key-derived slot, and repairs the message using erasures. Text is released only if the CRC check passes.
 
+<div align="center">
+
+<img src="whistlecode/paper/figures/fig_alphabets.png" width="720" alt="Left: the 16 whistle shapes of the message system's alphabet, curved contours drawn from the whistle model's mixture components. Right: the 16 straight chirps of the baseline modem. Scale bars: 1 kHz and 200 ms">
+
+<sub>**The alphabet.** Left: the 16 whistle shapes the message system writes with, each one a component of the whistle model. Every data whistle is a fresh sample of its shape, at one of four key-chosen pitches. Right: the 16 straight chirps of the baseline it is compared with.</sub>
+
+</div>
+
 The sent file contains whistles and clicks only. In the tests the sea is simulated by adding real ocean noise at the receiver, taken from NOAA recordings of encounters (recording sessions with a group of animals) that the model never saw: one for development (encounter 214) and one kept back for the final test (encounter 276).
 
 ## Results in simulation
@@ -89,7 +97,17 @@ The pass marks were set in the plan before any test ran, and the results are rep
 | Timing classifier, inside held-out sea noise | AUC ≤ 0.60 | 0.684 | Fail |
 | Whistle-shape classifier | AUC ≤ 0.75 | 0.944 (real whistles from two encounters: 0.696) | Fail |
 
-A median compact-text message (41 characters) takes 142 s of airtime, about 1.2 bit/s. In these tests, a sender closing on or moving away from the receiver at 2 m/s cut success to 14–22 %. A Doppler and clock-drift correction added to the receiver afterwards decodes 49–50 of 50 messages at every speed from −3 to +3 m/s, measured in development noise only. Echoes still cost messages. Full tables are in [`RESULTS.md`](whistlecode/paper/RESULTS.md), the method in [`TEST_PROTOCOL.md`](whistlecode/paper/TEST_PROTOCOL.md), and whom the system is meant to fool, and what may be claimed, in [`THREAT_MODEL.md`](whistlecode/THREAT_MODEL.md).
+A median compact-text message (41 characters) takes 142 s of airtime, about 1.2 bit/s. In these tests, a sender closing on or moving away from the receiver at 2 m/s cut success to 14–22 %. A Doppler and clock-drift correction added to the receiver afterwards decodes 49–50 of 50 messages at every speed from −3 to +3 m/s, measured in development noise only. Echoes still cost messages.
+
+<div align="center">
+
+<img src="whistlecode/paper/figures/fig_sea.png" width="640" alt="Left: share of messages decoded exactly at 15 dB against closing speed from −3 to +3 m/s, 100 % at rest falling to 2–4 % at 3 m/s. Right: share decoded with simulated echoes and absorption at ranges 0.2 to 2 km, for 5, 10 and 20 dB SNR">
+
+<sub>**The simulated sea, before the drift correction.** Left: messages decoded exactly at 15 dB as the sender moves towards (positive) or away from (negative) the receiver. Right: with echoes and absorption at ranges up to 2 km, at three noise levels.</sub>
+
+</div>
+
+Full tables are in [`RESULTS.md`](whistlecode/paper/RESULTS.md), the method in [`TEST_PROTOCOL.md`](whistlecode/paper/TEST_PROTOCOL.md), and whom the system is meant to fool, and what may be claimed, in [`THREAT_MODEL.md`](whistlecode/THREAT_MODEL.md).
 
 > **Responsible use.** The system has been tested in simulation only. Playing synthetic whistles near wild animals requires the appropriate permits.
 
@@ -126,6 +144,19 @@ flowchart LR
 ```
 
 Whistle contours are extracted from spectrograms and rendered as 128 × 128 images. A variational autoencoder (latent dimension L = 64, with an adversarial critic) learns a latent space, and a full-covariance Gaussian mixture models that space as an explicit prior that can be sampled. To generate, the model picks a mixture component, draws a latent vector from it and decodes it into a whistle image; the image is turned back into sound as a tone that follows the whistle's contour, as in the paper's Fig. 2.
+
+<div align="center">
+
+<img src="post_training/out/gmm_check_K3000_samples.png" width="760" alt="Five rows of twelve whistle images: real whistles; a new sample from each real whistle's mixture component; two rows of new whistles drawn from the mixture; and a row of shapeless blobs from the same decoder fed plain random numbers">
+
+<sub>**What the model makes** (epoch 101). Top row: real whistles. Second row: a new whistle from the mixture component each real one belongs to. Middle rows: new whistles drawn from the mixture. Bottom row: the same decoder fed plain random numbers instead of mixture samples, which gives blobs, not whistles; the mixture is what makes generation work.</sub>
+
+<img src="models/vaegmm/V1_L64_b1e-4_critic_E191/samples_epoch_001.png" width="760" alt="Training after epoch 1: twelve real whistles above blank reconstructions and noise patterns"><br>
+<img src="models/vaegmm/V1_L64_b1e-4_critic_E191/samples_epoch_100.png" width="760" alt="Training after epoch 100: twelve real whistles above reconstructions that follow them closely, and blobs from plain random numbers">
+
+<sub>**Learning.** The same twelve real whistles (top of each strip) and the model's reconstruction of each (middle), after the first epoch of training and after epoch 100. The bottom row of each strip is the decoder fed plain random numbers.</sub>
+
+</div>
 
 Most preprocessing steps follow the paper. The paper's detector and tracker were not available, so both are new designs here ([research integrity](#research-integrity)). The stage-by-stage table, with the basis for each choice, is in the [technical reference](docs/TECHNICAL_REFERENCE.md#stages-and-their-basis).
 
@@ -191,6 +222,17 @@ Table 3 trails the paper in value but matches it in structure.
 ## The whistle detector
 
 The paper's detector is not available, so the detector here is a new, compact network, **RidgeNet** (about 14,000 parameters, fully convolutional). It is trained only on synthetic whistles laid over real ocean backgrounds, because no labelled whistles exist for these recordings, and the same detector reads the whistles in the message receiver. It is described in a preprint, *RidgeTrace: extracting toothed whale whistle contours without annotated training data*, bioRxiv (2026), [doi:10.64898/2026.11.22.768378](https://doi.org/10.64898/2026.11.22.768378), which has not been peer reviewed.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/figures/detector_synthetic_sample.png" alt="Three panels over 3 s: a training input with synthetic whistles and clicks over a noisy background; the target, the ridge of the loud whistle; and the ignored parts, whistles too faint to see"></td>
+<td width="50%" valign="top"><img src="docs/figures/detector_stages_real_clip.png" alt="Four panels over 2.5 s of a real melon-headed whale recording: the spectrogram, the input relative to the local noise floor, the network's confidence per point, and the tracked whistles in orange over the experts' labels in blue"></td>
+</tr>
+<tr>
+<td valign="top"><sub><b>How it learns.</b> One synthetic training sample: whistles of known shape and clicks laid over a background recording (A). The network is taught the ridge of the loud whistle (B) and is not marked down on whistles too faint to see (C). Illustrative only: this background is a scrambled DCLDE recording, not one of the encounter-191 recordings used in training.</sub></td>
+<td valign="top"><sub><b>On a real recording.</b> 2.5 s of a melon-headed whale recording from DCLDE 2011, 5–24 kHz variant: the spectrogram (A), the input relative to the local noise floor (B), the network's confidence that each point lies on a whistle (C), and the tracked whistles (orange) over the experts' labels (blue) (D).</sub></td>
+</tr>
+</table>
 
 A 5–24 kHz variant was scored on real recordings labelled by experts: the 12 DCLDE 2011 test recordings of Li *et al.* (2023), from four other toothed whale species, with their scoring protocol ([`mod_detector_5_24/`](mod_detector_5_24/README.md)). Silbido, an established whistle extractor, was run on the same recordings and scored the same way:
 
