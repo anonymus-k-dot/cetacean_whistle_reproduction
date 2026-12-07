@@ -76,7 +76,7 @@ Every document in the repository: what it is the authority on, and its state. Wh
 
 ## Course (`docs/course/`)
 
-The course deliverables, in git: the Review-I guidelines (PDF, and [`Review-I-Guidelines.md`](course/Review-I-Guidelines.md) with the plan and milestones M1-M8), the week 1, 2 and 4 notes ([`Notes-W-4.md`](course/Notes-W-4.md), [`Notes-W-4-filled.md`](course/Notes-W-4-filled.md) and their results table), the VAE-GMM training plan and the Review-I slides (`Review_ppt.pptx`).
+The course deliverables, in git: the Review-I guidelines (PDF, and [`Review-I-Guidelines.md`](course/Review-I-Guidelines.md) with the plan and milestones M1-M8), the week 1, 2 and 4 notes ([`Notes-W-4.md`](course/Notes-W-4.md), [`Notes-W-4-filled.md`](course/Notes-W-4-filled.md) and their results table), the VAE-GMM training plan and the Review-I slides (`Review_ppt.pptx`). [`Falsetto_Slave7_Architecture.html`](course/Falsetto_Slave7_Architecture.html) draws the system as it runs on slave 7 of the college cluster (2026-12-07): the deployment, the server process, Encode, Decode and Try it, in five drawings with notes.
 
 ## Local only (not in git)
 

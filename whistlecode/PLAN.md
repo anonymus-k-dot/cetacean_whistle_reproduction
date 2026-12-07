@@ -1211,6 +1211,220 @@ sweep the deployed receiver and the candidate decode exactly the same messages: 
 both. The change was exercised: at 30 dB, 9 failed message recordings and 19 no-message recordings were read a second
 time, against 3 and 3 at 40 dB, and none of those readings gave a message. `config.toml` now has `level_snr_db = 30`.
 
+**Added 2026-12-05 (WC-R17, messages that never repeat), before any run of it.** Nothing in the sender or receiver changes
+until a stage below passes its rules. The owner asked for a complete plan for this after noticing on the page that cover
+whistles arrive as strips copied from the bank.
+
+**The problem (measured 2026-12-05 from layouts alone, with a scratch script; Stage 0 makes it a proper experiment).** A
+message is two pieces of real chorus copied from the rhythm bank: the opening strip (start signal and header) and the
+payload strip. The receiver re-creates both from the key and nonce, and it uses the cover whistles as known sync points
+too. So whatever the receiver can re-create, a listener hears again:
+
+- **Same key:** the opening strip is identical in every message. For key `UUU` it is 15.7 s of encounter 191 with 20 cover
+  whistles and 15 data whistles at the same times; a second message ("MEET AT DAWN", nonce 7) had the same 20 covers at
+  the same times. [`THREAT_MODEL.md`](THREAT_MODEL.md) already lists this ("Unlinkability: No").
+- **Same key and nonce:** the payload strip repeats as well. The nonce has 8 bits, so it repeats with a 50 % chance within
+  about 19 messages.
+- **Any keys:** the bank holds 7.41 h of chorus in 19 active stretches with 4,234 start points, and a message uses a median
+  74 s of it. Of 1,500 messages laid out with random keys and nonces, 1.44 % of pairs share at least 5 s of the same real
+  chorus (1.01 % at least 15 s). Among about 10 messages heard by one listener, two share 5 s or more half the time.
+- **Clicks:** the recorded clicks of a strip are replayed with it, so they repeat with it.
+- **Finding a repeat is cheap:** tracked whistles, hashed in pairs by time gap and pitch as in audio fingerprinting, match
+  two recordings in seconds and need no knowledge of the species. An index of the bank built the same way finds the
+  public recording a strip came from.
+
+**The idea.** One strip does two jobs today; split them.
+
+1. **Skeleton (shared with the receiver):** the times and candidate pitches of the data whistles and the start signal. It
+   comes from the key, a header seed `s` and the nonce, as the layout does now.
+2. **Chorus (sender only):** the cover whistles and clicks. They are drawn for every transmission from a cover seed that
+   does not come from the key, so they are never the same twice, even for the same message sent twice. The receiver no
+   longer uses them.
+
+The header seed is one of `K` values drawn by the sender, and the receiver tries all `K`. The opening skeleton then repeats
+only when `s` repeats (1 in `K` per pair of messages), and the payload skeleton only when `s` and the nonce both repeat
+(1 in 256 `K`).
+
+**Stage 0: a repeat hunter, and today's numbers** (reported only; nothing changes in the sender or receiver).
+
+- New `experiments/repeat_dev.py`. Each detected track is reduced to (onset, centre pitch). Pairs of tracks starting within
+  2 s are hashed as (time gap in 20 ms steps, both pitches in 250 Hz steps) `[DECISION]`. The score of two recordings is
+  the largest number of hash matches that agree on one time offset.
+- Pairs scored: (a) two messages with one key and different nonces; (b) two messages with different keys; (c) two real
+  60 s windows of encounter 214 from different times, the false-alarm floor. Messages clean, and through the sea in
+  encounter-214 noise at 10 and 15 dB, because a listener records what comes through the water.
+- Reported: the repeat AUC (message pairs against real pairs) and the share of message pairs flagged at the threshold that
+  flags 1 % of real pairs. Also reported, without a mark: each message matched against an index of the bank built from
+  encounter 191 alone, with encounter-214 windows as the floor (the public-recording match).
+- **Stop rule:** if the hunter does not catch today's same-key repeats clearly (AUC below 0.9 for (a)), it is too weak to
+  judge a fix, and it is improved before Stage 2.
+
+**Stage 1: a receiver that does not need the covers** (receiver option, off by default).
+
+- `[receiver] cover_anchors = false`: the frame search and the whole-message drift fit use only the data whistles and the
+  start signal. For key `UUU` the header then offers 15 known whistles instead of 35.
+- Judged by the receiver rule of 8.7 on the encounter-214 sweep (5, 10, 15 and 20 dB), on the drift set at +/-2 m/s, on the
+  in-air kit `dev1` in the simulated room, and by the false-message counts.
+- If it fails, in this order: a higher start-signal weight; a longer start signal (5 signature whistles instead of 3); a few
+  anchor whistles that belong to the skeleton (so they change with `s`). **Stop rule:** if none passes, format v2 stays and
+  the result is reported.
+
+**Stage 2: a fresh chorus from real pieces** (sender change; the skeleton stays as it is now).
+
+- **Run library:** from the bank, every stretch of real material between two whistles that could carry data, inside one
+  active stretch: its whistles (times, contours, pitches), its clicks, and the gap between the two. Built once and pinned
+  by SHA-256, like the bank.
+- **Filling:** each gap between two data slots (and the lead-in and lead-out) gets a run drawn with the cover seed whose gap
+  is within 5 % of it `[DECISION]`, its times stretched to fit exactly. A run whose covers would sit within 1 kHz of a data
+  whistle they overlap is skipped. This replaces moving clashing covers to a random pitch between 3 and 17 kHz (7 of 72 in
+  the owner's message of 2026-12-05, against 11 % of real whistles above 12 kHz).
+- **Small changes per run,** drawn with the cover seed: the whole run's pitch scaled within +/-3 %, and each whistle's
+  start moved with a 5 ms s.d. `[DECISION]`. Both are run as variants (off, and these values).
+- **Cover seed:** from the operating system for real messages; written into the sender's record, and given by tests, so the
+  same audio can be made again. The sender stops being repeatable from message, key and nonce alone.
+- **Variant, adopted only by the rules:** runs in which covers may overlap a data whistle that is at least 2 kHz away, as
+  real whistles overlap (80.8 % of bank whistles overlap another). This is the quiet gap of EXP-032 (0.05-0.09).
+
+**Stage 3: a skeleton that changes (format v3).**
+
+- The opening layout comes from the key and `s`, with `s` from 0 to `K` - 1, and the payload layout from the key, `s` and
+  the nonce. `s` travels in nothing; the receiver finds it.
+- **Receiver:** one frame search per value of `s`. The candidates of all values are ranked together, and the same 8 frame
+  starts and 3 header readings as today are tried, so the number of CRC checks, and with it the chance of a false message,
+  stays as it is. `K` = 16, then 64 and 256 while the rules still pass `[DECISION]`. With CRC-16 unchanged, any false
+  message moves the frame check to CRC-32 (two more bytes, about three more whistles), decided by measurement.
+- **Variant needing the owner's agreement:** `s` from the key and the UTC date, plus a small counter; the receiver tries the
+  dates either side. Repeats then need the same day and the same counter. It adds a clock assumption.
+- The receiver keeps reading format v2, so old recordings still decode.
+
+**Stage 4: a generated chorus** (only if Stage 2 or 3 fails gate R, or the owner wants the public-recording match closed).
+
+- An event model trained on encounters 191 and 214 (276 stays out), with half of encounter 214's stretches held out: each
+  whistle is an event (gap since the last onset, length, centre pitch, span, type), and clicks are events too. A small
+  autoregressive network.
+- Cover contours stay real (a real contour of the event's type, length and span, with real wobble); only the arrangement is
+  new. The skeleton also comes from the model, seeded by the key, `s` and the nonce, so no timing is copied anywhere.
+- **Memorisation gate:** generated 44 s windows matched against the training material must score no higher than the
+  held-out encounter-214 windows do.
+
+**Stage 5: adoption and records.** Format v3 is adopted only when every gate below passes on encounter 214. Campaign v2
+then reports it on encounter 276. The "Unlinkability" row and the claims in `THREAT_MODEL.md` are updated with the measured
+numbers, and the page's Encode film follows (`web/PLAN.md`).
+
+**Gates `[DECISION]`, frozen now, decided on encounter 214 only:**
+
+| Gate | Test | Mark |
+|---|---|---|
+| R (new) | Repeat hunter, pairs of messages with one key (and, separately, with different keys), clean and through the sea at 10 dB | At most 2 % of message pairs flagged at the threshold that flags 1 % of real window pairs; AUC reported |
+| Rhythm | E9's 11 timing features on 44 s windows against real encounter-214 windows, stream alone and in encounter-214 noise at 10 dB | At most 0.60, and at most 0.03 above today's sender on the same splits |
+| Delivery | The 214 sweep at 5, 10, 15 and 20 dB | At most 1 of 50 lost at each level (receiver rule of 8.7) |
+| Drift | Drift set at -2, -1, -0.5, +0.5, +1 and +2 m/s | At most 1 of 50 lost at each speed |
+| False | Wrong text; messages read with a wrong key; messages found in noise without one | 0 |
+| Cost | Median decoding time per message | Reported; `K` is lowered if it passes 3 times today's |
+| Bank match | Each message against the bank index | Reported; a mark (gate R's) only in Stage 4 |
+
+**What it changes, if every stage passes:**
+
+| | Today | After Stage 3 |
+|---|---|---|
+| Two messages, one key | The same 15.7 s opening every time | Covers never the same; data-whistle times the same once in `K` pairs |
+| One key, same nonce | The whole rhythm repeats; 50 % within about 19 messages | Covers never; the skeleton needs the nonce and `s` to repeat (50 % within about 75 messages at `K` = 16) |
+| Any keys | 50 % chance that two of about 10 messages share 5 s or more | Covers never; skeletons meet only by chance |
+| Clicks | Repeat with the strip | Fresh |
+| Clashing covers | Moved to a random pitch | None moved |
+| Public recordings | Whole 40-75 s pieces can be found | Stage 2: short runs can be found; Stage 4: nothing is copied |
+
+Unchanged: the codebook and shapes, voices, wobble, Reed-Solomon, the header fields, the drift method and levelling.
+
+**Costs:** the receiver loses most of its known sync whistles (the main risk, so Stage 1 comes first); `K` frame searches;
+tests and the page need the cover seed to remake a file; a format change (v3), with v2 still readable; the run library
+(Stage 2) and the event model (Stage 4, the largest job). **Order:** D-036 puts delivery first (WC-R16, then WC-R5). Stage 0
+is measurement only and can run at any time; Stages 1-5 follow WC-R5 unless the owner decides otherwise (YOU-20).
+
+**Added 2026-12-05 (WC-R17, order of work: steps that never need undoing), before any run of it.** The owner asked how
+WC-R17 can start while more important items are open, as steps that are each an improvement and never have to be taken back.
+Where this block differs from the one above, this block wins. The gates above are unchanged.
+
+**Why it fits beside the open items.** The open items that matter here are mostly measurement runs of the played sound:
+the rehearsal (YOU-19), the in-air test (WC-R5), the water test (WC-R14) and campaign v2 (WC-R6). A change to the played
+sound that lands after such a run makes that run stale. So WC-R17 is built beside them and switched on before the runs
+that measure what it changes. The other open sender work (WC-R15 playing, WC-R10 codebook) changes the data whistles;
+WC-R17 changes only the covers and where the message sits, so the two can be adopted in either order.
+
+**Rules for every step `[DECISION]`:**
+
+1. **Build beside, switch on later.** Until a step passes its check it exists only as new files or as an option that is off
+   by default. The live page and every open test keep running on the adopted code.
+2. **One change per check,** compared with the system as adopted at that moment (today's, then after each adopted step).
+3. **Better and nothing worse.** A step is adopted only if its target improves by the margin set below and no frozen gate
+   gets worse: delivery, drift, false messages, rhythm, and the in-air kit `dev1` in the simulated room.
+4. **Receiver changes are second chances,** as levelling is (D-038): today's reading runs first, unchanged, and the new one
+   runs only when it fails. A recording that decodes today decodes the same way.
+5. **Old messages stay readable:** format v2 stays the receiver's first reading for good.
+6. **One format change only** (Step 4), carrying everything that needs one: the header seed, draws that do not depend on
+   NumPy's version (OPS-13), the stronger check for v3, and a longer start signal if Step 2 fails.
+7. **Measure once:** WC-R5, WC-R14 and WC-R6 run after the last WC-R17 step they would measure.
+8. **A failed step is left off.** There is nothing to undo; the table below says in advance where the work goes next.
+
+**Step 1: measure** (small; now, beside YOU-19; nothing the live system uses changes).
+
+- New `experiments/repeat_dev.py` and `tests/test_wc_repeat.py`; an EXP row before it runs. The repeat hunter and pair
+  scores of Stage 0 above, on today's deployed sender, clean and in encounter-214 noise at 10 and 15 dB.
+- Also: the encounter-214 sweep and the drift set decoded with the cover whistles removed from the receiver's known whistles,
+  inside the experiment only (`receiver.py` is not edited). This shows how much today's receiver leans on the covers.
+- **Done when** the hunter catches today's same-key repeats (AUC at least 0.9) and the real-pair floor is measured. The
+  numbers go to the "Unlinkability" row of `THREAT_MODEL.md` as a dated revision.
+
+**Step 2: a second reading without covers** (small; after the YOU-19 recordings are scored, so the rehearsal is judged on a
+fixed receiver). **Skipped** if Step 1 shows decoding without covers loses at most 1 of 50 at every level of the sweep and at
+every speed of the drift set.
+
+- `receiver.py`: `_known_whistles` gets a switch for the covers; `decode_tracks` tries once more without them, frame search
+  and drift fit both, when every candidate has failed and `[receiver] cover_free_retry = true`. `config.py` checks it.
+- **Adopted by the receiver rule of 8.7:** the target condition (messages played with their covers removed) must gain; the
+  sweep loses at most 1 of 50 at each level; wrong text, wrong-key messages and messages found in noise without one stay 0;
+  the `dev1` kit and the YOU-19 recordings, decoded again, lose nothing.
+
+**Step 3: a fresh chorus** (medium; after Step 2 is adopted or skipped).
+
+- New `wcode/chorus.py`: the run library of Stage 2 above (built once, pinned by SHA-256 like the bank) and the filling of
+  each gap. In `sender.py`, one switch where the cover list is made (`[chorus] fresh`, off by default); clicks come from the
+  chosen runs. The sender's record and the page's record gain the cover seed, and `send` gets `--cover-seed`.
+- The data whistles are played exactly as today, which the tests check, together with: the same cover seed gives the same
+  file, different seeds give different covers, and no run breaks the 60 ms before / 150 ms after rule around a data whistle.
+- **Adopted when:** pairs with different keys flagged at most 2 %, and the median hunter score of same-key pairs at least
+  halved; rhythm at most 0.60 and at most 0.03 above the adopted sender; at most 2 of 50 more messages lost at 10 dB and at
+  most 1 of 50 at each level of the sweep; the drift set and `dev1` no worse; false messages 0.
+- It also ends moving clashing covers to a random pitch, and gives WC-R12's "fewer cover whistles where the noise already
+  holds whistles" a setting (`[chorus] density`), checked on its own later.
+
+**Step 4: the one format change, v3** (medium; after Step 3).
+
+- `keys.py`: v3 draws from SHA-256, as the scrambler does (OPS-13). `layout.py`: the opening from the key and the header
+  seed `s`; the payload from the key, `s` and the nonce. The frame check for v3 is CRC-32. The receiver reads v2 first,
+  then without covers (Step 2), then v3 for each `s`. The sender writes v3 when `[format] version = 3`.
+- Useful even without Step 3: the opening strip, its covers included, is chosen by the key and `s`, so it changes too.
+- **Adopted when:** gate R is met (at most 2 % of pairs flagged, one key and different keys); v3 messages on the sweep lose
+  at most 1 of 50 against v2 at each level; the drift set and `dev1` no worse; every v2 record (the sweep, `dev1`, YOU-19)
+  decodes exactly as before; false messages 0 over all readings; decoding time at most 3 times today's (`K` = 16, then 64
+  and 256 while this holds). The page's Decode shows the format and `s`.
+
+**Step 5: a generated chorus** (large; only by the table below). Stage 4 above, under the same rules.
+
+**If a step fails:**
+
+| Result | Next |
+|---|---|
+| Step 1: decoding without covers loses at most 1 of 50 everywhere | Skip Step 2 |
+| Step 2 fails (a false message, or a loss) | Step 4 adds the longer start signal (5 signature whistles); Step 3 comes after Step 4 |
+| Step 3 fails a gate | The chorus stays as it is; Step 4 still goes ahead; Step 5 becomes the route for the chorus |
+| Step 4: false messages at `K` = 16 | `K` = 4: still one opening in 4 instead of the same opening every time |
+| Gate R not met after Step 4 | Step 5 |
+
+**Where the measurement runs go (YOU-20 decides):** recommended, WC-R5's recorded run after Step 4, so test A measures the
+format that will be used. The rehearsal (YOU-19) is development and goes ahead now on v2. If WC-R5 runs first, test A is
+played once more after Step 4 (20 messages at 2 m, about 30 minutes of playing, then scoring).
+
 ## 9. Phases
 
 | Phase | Model | Work | Done when |
@@ -1554,3 +1768,12 @@ Real wobble (WC-R3, added 2026-11-27; `config.toml` `[realism]` `wobble_*`):
 - **2026-12-05, WC-R16 (levelling to 30 dB adopted, D-038):** `[receiver] level_snr_db` 40 -> 30. The receiver rule of 8.7
   is met on the remade 214 sweep (EXP-041: the same 5, 48, 49 and 49 of 50 exact, no wrong text, no false message); the
   target condition goes from 28-29 to 41 of 41 (EXP-040). New `inair_dev.py level-rule`.
+- **2026-12-05, WC-R17 plan (nothing built or changed):** new block in 8.7, "messages that never repeat". The opening strip
+  repeats in every message under one key, and with random keys two of about 10 messages share at least 5 s of the same
+  real chorus half the time (layouts of 1,500 messages). Plan: a shared skeleton of data-whistle times from the key, a
+  header seed the receiver searches and the nonce; a chorus of covers and clicks drawn fresh for every transmission; a
+  repeat hunter as the test (gate R), with rhythm, delivery, drift and false-message gates frozen beside it.
+- **2026-12-05, WC-R17 order of work (nothing built or changed):** second block in 8.7. Five steps, each built beside the
+  adopted code and switched on only if it improves its target with nothing worse: measure (now); a second reading without
+  covers; a fresh chorus; one format change (v3, which also takes OPS-13); a generated chorus only if needed. A table routes
+  each possible failure in advance, and the measurement runs (WC-R5, WC-R14, WC-R6) come after the last step they measure.

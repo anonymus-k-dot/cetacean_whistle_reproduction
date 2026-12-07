@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Falsetto on slave 7: system architecture</title>
+<style>
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #2C2C2A; background: #FFFFFF; max-width: 760px; margin: 40px auto; padding: 0 24px; line-height: 1.6; font-size: 15px; }
+h1 { font-size: 24px; font-weight: 500; margin-bottom: 4px; }
+h2 { font-size: 18px; font-weight: 500; margin-top: 48px; border-top: 1px solid #D3D1C7; padding-top: 24px; }
+.meta { color: #5F5E5A; font-size: 13px; }
+figure { margin: 16px 0; }
+svg { display: block; width: 100%; max-width: 680px; margin: 0 auto; }
+li { margin-bottom: 4px; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; background: #F1EFE8; padding: 1px 4px; border-radius: 3px; }
+section { break-inside: avoid; }
+svg .t { font: 400 14px "Segoe UI", system-ui, sans-serif; fill: #2C2C2A; }
+svg .ts { font: 400 12px "Segoe UI", system-ui, sans-serif; fill: #5F5E5A; }
+svg .th { font: 500 14px "Segoe UI", system-ui, sans-serif; fill: #2C2C2A; }
+svg .box { fill: #F7F6F2; stroke: #888780; }
+svg .arr { stroke: #5F5E5A; stroke-width: 1.5; fill: none; }
+svg .c-purple > rect { fill: #EEEDFE; stroke: #534AB7; } svg .c-purple > .th { fill: #3C3489; } svg .c-purple > .ts { fill: #534AB7; }
+svg .c-teal > rect { fill: #E1F5EE; stroke: #0F6E56; } svg .c-teal > .th { fill: #085041; } svg .c-teal > .ts { fill: #0F6E56; }
+svg .c-coral > rect { fill: #FAECE7; stroke: #993C1D; } svg .c-coral > .th { fill: #712B13; } svg .c-coral > .ts { fill: #993C1D; }
+svg .c-gray > rect { fill: #F1EFE8; stroke: #5F5E5A; } svg .c-gray > .th { fill: #444441; } svg .c-gray > .ts { fill: #5F5E5A; }
+</style>
+</head>
+<body>
+
+<h1>Falsetto on slave 7: system architecture</h1>
+<p class="meta">The copy of the page running on slave 7 of the college cluster (192.168.5.107), as installed on 2026-12-07 from the archives packed at commit <code>b33477e</code>. Traced from the code: <code>whistlecode/wcode/</code>, <code>src/whistlepipe/</code> and the packing scripts in <code>cluster/dist/</code>.</p>
+
+<p>Five drawings: where everything sits, the server process, Encode (text to whistles), Decode (whistles to text), and Try it (the whistle model on its own). Colours only group related boxes within one drawing; grey boxes are what comes in and what goes out.</p>
+
+<section>
+<h2>1. Deployment: what is on slave 7</h2>
+<figure>
+<svg viewBox="0 0 680 350" role="img"><title>Falsetto on slave 7: deployment</title><desc>The laptop sends three archives to slave 7 by scp. On slave 7, a portable Python, the app files, the sea-noise cache and a certificate feed one server process, which serves https on port 8000 to browsers on the college network.</desc>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g>
+<rect class="box" x="40" y="90" width="190" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="135" y="108" text-anchor="middle" dominant-baseline="central">Your laptop</text>
+<text class="ts" x="135" y="128" text-anchor="middle" dominant-baseline="central">packs 3 archives</text>
+</g>
+<text class="ts" x="250" y="106" text-anchor="middle">scp</text>
+<line x1="230" y1="118" x2="268" y2="118" class="arr" marker-end="url(#a1)"/>
+<g class="c-gray">
+<rect x="270" y="30" width="370" height="300" rx="20" stroke-width="0.5"/>
+<text class="th" x="455" y="54" text-anchor="middle" dominant-baseline="central">Slave 7 · 192.168.5.107</text>
+<text class="ts" x="455" y="72" text-anchor="middle" dominant-baseline="central">Ubuntu 20.04 · 6 cores · 15 GB · no internet</text>
+</g>
+<g class="c-purple">
+<rect x="290" y="90" width="157" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="368" y="108" text-anchor="middle" dominant-baseline="central">Python 3.11</text>
+<text class="ts" x="368" y="128" text-anchor="middle" dominant-baseline="central">portable, in .venv</text>
+</g>
+<g class="c-purple">
+<rect x="463" y="90" width="157" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="541" y="108" text-anchor="middle" dominant-baseline="central">App files</text>
+<text class="ts" x="541" y="128" text-anchor="middle" dominant-baseline="central">code, web/, models</text>
+</g>
+<g class="c-purple">
+<rect x="290" y="162" width="157" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="368" y="180" text-anchor="middle" dominant-baseline="central">Sea noise</text>
+<text class="ts" x="368" y="200" text-anchor="middle" dominant-baseline="central">encounters 214, 276</text>
+</g>
+<g class="c-purple">
+<rect x="463" y="162" width="157" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="541" y="180" text-anchor="middle" dominant-baseline="central">Certificate</text>
+<text class="ts" x="541" y="200" text-anchor="middle" dominant-baseline="central">own CA, padlock</text>
+</g>
+<line x1="368" y1="218" x2="368" y2="242" class="arr" marker-end="url(#a1)"/>
+<line x1="541" y1="218" x2="541" y2="242" class="arr" marker-end="url(#a1)"/>
+<g class="c-coral">
+<rect x="290" y="244" width="330" height="66" rx="8" stroke-width="0.5"/>
+<text class="th" x="455" y="266" text-anchor="middle" dominant-baseline="central">Server process</text>
+<text class="ts" x="455" y="288" text-anchor="middle" dominant-baseline="central">whistlecode serve --lan, https on :8000</text>
+</g>
+<g>
+<rect class="box" x="40" y="249" width="190" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="135" y="267" text-anchor="middle" dominant-baseline="central">Viewer's browser</text>
+<text class="ts" x="135" y="287" text-anchor="middle" dominant-baseline="central">college network</text>
+</g>
+<text class="ts" x="250" y="265" text-anchor="middle">https</text>
+<line x1="232" y1="277" x2="288" y2="277" class="arr" marker-start="url(#a1)" marker-end="url(#a1)"/>
+</svg>
+</figure>
+<ul>
+<li><strong>Three archives</strong>, copied with <code>scp</code>: <code>falsetto_app.tar</code> (0.55 GB: code, configs, the <code>web/</code> page, Nyx = epoch 101 and Delphi = epoch 150 each with its GMM at K = 3,000, the RidgeNet v2c detector, the codebook, the rhythm bank, the realism library and the lock files); <code>falsetto_noise.tar</code> (5.6 GB, the cached real ocean noise of encounters 214 and 276); <code>falsetto_offline.tar</code> (323 MB, a portable Python 3.11.10 and 41 Linux wheels with CPU PyTorch 2.14.0).</li>
+<li><strong>No internet, no Python of its own</strong> on the node, so the packages were installed with <code>pip --no-index</code> into <code>.venv</code>. HDFS is not used: the app runs from <code>~/falsetto</code> on the node's own disk.</li>
+<li><strong>Started</strong> with <code>nohup</code> and <code>PYTHONUNBUFFERED=1</code>: <code>whistlecode serve --lan</code> listens on <code>0.0.0.0:8000</code> over https. The certificate comes from <code>make_trusted_cert.py</code>, a one-use CA allowed to vouch only for the node's own addresses; each viewing computer installs <code>falsetto-ca.crt</code> for the padlock. Https is also what lets browsers use the microphone (Record).</li>
+<li><strong>Shared node.</strong> Slave 7 is also a Hadoop and Spark worker and runs Zeppelin, so cluster jobs can slow the page. It has no GPU, so every job runs on the CPU. Nothing restarts the server after a reboot.</li>
+</ul>
+</section>
+
+<section>
+<h2>2. Inside the server process</h2>
+<figure>
+<svg viewBox="0 0 680 462" role="img"><title>Inside the Falsetto server process</title><desc>The browser talks to uvicorn and FastAPI over https. Requests split into the WhistleCode API, the Try it API and static page files. Each API has one worker thread with its models and writes one folder per job.</desc>
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g>
+<rect class="box" x="220" y="30" width="240" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="48" text-anchor="middle" dominant-baseline="central">Browser</text>
+<text class="ts" x="340" y="68" text-anchor="middle" dominant-baseline="central">page, message.js, lab.js</text>
+</g>
+<line x1="340" y1="88" x2="340" y2="112" class="arr" marker-start="url(#a2)" marker-end="url(#a2)"/>
+<g class="c-gray">
+<rect x="190" y="114" width="300" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="132" text-anchor="middle" dominant-baseline="central">uvicorn + FastAPI</text>
+<text class="ts" x="340" y="152" text-anchor="middle" dominant-baseline="central">https :8000, size limits, /healthz</text>
+</g>
+<path d="M340 170 L340 190 L130 190 L130 212" class="arr" marker-end="url(#a2)"/>
+<line x1="340" y1="170" x2="340" y2="212" class="arr" marker-end="url(#a2)"/>
+<path d="M340 190 L550 190 L550 212" class="arr" marker-end="url(#a2)"/>
+<g class="c-purple">
+<rect x="40" y="214" width="180" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="232" text-anchor="middle" dominant-baseline="central">/api/wc/*</text>
+<text class="ts" x="130" y="252" text-anchor="middle" dominant-baseline="central">Encode, sea, Decode</text>
+</g>
+<g class="c-teal">
+<rect x="250" y="214" width="180" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="232" text-anchor="middle" dominant-baseline="central">/api/*</text>
+<text class="ts" x="340" y="252" text-anchor="middle" dominant-baseline="central">Try it, two models</text>
+</g>
+<g>
+<rect class="box" x="460" y="214" width="180" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="550" y="232" text-anchor="middle" dominant-baseline="central">/ static</text>
+<text class="ts" x="550" y="252" text-anchor="middle" dominant-baseline="central">web/ page and film</text>
+</g>
+<line x1="130" y1="270" x2="130" y2="298" class="arr" marker-end="url(#a2)"/>
+<line x1="340" y1="270" x2="340" y2="298" class="arr" marker-end="url(#a2)"/>
+<g class="c-purple">
+<rect x="40" y="300" width="180" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="318" text-anchor="middle" dominant-baseline="central">One worker thread</text>
+<text class="ts" x="130" y="338" text-anchor="middle" dominant-baseline="central">Nyx, codebook, bank</text>
+</g>
+<g class="c-teal">
+<rect x="250" y="300" width="180" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="318" text-anchor="middle" dominant-baseline="central">One worker thread</text>
+<text class="ts" x="340" y="338" text-anchor="middle" dominant-baseline="central">Nyx and Delphi, GMMs</text>
+</g>
+<line x1="130" y1="356" x2="130" y2="384" class="arr" marker-end="url(#a2)"/>
+<line x1="340" y1="356" x2="340" y2="384" class="arr" marker-end="url(#a2)"/>
+<g class="c-purple">
+<rect x="40" y="386" width="180" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="404" text-anchor="middle" dominant-baseline="central">outputs/web/&lt;id&gt;/</text>
+<text class="ts" x="130" y="424" text-anchor="middle" dominant-baseline="central">WAV, PNG, result.json</text>
+</g>
+<g class="c-teal">
+<rect x="250" y="386" width="180" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="404" text-anchor="middle" dominant-baseline="central">runs/infer/&lt;id&gt;/</text>
+<text class="ts" x="340" y="424" text-anchor="middle" dominant-baseline="central">PNG, WAV, result.json</text>
+</g>
+</svg>
+</figure>
+<p>One process and one port hold two apps: the WhistleCode routes in front, and the whistle model's own app (the page and Try it) mounted unchanged behind them. Every request follows the same pattern:</p>
+<ol>
+<li>The page posts to a relative URL (<code>api/wc/send</code>, <code>api/analyze</code>, ...), so the same page works on any host.</li>
+<li>The size limits act as the body arrives: over 200 MB for an upload, or <code>max_request_kb</code> for anything else, is refused (413); more than 2 uploads at once or 6 waiting jobs is refused (503).</li>
+<li>The route checks the input, makes a job id, queues the job and returns <code>{job, position}</code> at once.</li>
+<li>One worker thread runs the jobs one at a time. The page polls <code>GET /api/wc/jobs/{id}</code> for the stage ("drawing the whistles", "listening for whistles", ...).</li>
+<li>When the job is done, the page fetches <code>result.json</code>, the pictures and the sounds from the job folder. The newest 60 folders are kept; an uploaded recording is deleted when its job ends; the key and the message text are never written to disk.</li>
+</ol>
+<p>At start the codebook, bank and pitch pool load at once; a background thread then warms the sender and the receiver (the VAE and the detector). Until then <code>/healthz</code> says "starting".</p>
+</section>
+
+<section>
+<h2>3. Encode: text to whistles</h2>
+<figure>
+<svg viewBox="0 0 680 586" role="img"><title>Encode: text to whistles</title><desc>A message, key and nonce become bits, then scrambled and error-protected 6-bit symbols, then slots on a real dolphin rhythm, then whistle shapes from the whistle model, then a 96 kHz sound file, optionally mixed into real ocean noise. The shared key, the whistle model, the realism library and the noise cache feed the steps from the right.</desc>
+<defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g>
+<rect class="box" x="60" y="30" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="48" text-anchor="middle" dominant-baseline="central">Message, key, nonce</text>
+<text class="ts" x="250" y="68" text-anchor="middle" dominant-baseline="central">typed in the Encode panel</text>
+</g>
+<line x1="250" y1="86" x2="250" y2="108" class="arr" marker-end="url(#a3)"/>
+<g class="c-purple">
+<rect x="60" y="110" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="128" text-anchor="middle" dominant-baseline="central">Bits</text>
+<text class="ts" x="250" y="148" text-anchor="middle" dominant-baseline="central">5-bit letters or UTF-8, plus CRC-16</text>
+</g>
+<line x1="250" y1="166" x2="250" y2="188" class="arr" marker-end="url(#a3)"/>
+<g class="c-purple">
+<rect x="60" y="190" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="208" text-anchor="middle" dominant-baseline="central">Symbols</text>
+<text class="ts" x="250" y="228" text-anchor="middle" dominant-baseline="central">scrambled, Reed-Solomon, 6 bits each</text>
+</g>
+<line x1="250" y1="246" x2="250" y2="268" class="arr" marker-end="url(#a3)"/>
+<g class="c-purple">
+<rect x="60" y="270" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="288" text-anchor="middle" dominant-baseline="central">Timing</text>
+<text class="ts" x="250" y="308" text-anchor="middle" dominant-baseline="central">slots copied from real dolphin rhythm</text>
+</g>
+<line x1="250" y1="326" x2="250" y2="348" class="arr" marker-end="url(#a3)"/>
+<g class="c-purple">
+<rect x="60" y="350" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="368" text-anchor="middle" dominant-baseline="central">Whistle shapes</text>
+<text class="ts" x="250" y="388" text-anchor="middle" dominant-baseline="central">4 bits pick 1 of 16 shapes, 2 bits the pitch</text>
+</g>
+<line x1="250" y1="406" x2="250" y2="428" class="arr" marker-end="url(#a3)"/>
+<g class="c-purple">
+<rect x="60" y="430" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="448" text-anchor="middle" dominant-baseline="central">Sound</text>
+<text class="ts" x="250" y="468" text-anchor="middle" dominant-baseline="central">96 kHz WAV, cover whistles, clicks</text>
+</g>
+<line x1="250" y1="486" x2="250" y2="508" class="arr" marker-end="url(#a3)"/>
+<g>
+<rect class="box" x="60" y="510" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="528" text-anchor="middle" dominant-baseline="central">Sea, if asked</text>
+<text class="ts" x="250" y="548" text-anchor="middle" dominant-baseline="central">real ocean noise at 10, 15 or 20 dB</text>
+</g>
+<g class="c-teal">
+<rect x="480" y="190" width="160" height="136" rx="8" stroke-width="0.5"/>
+<text class="th" x="560" y="248" text-anchor="middle" dominant-baseline="central">Shared key</text>
+<text class="ts" x="560" y="268" text-anchor="middle" dominant-baseline="central">SHA-256 streams</text>
+</g>
+<line x1="480" y1="218" x2="442" y2="218" class="arr" marker-end="url(#a3)"/>
+<line x1="480" y1="298" x2="442" y2="298" class="arr" marker-end="url(#a3)"/>
+<g class="c-teal">
+<rect x="480" y="350" width="160" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="560" y="368" text-anchor="middle" dominant-baseline="central">Whistle model</text>
+<text class="ts" x="560" y="388" text-anchor="middle" dominant-baseline="central">GMM + VAE decoder</text>
+</g>
+<line x1="480" y1="378" x2="442" y2="378" class="arr" marker-end="url(#a3)"/>
+<g class="c-teal">
+<rect x="480" y="430" width="160" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="560" y="448" text-anchor="middle" dominant-baseline="central">Realism library</text>
+<text class="ts" x="560" y="468" text-anchor="middle" dominant-baseline="central">voices, wobble, clicks</text>
+</g>
+<line x1="480" y1="458" x2="442" y2="458" class="arr" marker-end="url(#a3)"/>
+<g class="c-teal">
+<rect x="480" y="510" width="160" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="560" y="528" text-anchor="middle" dominant-baseline="central">Noise cache</text>
+<text class="ts" x="560" y="548" text-anchor="middle" dominant-baseline="central">encounters 276, 214</text>
+</g>
+<line x1="480" y1="538" x2="442" y2="538" class="arr" marker-end="url(#a3)"/>
+</svg>
+</figure>
+<p>All the randomness comes from the key and the nonce, so the same message, key and nonce always give the same sound. <code>/api/wc/frame</code> shows every step at once without sound; <code>/api/wc/send</code> makes the sound.</p>
+<ul>
+<li><strong>Bits.</strong> 5 bits per character when every character is in <code>A-Z .,?!-</code> (compact mode), otherwise raw UTF-8; then a CRC-16.</li>
+<li><strong>Symbols.</strong> XOR-scrambled with a SHA-256 stream of the key and nonce, cut into 6-bit symbols, and protected by Reed-Solomon over GF(64) (parity max(8, half the data) per block). The frame is 3 start whistles, 7 header whistles (mode, length and nonce; RS(7,3), scrambled with the key alone), then the payload.</li>
+<li><strong>Timing.</strong> The key picks a stretch of real whistling from the rhythm bank (encounters 191 and 214). Data whistles take the place of real whistles at their real times; the other real whistles are played as cover.</li>
+<li><strong>Shapes.</strong> One symbol is one whistle: the high 4 bits pick one of 16 shapes (GMM components chosen when the codebook was built), the low 2 bits one of 4 pitches. A shape is drawn as z = &mu;<sub>k</sub> + 0.5 &middot; L<sub>k</sub> &middot; &epsilon;, decoded by Nyx's VAE into a 128 &times; 128 image, read as a contour, given real wobble, and checked by classifier A (drawn again if it would not read as its own type).</li>
+<li><strong>Sound.</strong> Each contour becomes an FM tone at 96 kHz with a recorded loudness pattern and harmonics; cover whistles and real clicks are added: <code>sent.wav</code>, plus a 48 kHz copy and a picture for the page.</li>
+<li><strong>Sea</strong> (<code>/api/wc/sea</code>). The WAV mixed into cached real noise of encounter 276 or 214 at the chosen level: <code>heard.wav</code>.</li>
+</ul>
+</section>
+
+<section>
+<h2>4. Decode: whistles to text</h2>
+<figure>
+<svg viewBox="0 0 680 666" role="img"><title>Decode: audio to text</title><desc>A recording and key are read, whistle tracks are found with the RidgeNet v2c detector, the key locates the frame, the header and message whistles are read, Reed-Solomon repairs them, the CRC is checked, and the text is shown.</desc>
+<defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g>
+<rect class="box" x="60" y="30" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="48" text-anchor="middle" dominant-baseline="central">Recording + key</text>
+<text class="ts" x="250" y="68" text-anchor="middle" dominant-baseline="central">upload, microphone, or a made WAV</text>
+</g>
+<line x1="250" y1="86" x2="250" y2="108" class="arr" marker-end="url(#a4)"/>
+<g class="c-purple">
+<rect x="60" y="110" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="128" text-anchor="middle" dominant-baseline="central">Read the audio</text>
+<text class="ts" x="250" y="148" text-anchor="middle" dominant-baseline="central">first channel, 32-192 kHz, up to 300 s</text>
+</g>
+<line x1="250" y1="166" x2="250" y2="188" class="arr" marker-end="url(#a4)"/>
+<g class="c-purple">
+<rect x="60" y="190" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="208" text-anchor="middle" dominant-baseline="central">Find whistle tracks</text>
+<text class="ts" x="250" y="228" text-anchor="middle" dominant-baseline="central">192 kHz, STFT, detector, tracker</text>
+</g>
+<line x1="250" y1="246" x2="250" y2="268" class="arr" marker-end="url(#a4)"/>
+<g class="c-purple">
+<rect x="60" y="270" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="288" text-anchor="middle" dominant-baseline="central">Find the frame</text>
+<text class="ts" x="250" y="308" text-anchor="middle" dominant-baseline="central">tracks vote for start and clock speed</text>
+</g>
+<line x1="250" y1="326" x2="250" y2="348" class="arr" marker-end="url(#a4)"/>
+<g class="c-purple">
+<rect x="60" y="350" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="368" text-anchor="middle" dominant-baseline="central">Read the header</text>
+<text class="ts" x="250" y="388" text-anchor="middle" dominant-baseline="central">7 whistles: mode, length, nonce</text>
+</g>
+<line x1="250" y1="406" x2="250" y2="428" class="arr" marker-end="url(#a4)"/>
+<g class="c-purple">
+<rect x="60" y="430" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="448" text-anchor="middle" dominant-baseline="central">Read the message whistles</text>
+<text class="ts" x="250" y="468" text-anchor="middle" dominant-baseline="central">nearest pitch + DTW against 16 shapes</text>
+</g>
+<line x1="250" y1="486" x2="250" y2="508" class="arr" marker-end="url(#a4)"/>
+<g class="c-purple">
+<rect x="60" y="510" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="528" text-anchor="middle" dominant-baseline="central">Repair and check</text>
+<text class="ts" x="250" y="548" text-anchor="middle" dominant-baseline="central">Reed-Solomon, unscramble, CRC-16</text>
+</g>
+<line x1="250" y1="566" x2="250" y2="588" class="arr" marker-end="url(#a4)"/>
+<g>
+<rect class="box" x="60" y="590" width="380" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="250" y="608" text-anchor="middle" dominant-baseline="central">Text on the page</text>
+<text class="ts" x="250" y="628" text-anchor="middle" dominant-baseline="central">only if the CRC passes</text>
+</g>
+<g class="c-teal">
+<rect x="480" y="190" width="160" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="560" y="208" text-anchor="middle" dominant-baseline="central">RidgeNet v2c</text>
+<text class="ts" x="560" y="228" text-anchor="middle" dominant-baseline="central">trained detector</text>
+</g>
+<line x1="480" y1="218" x2="442" y2="218" class="arr" marker-end="url(#a4)"/>
+<g class="c-teal">
+<rect x="480" y="270" width="160" height="296" rx="8" stroke-width="0.5"/>
+<text class="th" x="560" y="408" text-anchor="middle" dominant-baseline="central">Shared key</text>
+<text class="ts" x="560" y="428" text-anchor="middle" dominant-baseline="central">same as the sender's</text>
+</g>
+<line x1="480" y1="298" x2="442" y2="298" class="arr" marker-end="url(#a4)"/>
+<line x1="480" y1="378" x2="442" y2="378" class="arr" marker-end="url(#a4)"/>
+<line x1="480" y1="458" x2="442" y2="458" class="arr" marker-end="url(#a4)"/>
+<line x1="480" y1="538" x2="442" y2="538" class="arr" marker-end="url(#a4)"/>
+</svg>
+</figure>
+<p>The decoder works from the recording and the key alone: the key says when and at what pitch every whistle should be. <code>/api/wc/decode</code> takes an upload or a microphone recording; <code>/api/wc/decode-job</code> takes a WAV the server made.</p>
+<ul>
+<li><strong>Read.</strong> Only the first channel, in blocks; refused outside 32-192 kHz or over 300 s.</li>
+<li><strong>Tracks.</strong> The chain that built the training data: resample to 192 kHz, 2 kHz high-pass, STFT (2,048 points, 93.75 Hz bins), the RidgeNet v2c detector, the tracker. The result is pitch-over-time tracks.</li>
+<li><strong>Frame.</strong> The key gives the times and pitches of the 3 start and 7 header whistles. Each pair of a detected track and a known whistle votes for one start and clock scale; the true start collects most votes. The clock scale (up to &plusmn;0.25 %) covers Doppler and mismatched sound cards.</li>
+<li><strong>Header, then payload.</strong> The header gives the mode, length and nonce; with the key and the nonce every payload slot is rebuilt. In each slot the nearest of 4 pitches gives 2 bits and DTW against the 16 shapes gives 4 bits. An unclear whistle is marked lost, not guessed, because Reed-Solomon repairs a lost symbol at half the cost of a wrong one.</li>
+<li><strong>Repair and check.</strong> Reed-Solomon repair, unscramble, CRC-16. A message appears only if the CRC passes.</li>
+<li><strong>Loud recordings</strong> (D-038). If decoding fails and the recording is loud compared with its own noise (a speaker near a microphone), it is read once more with white noise added to 30 dB, which hides a room's echo.</li>
+<li><strong>Check</strong> (<code>/api/wc/check</code>) is a separate step afterwards: it compares the decoder's reading with the sender's record, for display only.</li>
+</ul>
+</section>
+
+<section>
+<h2>5. Try it: the whistle model on its own</h2>
+<figure>
+<svg viewBox="0 0 680 546" role="img"><title>Try it: the whistle model</title><desc>A recording or example goes through the whistle pipeline into 128 by 128 images, then the VAE encoder. One branch decodes the recreation; the other finds the whistle's type in the Gaussian mixture and samples new whistles of that type. The Generate button enters at the mixture. Both branches are turned back into sound.</desc>
+<defs><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g>
+<rect class="box" x="180" y="30" width="320" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="48" text-anchor="middle" dominant-baseline="central">Recording or example</text>
+<text class="ts" x="340" y="68" text-anchor="middle" dominant-baseline="central">uploaded on the Try it panel</text>
+</g>
+<line x1="340" y1="86" x2="340" y2="108" class="arr" marker-end="url(#a5)"/>
+<g class="c-teal">
+<rect x="180" y="110" width="320" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="128" text-anchor="middle" dominant-baseline="central">Whistle pipeline S2-S9</text>
+<text class="ts" x="340" y="148" text-anchor="middle" dominant-baseline="central">tracks become 128 x 128 images</text>
+</g>
+<line x1="340" y1="166" x2="340" y2="188" class="arr" marker-end="url(#a5)"/>
+<g class="c-teal">
+<rect x="180" y="190" width="320" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="208" text-anchor="middle" dominant-baseline="central">VAE encoder</text>
+<text class="ts" x="340" y="228" text-anchor="middle" dominant-baseline="central">Nyx or Delphi, 64 numbers each</text>
+</g>
+<g>
+<rect class="box" x="520" y="190" width="120" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="580" y="208" text-anchor="middle" dominant-baseline="central">Generate</text>
+<text class="ts" x="580" y="228" text-anchor="middle" dominant-baseline="central">no recording</text>
+</g>
+<path d="M340 246 L340 268 L185 268 L185 288" class="arr" marker-end="url(#a5)"/>
+<path d="M340 268 L495 268 L495 288" class="arr" marker-end="url(#a5)"/>
+<line x1="580" y1="246" x2="580" y2="288" class="arr" marker-end="url(#a5)"/>
+<g class="c-teal">
+<rect x="60" y="290" width="250" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="185" y="308" text-anchor="middle" dominant-baseline="central">VAE decoder</text>
+<text class="ts" x="185" y="328" text-anchor="middle" dominant-baseline="central">the model's recreation</text>
+</g>
+<g class="c-purple">
+<rect x="370" y="290" width="250" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="495" y="308" text-anchor="middle" dominant-baseline="central">Gaussian mixture</text>
+<text class="ts" x="495" y="328" text-anchor="middle" dominant-baseline="central">K = 3,000 whistle types</text>
+</g>
+<line x1="495" y1="346" x2="495" y2="368" class="arr" marker-end="url(#a5)"/>
+<g class="c-purple">
+<rect x="370" y="370" width="250" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="495" y="388" text-anchor="middle" dominant-baseline="central">Sample the type</text>
+<text class="ts" x="495" y="408" text-anchor="middle" dominant-baseline="central">new latents, then decoder</text>
+</g>
+<line x1="185" y1="346" x2="185" y2="468" class="arr" marker-end="url(#a5)"/>
+<line x1="495" y1="426" x2="495" y2="468" class="arr" marker-end="url(#a5)"/>
+<g>
+<rect class="box" x="180" y="470" width="320" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="488" text-anchor="middle" dominant-baseline="central">Sonify</text>
+<text class="ts" x="340" y="508" text-anchor="middle" dominant-baseline="central">images back to sound, on the page</text>
+</g>
+</svg>
+</figure>
+<p>Try it has no key: it is the whistle model on its own, with its own routes, worker and job folders. A recording goes through the same S2-S9 pipeline into one 128 &times; 128 image per whistle. The VAE encoder of the chosen model (Nyx or Delphi) gives 64 numbers per whistle. The decoder rebuilds the image from them (the recreation); the GMM's most likely component gives the whistle's type, and samples of that component give new whistles of the same type. Generate skips the recording and samples the mixture directly. Every image is turned back into sound at the whistle's own pitch.</p>
+</section>
+
+<p class="meta">Not shown: <code>cluster/node/README_CLUSTER.md</code> and <code>cluster/make_cluster_bundle.py</code> still describe the older zip-through-HDFS route, which runs only Try it; bringing them up to this setup is OPS-17.</p>
+
+</body>
+</html>

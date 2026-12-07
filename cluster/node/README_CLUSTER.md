@@ -14,6 +14,36 @@ Python cannot run a program straight out of HDFS and the app writes its results 
 **On this cluster every team logs in as `student`, so the HDFS home `/user/student` and the home folder on each node are
 shared with the other teams.** Everything below uses one folder of its own, `whistle_slave7`, so nobody's files collide.
 
+## The cluster's nodes
+
+From the college's "Cluster Architecture" sheet (received 2026-12-07). All addresses are on the college network only.
+Software names are as the sheet lists them, with spelling fixed.
+
+| No. | System ID | Role | Address | Software listed |
+|---|---|---|---|---|
+| 1 | Kmit-Name Node | Name Node | 192.168.5.100 | Spark, Hadoop, Hive, Pig, MySQL, Python, Java, Sqoop, JupyterHub |
+| 2 | kmit-spark | Spark Server | 192.168.5.103 | Hadoop, JupyterHub, Pig, Spark, Sqoop, Python, Java, MySQL |
+| 3 | Kmit-ResourceManager | ResourceManager | 192.168.5.101 | Hive, Hadoop, Sqoop, Spark |
+| 4 | kmit-database | Database Server | 192.168.5.102 | MySQL (a `spark` user), Hive |
+| 5 | slave4 | Worker1 | 192.168.5.104 | Hadoop, JupyterHub, Pig, Spark, Sqoop, Python, Java |
+| 6 | slave5 | Worker2 | 192.168.5.105 | Anaconda, Hadoop, Maven, Spark, Zeppelin |
+| 7 | slave6 | Worker3 | 192.168.5.106 | Anaconda, Hadoop, Spark |
+| 8 | **slave7** | **Worker4** | **192.168.5.107** | Hadoop, Maven, Spark, Zeppelin |
+| 9 | slave9 | Worker5 | 192.168.5.109 | Hadoop, Maven, Spark, Zeppelin |
+| 10 | slave8 | Worker6 | 192.168.5.108 | Hadoop, JupyterHub, Sqoop, Spark, Pig |
+
+The sheet also gives the MySQL password of the database server. It is deliberately not copied here.
+
+What this means for slave 7:
+
+- **No Python or Anaconda is listed for slave 7**, and it has no internet (no DNS). The app brings its own portable
+  Python 3.11 and its packages in the offline kit. Do not rely on a Python the node may have.
+- **Slave 7 is a Hadoop and Spark worker**, so cluster jobs can take its 6 cores and 15 GB of memory while the page
+  runs. Slow answers during a lab session may come from that, not from the app.
+- **Zeppelin runs on slave 7.** Its default port is 8080, not the app's 8000, but check before starting:
+  `ss -ltn | grep ':8000 '` must print nothing.
+- Note that slave9 is .109 and slave8 is .108; the sheet lists them out of order.
+
 ## 1. Laptop -> HDFS (browser)
 
 Open the NameNode web page in the browser (usually `http://<master>:9870`) -> Utilities -> Browse the file system.
@@ -28,7 +58,7 @@ put them into HDFS from there (`hdfs dfs -mkdir -p whistle_slave7 && hdfs dfs -p
 
     ssh student@<slave 7 IP>
 
-Take slave 7's address from the lab's node list. Once logged in, the prompt must read `student@slave7`.
+Slave 7's address is 192.168.5.107 ([the cluster's nodes](#the-clusters-nodes)). Once logged in, the prompt must read `student@slave7`.
 
 ## 3. HDFS -> slave 7
 
