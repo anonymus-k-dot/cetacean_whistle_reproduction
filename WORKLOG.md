@@ -2,7 +2,7 @@
 
 The single place for what is planned, what is waiting, and what has been done in this project: the message system (WhistleCode), the whistle model (VAE-GMM), the detector paper, the web page and the repository itself. Every change to the project adds a line here ([how](#how-this-log-works)).
 
-**Updated:** 2026-12-07
+**Updated:** 2026-12-08
 
 ## At a glance
 
@@ -41,7 +41,7 @@ Only you can do these.
 - [ ] **YOU-12** Check that the college's own course material in `docs/course/` may be published in a public repository (for example `Acoustic Projects Review-I Guidelines.pdf`). Your own notes and slides there are yours to publish.
 - [ ] **YOU-13** Optional: add your name (or your institution) to `README.md` "About this project" and `CITATION.cff`. A named author is the strongest single sign that a repository is legitimate; it stays a handle until you decide (D-023).
 - [x] **YOU-15** Commit WEB-6 on the branch `web-scene-v2` and merge it into `main` before the v1.0.0 freeze (29 Nov), with the commands Claude gave on 2026-11-27. Until then the live page shows the branch's working tree: the Docker container serves this folder as it is. Done 2026-11-27: committed `0abb2b3`, merged into `main` as `9f91c3b`, pushed (the first attempt skipped `git add`, so nothing was committed until the second).
-- [ ] **YOU-14** Choose the project's final name (Falsetto is temporary, D-024). Then rename the GitHub repository, whose name still says "reproduction": Settings → General → Repository name, or `gh repo rename <name>` (GitHub forwards the old address). Then `git remote set-url origin https://github.com/anonymus-k-dot/<name>.git`, and ask Claude to update the links and the places D-024 lists.
+- [ ] **YOU-14** Choose the project's final name (Falsetto is temporary, D-024). Then rename the GitHub repository, whose name still says "reproduction": Settings → General → Repository name, or `gh repo rename <name>` (GitHub forwards the old address). Then `git remote set-url origin https://github.com/anonymus-k-dot/<name>.git`, and ask Claude to update the links and the places D-024 lists. 2026-12-08: you chose the name: **Falsetto is final** (D-041). The links already point to `github.com/anonymus-k-dot/falsetto`; left for you: rename the repository to `falsetto` (before pushing, so the new links work), then `git remote set-url origin https://github.com/anonymus-k-dot/falsetto.git`. The local folder keeps its name (D-041).
 - [x] **YOU-16** After committing WC-R3, restart the server so the page's Encode uses the sender with real wobble (D-032): `docker compose -f deploy/docker-compose.yml restart app`, then the deployment checklist in `project/RELEASES.md`. `whistlecode/outputs/realism/wobble.npz` is already built on this laptop.
 - [x] **YOU-18** Restart the page so Decode reads loud microphone recordings (D-037): the Docker page with `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml restart app`, and the local `whistlecode serve` on port 8001 (stop it and start it again). Then try the in-air recording again. 2026-12-05: the restart now also brings levelling at 30 dB (D-038). Done 2026-12-05 19:17 IST by Claude at your go-ahead: the Docker page, whose containers had gone (INC-004), created again on the GPU image; no local `serve` was running. Trying a real in-air recording again is YOU-19.
 - [ ] **YOU-19** Rehearse the in-air test with kit `dev1` (after YOU-18): follow `whistlecode/outputs/inair_kit/dev1/RUN_SHEET.md` (copy its `play/` folder to the playing laptop or phone; record each file with the page's Record button, key typed first), at least the 2 m block (30 min of playing). The same day, run `python whistlecode/experiments/inair_kit.py score --web --kit dev1`, which copies the recordings into the kit before the page prunes them.
@@ -179,6 +179,10 @@ The plan, pass marks and rules are frozen in `whistlecode/PLAN.md` section 8.7.
 ## Done
 
 Newest first. Older history is grouped by stage. Commit hashes are given where the work was committed; an entry's own commit is the one that adds it.
+
+### 2026-12-08
+
+- **Repository (final name, at your request; D-041, YOU-14)**: Falsetto is the project's final name. New decision D-041 in `project/DECISIONS.md` (D-024 marked superseded in part); `pyproject.toml` no longer calls the name temporary; the GitHub links in `README.md` (CI badge, clone commands, citation), `CITATION.cff`, `CHANGELOG.md` (compare links) and `project/HANDOVER.md` point to the repository's new name, `falsetto`. Not changed: the code, `whistlecode/` and the name WhistleCode, frozen records, the 1 December audit, and the local folder, which the live Docker page mounts by its full path. Renaming the repository on GitHub is still yours (YOU-14). `CHANGELOG.md` [Unreleased] notes it.
 
 ### 2026-12-07
 

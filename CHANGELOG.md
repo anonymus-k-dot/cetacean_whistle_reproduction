@@ -14,6 +14,7 @@ Notable changes to this project, release by release. The format follows [Keep a 
 
 ### Changed
 
+- **Falsetto is the project's final name** ([D-041](project/DECISIONS.md#d-041)): it is no longer called temporary, and the repository's address becomes `https://github.com/anonymus-k-dot/falsetto` (the README's badge, clone commands and citation, `CITATION.cff` and the links below). The old address forwards to the new one.
 - **The other public documents are written for visitors too** (D-039): status lines and tracker codes are out of the page, message-system, security and index documents; the two finished page plans moved from `web/` to `project/plans/`; screenshots of Encode and Decode are in the README and the page's README, and figures were added to the test protocol, the threat model and the self-hosting notes.
 - **The README is written for visitors** (D-039): it says what the project is, how it works, what was measured and what is not done, without the project-status table, the roadmap, tracker codes or contributor setup. The stage table, how the paper's MSE is read and the scale of the reconstruction loss moved to `docs/TECHNICAL_REFERENCE.md` (new section "Stages and their basis"); the long command reference now lives only there. The whistle detector has its own section, with the RidgeTrace preprint. Seven figures are added, each with a caption: the whistle alphabet, the simulated sea, what the whistle model makes, training after epoch 1 and epoch 100, and the detector on a synthetic training sample and on a real recording.
 - **Decode reads loud recordings made in an echoing room** (WC-R16, D-038): a loud recording that does not decode as it is is now read again with faint noise added so its whistles sit 30 dB above it, instead of 40. A room's echo made each whistle look longer than it is, and at 30 dB the echo is hidden under that noise. In simulation this took a speaker in a room from 28 of 41 messages to 41 of 41. Sea recordings decode exactly as before, and no false message appeared.
@@ -115,7 +116,7 @@ The first versioned release. It covers everything up to this date.
 
 - Unused imports and unused loop variables found by the new lint settings.
 
-[Unreleased]: https://github.com/anonymus-k-dot/cetacean_whistle_reproduction/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/anonymus-k-dot/cetacean_whistle_reproduction/compare/v0.10.0...v1.0.0
-[0.10.0]: https://github.com/anonymus-k-dot/cetacean_whistle_reproduction/compare/v0.9.0...v0.10.0
-[0.9.0]: https://github.com/anonymus-k-dot/cetacean_whistle_reproduction/releases/tag/v0.9.0
+[Unreleased]: https://github.com/anonymus-k-dot/falsetto/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/anonymus-k-dot/falsetto/compare/v0.10.0...v1.0.0
+[0.10.0]: https://github.com/anonymus-k-dot/falsetto/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/anonymus-k-dot/falsetto/releases/tag/v0.9.0

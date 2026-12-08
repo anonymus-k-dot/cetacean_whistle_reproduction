@@ -28,8 +28,8 @@ How either of us picks the work up cold: at the start of a session, on a new mac
 ## A new machine
 
 ```
-git clone https://github.com/anonymus-k-dot/cetacean_whistle_reproduction.git
-cd cetacean_whistle_reproduction
+git clone https://github.com/anonymus-k-dot/falsetto.git
+cd falsetto
 pip install -r requirements.txt -r whistlecode/requirements.txt -c constraints.txt
 git config core.hooksPath .githooks
 python tools/repo.py check

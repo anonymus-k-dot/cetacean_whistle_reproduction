@@ -6,7 +6,7 @@
 
 A sender turns a line of text into a stretch of whistling meant to pass for a group of false killer whales. A receiver that holds the shared key turns the recording back into the exact text. So far, messages have been decoded in simulation only.
 
-[![CI](https://github.com/anonymus-k-dot/cetacean_whistle_reproduction/actions/workflows/ci.yml/badge.svg)](https://github.com/anonymus-k-dot/cetacean_whistle_reproduction/actions/workflows/ci.yml)
+[![CI](https://github.com/anonymus-k-dot/falsetto/actions/workflows/ci.yml/badge.svg)](https://github.com/anonymus-k-dot/falsetto/actions/workflows/ci.yml)
 [![Licence](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
 
 <img src="whistlecode/paper/figures/fig_example_message.png" width="760" alt="Spectrogram of a sent message (whistles and clicks only) and of the same message at the hydrophone in encounter-276 sea noise at 10 dB SNR">
@@ -241,8 +241,8 @@ Six versions were compared on identical synthetic recordings, whistle by whistle
 **Requirements.** You need Python 3.11 or newer. A GPU is optional for the message system and the web demo. For a GPU, install `torch` and `torchvision` from the PyTorch index for your CUDA version first.
 
 ```bash
-git clone https://github.com/anonymus-k-dot/cetacean_whistle_reproduction.git
-cd cetacean_whistle_reproduction
+git clone https://github.com/anonymus-k-dot/falsetto.git
+cd falsetto
 pip install -r requirements.txt -r whistlecode/requirements.txt -c constraints.txt
 
 python -m pytest whistlecode/tests   # message-system tests (no dataset needed)
@@ -380,7 +380,7 @@ To cite this project, use GitHub's "Cite this repository" button, which reads [`
   title   = {Falsetto: short text messages hidden in synthetic false killer whale whistles},
   year    = {2026},
   version = {1.0.0},
-  url     = {https://github.com/anonymus-k-dot/cetacean_whistle_reproduction}
+  url     = {https://github.com/anonymus-k-dot/falsetto}
 }
 ```
 

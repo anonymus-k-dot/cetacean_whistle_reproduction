@@ -7,7 +7,7 @@
 # The engineering systems (tests, lint, CI, releases, registers): project/README.md
 
 [project]
-name = "falsetto"                      # temporary project name (D-024)
+name = "falsetto"                      # the project's name (D-024, final by D-041)
 version = "1.0.0"                     # the release version; bump it only through project/RELEASES.md
 description = "Short text messages hidden in synthetic false killer whale whistles, made by a VAE-GMM whistle model"
 readme = "README.md"
