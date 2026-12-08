@@ -16,10 +16,10 @@ Each entry below is a plain file in this repository or a check, not an outside s
 | 3 | Definition of Done | [WORKFLOW.md](WORKFLOW.md#definition-of-done) | checklist before every commit |
 | 4 | Code review | [WORKFLOW.md](WORKFLOW.md#code-review) | review before the commit commands are given |
 | 5 | Code quality | [`../pyproject.toml`](../pyproject.toml) `[tool.ruff]`, [ENGINEERING.md](ENGINEERING.md#code-quality) | hook (staged files), CI |
-| 6 | Testing | `tests/`, `whistlecode/tests/`, [ENGINEERING.md](ENGINEERING.md#testing) | `check`, CI |
+| 6 | Testing | `tests/`, `falsetto/tests/`, [ENGINEERING.md](ENGINEERING.md#testing) | `check`, CI |
 | 7 | Continuous integration | [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml), [ENGINEERING.md](ENGINEERING.md#ci) | GitHub Actions on every push |
 | 8 | Environment and dependencies | requirements files, [`../constraints.txt`](../constraints.txt), [`../.python-version`](../.python-version), [ENGINEERING.md](ENGINEERING.md#environment-and-dependencies) | CI installs from the lock file |
-| 9 | Configuration | `configs/`, `whistlecode/config.toml`, [ENGINEERING.md](ENGINEERING.md#configuration) | the loaders (locked `[paper]` sections), `check config` |
+| 9 | Configuration | `configs/`, `falsetto/config.toml`, [ENGINEERING.md](ENGINEERING.md#configuration) | the loaders (locked `[paper]` sections), `check config` |
 | 10 | Releases and versions | [`../CHANGELOG.md`](../CHANGELOG.md), [RELEASES.md](RELEASES.md) | `tools/repo.py release-check` |
 | 11 | Deployment | [`../deploy/`](../deploy/README.md), [RELEASES.md](RELEASES.md#deployment) | checklist and "what is live" record |
 | 12 | Monitoring | `/healthz`, Docker healthcheck, [RELEASES.md](RELEASES.md#monitoring) | `tools/repo.py health` |

@@ -23,7 +23,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 | [D-008](#d-008) | 2026-10-28 | Gate G4 accepted without a longer run | in force |
 | [D-009](#d-009) | 2026-11-21 | Data splits: 191 trains, 214 develops, 276 tests | in force |
 | [D-010](#d-010) | 2026-11-20 | Pass marks are frozen before the runs; failures are reported as measured | in force |
-| [D-011](#d-011) | 2026-11-19 | VAE shapes are WhistleCode's final voice | in force |
+| [D-011](#d-011) | 2026-11-19 | VAE shapes are Falsetto's final voice | in force |
 | [D-012](#d-012) | 2026-11-21 | Doppler and clock-drift correction adopted | in force |
 | [D-013](#d-013) | 2026-11-21 | Present the project as covert biomimetic communication | in force (owner, 2026-11-23); mentor still to be told (YOU-1) |
 | [D-014](#d-014) | 2026-11-20 | Self-host the page with Docker and Tailscale Funnel | in force |
@@ -36,14 +36,15 @@ Project-level choices: what was decided, why, what else was considered, and what
 | [D-021](#d-021) | 2026-11-21 | The cluster kit goes into git | in force |
 | [D-022](#d-022) | 2026-11-22 | The code is licensed under Apache 2.0 | in force |
 | [D-023](#d-023) | 2026-11-23 | How the public README presents the project: unofficial, a course project, written with an AI assistant | in force; the reproduction framing replaced by D-024 |
-| [D-024](#d-024) | 2026-11-23 | The project is the message system, under the temporary name Falsetto | in force; the name made final by D-041 |
+| [D-024](#d-024) | 2026-11-23 | The project is the message system, under the temporary name Falsetto | in force; the name made final by D-041, and the code and documents renamed by D-042 |
 | [D-025](#d-025) | 2026-11-26 | The page is retold as Falsetto: a real-data 3D film in WebGL, then Encode and Decode; Try it gets its own page | in force; done and merged into `main` 2026-11-26 (`f5b794e`), in v1.0.0 |
 | [D-026](#d-026) | 2026-11-26 | The film's 3D scene is redrawn: deep-water light, glow, lit surfaces and ribbons; still hand-written WebGL 2, full quality on the RTX 5060 | look superseded by D-027 the same day; the redraw itself (WEB-6) stays |
 | [D-027](#d-027) | 2026-11-26 | The redrawn scene keeps the page's own blue water and is drawn in fine lines: minimal, no glow | in force; merged into `main` 2026-11-27 (`9f91c3b`), in v1.0.0 |
 | [D-028](#d-028) | 2026-11-26 | Try it, with its model selector (Nyx, Delphi), is back on the page as section 08, after Decode; `model.html` leads there | in force; merged into `main` 2026-11-27 (`9f91c3b`), in v1.0.0 |
 | [D-029](#d-029) | 2026-11-27 | Fig. 11's clustering scores are computed for Delphi (epoch 150) at K = 3,000 only; no fits at other K | in force |
 | [D-030](#d-030) | 2026-11-27 | Table 2 is computed for Delphi (epoch 150) at K = 3,000 only; the Inception-V3 and VGG-16 weights are downloaded | in force |
-| [D-041](#d-041) | 2026-12-08 | Falsetto is the project's final name; the GitHub repository becomes `falsetto`, the local folder keeps its name | in force |
+| [D-042](#d-042) | 2026-12-08 | WhistleCode is renamed Falsetto everywhere: folder, command, code, page, documents and history; the key domain string stays | in force |
+| [D-041](#d-041) | 2026-12-08 | Falsetto is the project's final name; the GitHub repository becomes `falsetto`, the local folder keeps its name | in force; its "not renamed" list narrowed by D-042 |
 | [D-040](#d-040) | 2026-12-07 | A detector variant that is not part of this project is removed with every mention of it, history included; RidgeNet v2c is the project's only detector | in force |
 | [D-039](#d-039) | 2026-12-07 | The README is written for visitors: no status table, roadmap, tracker codes or contributor setup | in force |
 | [D-038](#d-038) | 2026-12-05 | Loud recordings are levelled to 30 dB instead of 40, so a room's echo sinks under the added noise | in force |
@@ -75,7 +76,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-005
 
-**Train on encounter 191 only, for 150 epochs, with K = 3,000** (the paper: more data, K = 10,000). *Why:* the course timeline and Colab budget; the first all-data run was stopped at epoch 7 (EXP-004). *Consequence:* reduced scope, listed in the README limitations. WhistleCode also keeps K = 3,000 (`whistlecode/PLAN.md` 3.1).
+**Train on encounter 191 only, for 150 epochs, with K = 3,000** (the paper: more data, K = 10,000). *Why:* the course timeline and Colab budget; the first all-data run was stopped at epoch 7 (EXP-004). *Consequence:* reduced scope, listed in the README limitations. Falsetto also keeps K = 3,000 (`falsetto/PLAN.md` 3.1).
 
 ### D-006
 
@@ -85,7 +86,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-007
 
-**Epoch 101 (Nyx) stays the final model** for the paper results and WhistleCode campaign v1. The resumed run's epoch 150 (Delphi) lives in its own folder with its own GMM and is Try it's model 2. *Why:* every result so far was made with epoch 101; replacing it would invalidate them. *Consequence:* the main run folder must not be refreshed to epoch 150 without repointing model 1. Delphi's paper evaluation is optional (REP-1), and its use as WhistleCode's voice is tested in WC-R3.
+**Epoch 101 (Nyx) stays the final model** for the paper results and Falsetto campaign v1. The resumed run's epoch 150 (Delphi) lives in its own folder with its own GMM and is Try it's model 2. *Why:* every result so far was made with epoch 101; replacing it would invalidate them. *Consequence:* the main run folder must not be refreshed to epoch 150 without repointing model 1. Delphi's paper evaluation is optional (REP-1), and its use as Falsetto's voice is tested in WC-R3.
 
 ### D-008
 
@@ -103,11 +104,11 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 **Table 4's supplementary row, the β = 1e-4 VAE sampled from N(0, I), is computed for Delphi (epoch 150).** Supersedes D-006 for that one row. Table 4's rows 1-3 and Table 5 stay not computed (they need trainings); row 4 is the main model at K = 10,000, and at K = 3,000 it is Table 2's result (EXP-027). *Decided by:* the owner, 2026-11-27: they chose this row as the next test. *Why:* it needs no training and no fit, only Delphi's decoder, so it shows on our own model what the mixture adds over plain prior sampling. The paper's row 1 is a different model (a standard VAE, β = 1, no critic; training spec §1 item 4), so the result is set beside it, not matched to it. The spec planned this supplement on the row-3 VAE (no critic), which was never trained; Delphi has the critic, so the row is the main VAE without its mixture. *Consequence:* `.../E191_epoch150/eval/gen_prior.json`, with Table 2's generation seed, so the two rows differ only in where the latents come from.
 
-## WhistleCode
+## Falsetto
 
 ### D-009
 
-**Data splits are fixed:** encounter 191 trains the model and supplies the rhythm bank; encounter 214 is for WhistleCode development; encounter 276 is the test set, used only by the frozen campaigns. Encounter 308 is an optional fresh test (YOU-4). Campaign v2's message seed (20261205) is used by no development run. Source: `whistlecode/PLAN.md` 8.7. *Why:* nothing may be tuned on the data that judges it.
+**Data splits are fixed:** encounter 191 trains the model and supplies the rhythm bank; encounter 214 is for Falsetto development; encounter 276 is the test set, used only by the frozen campaigns. Encounter 308 is an optional fresh test (YOU-4). Campaign v2's message seed (20261205) is used by no development run. Source: `falsetto/PLAN.md` 8.7. *Why:* nothing may be tuned on the data that judges it.
 
 ### D-010
 
@@ -115,7 +116,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-011
 
-**The VAE's own shapes are WhistleCode's final voice.** Real recorded shapes were tried as the sender's voice (EXP-016) and rejected. The sender keeps real recorded voices, rhythm and clicks around the VAE shapes.
+**The VAE's own shapes are Falsetto's final voice.** Real recorded shapes were tried as the sender's voice (EXP-016) and rejected. The sender keeps real recorded voices, rhythm and clicks around the VAE shapes.
 
 ### D-012
 
@@ -123,7 +124,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-013
 
-**Present the project as covert biomimetic communication**, with the reproduction as its foundation. *Why:* WhistleCode is the project's own contribution. *Status:* needs the mentor's and team's agreement (YOU-1); the documents are reframed in WC-R7. *Update 2026-11-23:* decided by the owner ([D-024](#d-024)); the documents are reframed, the page's story is still to do (WC-R7).
+**Present the project as covert biomimetic communication**, with the reproduction as its foundation. *Why:* Falsetto is the project's own contribution. *Status:* needs the mentor's and team's agreement (YOU-1); the documents are reframed in WC-R7. *Update 2026-11-23:* decided by the owner ([D-024](#d-024)); the documents are reframed, the page's story is still to do (WC-R7).
 
 ### D-032
 
@@ -135,7 +136,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-034
 
-**After WC-R9, the way whistles are played is improved before the codebook** (EXP-030). *Why:* perfect 214 shapes played by the sender score 0.883 with the whistle-only network, against 0.707 for real whistles of another encounter, and the current sender 0.905: most of the detectable difference is in the playing (too smooth in amplitude and frequency), at most 0.04 in the codebook. *Alternative:* the many-shape codebook first, whose shape-feature gain is larger (0.862 to 0.777-0.739) but which cannot lower a detector that reads the playing. *Consequence:* new to-do WC-R15 before WC-R10; its target and test are stated in `whistlecode/PLAN.md` ("Limits of the covertness score"). The E7 mark (0.75) and its definition stay as frozen. *Update, same day:* EXP-030 does not separate our synthesis from the missing sea channel (echoes) or from contours tracked twice, so WC-R15 starts by separating these.
+**After WC-R9, the way whistles are played is improved before the codebook** (EXP-030). *Why:* perfect 214 shapes played by the sender score 0.883 with the whistle-only network, against 0.707 for real whistles of another encounter, and the current sender 0.905: most of the detectable difference is in the playing (too smooth in amplitude and frequency), at most 0.04 in the codebook. *Alternative:* the many-shape codebook first, whose shape-feature gain is larger (0.862 to 0.777-0.739) but which cannot lower a detector that reads the playing. *Consequence:* new to-do WC-R15 before WC-R10; its target and test are stated in `falsetto/PLAN.md` ("Limits of the covertness score"). The E7 mark (0.75) and its definition stay as frozen. *Update, same day:* EXP-030 does not separate our synthesis from the missing sea channel (echoes) or from contours tracked twice, so WC-R15 starts by separating these.
 
 ### D-035
 
@@ -238,7 +239,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 - `model.html` becomes a redirect to `./#try`, so old links and bookmarks still land on Try it, and the Try it markup exists once.
 - The footer's link to `model.html` gives way to Try it's image note (0.68 s, ±6 kHz, a pure tone), which was on `model.html`.
 
-*Consequence:* the docs that said Try it is on `model.html` say it is on the page (README, `web/README.md`, `deploy/README.md`, `docs/ARCHITECTURE.md`, `docs/INDEX.md`, `docs/TECHNICAL_REFERENCE.md`, `whistlecode.py`'s help).
+*Consequence:* the docs that said Try it is on `model.html` say it is on the page (README, `web/README.md`, `deploy/README.md`, `docs/ARCHITECTURE.md`, `docs/INDEX.md`, `docs/TECHNICAL_REFERENCE.md`, `falsetto.py`'s help).
 
 ## Engineering
 
@@ -268,7 +269,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-022
 
-**The code and documents written here are licensed under the Apache License 2.0** (YOU-6). *Decided by:* the owner, 2026-11-22. *Why:* permissive like MIT, plus an explicit patent grant from every contributor, which suits a new communication scheme (WhistleCode). *Alternative:* MIT (shorter, no patent clause). *Consequence:* `LICENSE` holds the unmodified Apache text; `NOTICE` names the copyright holders and lists the third-party material the licence does not cover (the base paper, NOAA files, page footage and fonts). See `project/LICENSING.md`.
+**The code and documents written here are licensed under the Apache License 2.0** (YOU-6). *Decided by:* the owner, 2026-11-22. *Why:* permissive like MIT, plus an explicit patent grant from every contributor, which suits a new communication scheme (Falsetto). *Alternative:* MIT (shorter, no patent clause). *Consequence:* `LICENSE` holds the unmodified Apache text; `NOTICE` names the copyright holders and lists the third-party material the licence does not cover (the base paper, NOAA files, page footage and fonts). See `project/LICENSING.md`.
 
 ### D-023
 
@@ -276,7 +277,7 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-024
 
-**The project is the message system, under the temporary name Falsetto** (WC-R7, first part). *Decided by:* the owner, 2026-11-23 ("this is a whole new project"; "give it a better temporary name"). *What:* the public documents present the project as a biomimetic underwater messaging system that hides short text messages in synthetic false killer whale whistles. The VAE-GMM generator, with its preprocessing and detector, is "the whistle model": one part of the project, which follows Park et al.'s method and is checked against their paper. The repository no longer calls itself a reproduction. The name Falsetto (false killer whale; a voice that imitates another) is temporary and was chosen by Claude Code. *Where the name appears*, for the final rename: `README.md`, `CITATION.cff` (title), `pyproject.toml` (`name`), `NOTICE`, `project/LICENSING.md`, `web/index.html` (`<title>`). *Not renamed:* the code and its comments (code files are hashed into run records), `whistlecode/` and its documents, which keep the working name WhistleCode and the term "the reproduction" (the README says so once), the frozen campaign records, old log entries, and the GitHub repository and local folder names (YOU-14). *Why:* the message system is the project's own contribution, and the reimplementation of the paper is now one part of it. *Alternative:* keep "reproduction" in the title, with WhistleCode as an extension. *Consequence:* D-013 is decided. D-023 still holds for the unofficial line, the author handle and the AI-assistant note; as it asked, the README puts the covert aim beside the measured covertness results (E7, E9). *Superseded in part by D-041 (2026-12-08):* the name Falsetto is final; the rest stands.
+**The project is the message system, under the temporary name Falsetto** (WC-R7, first part). *Decided by:* the owner, 2026-11-23 ("this is a whole new project"; "give it a better temporary name"). *What:* the public documents present the project as a biomimetic underwater messaging system that hides short text messages in synthetic false killer whale whistles. The VAE-GMM generator, with its preprocessing and detector, is "the whistle model": one part of the project, which follows Park et al.'s method and is checked against their paper. The repository no longer calls itself a reproduction. The name Falsetto (false killer whale; a voice that imitates another) is temporary and was chosen by Claude Code. *Where the name appears*, for the final rename: `README.md`, `CITATION.cff` (title), `pyproject.toml` (`name`), `NOTICE`, `project/LICENSING.md`, `web/index.html` (`<title>`). *Not renamed:* the code and its comments (code files are hashed into run records), `whistlecode/` and its documents, which keep the working name WhistleCode and the term "the reproduction" (the README says so once), the frozen campaign records, old log entries, and the GitHub repository and local folder names (YOU-14). *Why:* the message system is the project's own contribution, and the reimplementation of the paper is now one part of it. *Alternative:* keep "reproduction" in the title, with WhistleCode as an extension. *Consequence:* D-013 is decided. D-023 still holds for the unofficial line, the author handle and the AI-assistant note; as it asked, the README puts the covert aim beside the measured covertness results (E7, E9). *Superseded in part by D-041 (2026-12-08):* the name Falsetto is final; the rest stands. *Superseded in part by D-042 (2026-12-08):* the code, `whistlecode/` and the name WhistleCode are renamed Falsetto too.
 
 ### D-039
 
@@ -288,7 +289,11 @@ Project-level choices: what was decided, why, what else was considered, and what
 
 ### D-041
 
-**Falsetto is the project's final name** (YOU-14). Supersedes the part of D-024 that called the name temporary. *Decided by:* the owner, 2026-12-08 ("falsetto is the final name"). *What:* the project is Falsetto. The places D-024 lists already carry the name; only the word "temporary" goes (`pyproject.toml`). The GitHub repository is renamed `falsetto` [DECISION: Claude Code's default, as the owner named the project, not the repository; GitHub keeps forwarding the old address], and the links to it point to the new address: the README's CI badge, clone commands and citation, `CITATION.cff`, the compare links in `CHANGELOG.md` and the clone commands in `project/HANDOVER.md`. *Not renamed:* everything D-024 keeps (the code, `whistlecode/` and the working name WhistleCode, frozen records, old log entries and released changelog sections, the 1 December audit's links), and the local folder `D:\ALL\cetacean_whistle_reproduction` [DECISION: the live Docker page mounts it by its full path (`deploy/docker-compose.yml`, `..:/app`), and the scheduled health task (`project/RELEASES.md`), the storage table (`project/STORAGE.md`) and Claude Code's project memory use it too; a fresh clone is named `falsetto`]. *Why:* the owner chose the name. *Alternative:* another name (YOU-14 as it stood). *Consequence:* renaming the repository on GitHub and pointing `origin` at the new address are the owner's steps (YOU-14); the repository should be renamed before these links are pushed, or they lead nowhere until it is.
+**Falsetto is the project's final name** (YOU-14). Supersedes the part of D-024 that called the name temporary. *Decided by:* the owner, 2026-12-08 ("falsetto is the final name"). *What:* the project is Falsetto. The places D-024 lists already carry the name; only the word "temporary" goes (`pyproject.toml`). The GitHub repository is renamed `falsetto` [DECISION: Claude Code's default, as the owner named the project, not the repository; GitHub keeps forwarding the old address], and the links to it point to the new address: the README's CI badge, clone commands and citation, `CITATION.cff`, the compare links in `CHANGELOG.md` and the clone commands in `project/HANDOVER.md`. *Not renamed:* everything D-024 keeps (the code, `whistlecode/` and the working name WhistleCode, frozen records, old log entries and released changelog sections, the 1 December audit's links), and the local folder `D:\ALL\cetacean_whistle_reproduction` [DECISION: the live Docker page mounts it by its full path (`deploy/docker-compose.yml`, `..:/app`), and the scheduled health task (`project/RELEASES.md`), the storage table (`project/STORAGE.md`) and Claude Code's project memory use it too; a fresh clone is named `falsetto`]. *Why:* the owner chose the name. *Alternative:* another name (YOU-14 as it stood). *Consequence:* renaming the repository on GitHub and pointing `origin` at the new address are the owner's steps (YOU-14); the repository should be renamed before these links are pushed, or they lead nowhere until it is. *Superseded in part by D-042 (2026-12-08):* the code, `whistlecode/` and the name WhistleCode are renamed after all; the local folder still keeps its name.
+
+### D-042
+
+**WhistleCode is renamed Falsetto everywhere** (after D-041). *Decided by:* the owner, 2026-12-08 ("change everywhere it says whistlecode to falsetto"). *What:* the folder `whistlecode/` is now `falsetto/` (moved with git; its untracked outputs moved with it), the command is `python falsetto/falsetto.py`, and every mention of WhistleCode in the code, configs, comments, tests, page, documents and registers says Falsetto, dated history included (work log, changelog, decisions, audits, experiment rows). This is a second one-time exception to "old entries are never rewritten" (`CLAUDE.md`), after D-040, asked for by the owner; the old text stays in git's history. The result figures that printed the name (the alphabets, covertness and the two SNR plots) were redrawn from the saved campaign records; the tables came out identical, and `RESULTS.md` too apart from its generation date, which was left as it was. *Kept* [DECISION: Claude Code, as each would break something that works]: (1) the key domain string `whistlecode/v1` (`falsetto/config.toml` `[keys] domain`), which is hashed into every seed and mask: changing it would make every message made so far unreadable, the in-air kit `dev1` (YOU-19) and the copy on slave 7 included; (2) the name `whistlecode` inside campaign records written before today (`outputs/paper/covert_shapes.json`), which the analysis still reads; (3) the other untracked records and logs under `falsetto/outputs/` (only the in-air kit's run sheet, an instruction, was updated); (4) D-024, D-041 and the first 2026-12-08 work-log entry, which are about the naming itself; (5) the short forms that do not spell the name: the package `wcode`, the tests `test_wc_*`, the IDs WC-…, the routes `/api/wc/` and the job folders `wc_…`; (6) the archives already unpacked on slave 7, which run the old layout until the node is repacked (`cluster/dist/make_trusted_cert.py` now finds either folder). *Why:* one name for the project and its message system. *Alternative:* keep WhistleCode in the code and older records (D-024, D-041). *Consequence:* every command that began `python whistlecode/` now begins `python falsetto/`. The Docker page needs its containers created again; `deploy/docker-compose.yml` now gives the command itself, so the image built before the rename still starts the right file (`up -d --no-build`). Records made before the rename hash the code files under their old content: commit `39a6518` holds the files they were made from.
 
 ## Inline decision tags
 
@@ -296,12 +301,12 @@ Where the parameter-level `[DECISION]` tags are (counted 2026-11-21; `git grep -
 
 | File | Tags |
 |---|---|
-| `whistlecode/config.toml` | 109 |
-| `whistlecode/PLAN.md` | 42 |
+| `falsetto/config.toml` | 109 |
+| `falsetto/PLAN.md` | 42 |
 | `configs/vaegmm.toml` | 38 |
 | `resources/TRAINING_SPECIFICATION.md` | 33 |
 | `configs/pipeline.toml` | 26 |
 | `configs/inference.toml` | 15 |
 | `project/plans/page-retelling.md` (added 2026-11-26) | 14 |
 | `project/plans/film-scene.md` (added 2026-11-26) | 5 |
-| Code docstrings and comments (`src/`, `whistlecode/`, `post_training/`) | about 35 |
+| Code docstrings and comments (`src/`, `falsetto/`, `post_training/`) | about 35 |

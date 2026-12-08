@@ -1,5 +1,5 @@
 /**
- * Encode and Decode — WhistleCode on the project page, right after the film (Encode opens the lab).
+ * Encode and Decode — Falsetto on the project page, right after the film (Encode opens the lab).
  *
  * Encode: as you type, /api/wc/frame returns every step from letters to whistles with the real values (no audio is made).
  * "Hide it" makes the sound the sender would play, which is silent between the animals' sounds; "Hear it in the sea" mixes that
@@ -7,7 +7,7 @@
  * made by Encode on this page does the page afterwards ask the server to compare each whistle with the sender's record
  * (/api/wc/check), and it says so.
  *
- * Talks to `python whistlecode/whistlecode.py serve` (same origin; whistlecode/wcode/web.py). Without it both places say how to
+ * Talks to `python falsetto/falsetto.py serve` (same origin; falsetto/wcode/web.py). Without it both places say how to
  * start it and stay still. Every value that came from a file or from the visitor is inserted as text, never as markup.
  */
 (() => {
@@ -374,7 +374,7 @@
                                         label: `${w.i + 1}`, title: `whistle ${w.i + 1} · ${w.part}` })));
     pic.onBox = k => playBox(pic, play, k);
     pic.show(r.whistles[0].t0 - 0.5);
-    $('#enc-plays').replaceChildren(playButton('Play', pic, play), download('Download WAV · 96 kHz', fileUrl(r.id, r.audio.file), 'whistlecode_sent.wav'),
+    $('#enc-plays').replaceChildren(playButton('Play', pic, play), download('Download WAV · 96 kHz', fileUrl(r.id, r.audio.file), 'falsetto_sent.wav'),
       h('button', { class: 'play', type: 'button', onclick: () => useInDecoder({ kind: 'job', job: r.id, which: 'sent', label: 'the file you just made', sendId: r.id }) }, 'Open in decoder ↓'));
     $('#sea-out').hidden = true; $('#sea-job').hidden = true;
     $('#dec-src').hidden = false; $('#dec-use-heard').hidden = true;
@@ -401,7 +401,7 @@
       show.addEventListener('change', () => pic.setBoxes(show.checked ? boxes : []));
       pic.onBox = k => playBox(pic, play, k);
       pic.show(r.offset_s + sent.r.whistles[0].t0 - 0.5);
-      $('#sea-plays').replaceChildren(playButton('Play', pic, play), download('Download WAV · 96 kHz', fileUrl(r.id, r.audio.file), 'whistlecode_heard.wav'),
+      $('#sea-plays').replaceChildren(playButton('Play', pic, play), download('Download WAV · 96 kHz', fileUrl(r.id, r.audio.file), 'falsetto_heard.wav'),
         h('button', { class: 'play', type: 'button', onclick: () => useInDecoder({ kind: 'job', job: r.id, which: 'heard', label: 'the file as heard in the sea', sendId: sent.id }) }, 'Open in decoder ↓'),
         h('label', { class: 'wc-show' }, show, 'Show where the message is (from the sender’s record)'));
       $('#dec-use-heard').hidden = false;
@@ -714,9 +714,9 @@
   async function init() {
     let s = null;
     try { const r = await fetch('api/wc/status'); if (r.ok) s = await r.json(); } catch (_) { /* no server */ }
-    if (!s) return offline('Encoding and decoding need the message server. Start it with ', 'python whistlecode/whistlecode.py serve', ', then open http://127.0.0.1:8000.');
+    if (!s) return offline('Encoding and decoding need the message server. Start it with ', 'python falsetto/falsetto.py serve', ', then open http://127.0.0.1:8000.');
     S.status = s;
-    if (!s.shapes) return offline(`The message server is running but WhistleCode is not ready: ${s.message}`);
+    if (!s.shapes) return offline(`The message server is running but Falsetto is not ready: ${s.message}`);
     S.shapes = s.shapes; S.maxMs = Math.max(...s.shapes.map(x => x.ms)); S.maxF = Math.max(1, ...s.shapes.flatMap(x => x.f.map(Math.abs)));
     $('#sea-snr').replaceChildren(...s.snr_choices_db.map(v => h('option', { value: v, selected: v === 15 }, `${v} dB`)));
     $('#sea-noise').replaceChildren(...s.noise_choices.map(v => h('option', { value: v }, `Encounter ${v}${v === 276 ? ' · never used to tune the decoder' : ' · used to tune the decoder'}`)));
@@ -727,14 +727,14 @@
     for (const id of ['#enc-text', '#enc-key', '#dec-key', '#dec-file']) $(id).disabled = false;
     $('#dec-drop').classList.remove('off');
     const m = s.model || {};
-    $('#wc-foot').textContent = `WhistleCode runs on this computer: VAE-GMM ${String(m.checkpoint || '').split('/').pop()} (${m.sha256}…), codebook ${s.codebook_sha256}…. `
+    $('#wc-foot').textContent = `Falsetto runs on this computer: VAE-GMM ${String(m.checkpoint || '').split('/').pop()} (${m.sha256}…), codebook ${s.codebook_sha256}…. `
       + 'Not in this demonstration yet: echoes, absorption and Doppler. The key hides where the message is; it is not encryption.';
     const showStatus = st => {
       const el = $('#wc-status');
       el.classList.toggle('ok', !!st.ready && !st.loading);
       el.querySelector('.txt').textContent = st.loading ? 'Loading the sender and the receiver…'
         : st.ready ? 'Ready. The sender and the receiver run here, on the trained model; nothing leaves this computer.'
-        : `WhistleCode could not load: ${st.message}`;
+        : `Falsetto could not load: ${st.message}`;
     };
     S.ready = !!s.ready;
     showStatus(s);
@@ -744,7 +744,7 @@
     })();
     onType(); recUi();
     if (!canRecord()) recNote(['Recording needs this page over https, or opened on the computer that runs the server. Start it with ',
-                               h('code', {}, 'python whistlecode/whistlecode.py serve --lan'), ' and open the https address it prints.'], true);
+                               h('code', {}, 'python falsetto/falsetto.py serve --lan'), ' and open the https address it prints.'], true);
   }
 
   function bind() {

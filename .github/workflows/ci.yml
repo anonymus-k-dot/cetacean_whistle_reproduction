@@ -55,21 +55,21 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
-            whistlecode/requirements.txt
+            falsetto/requirements.txt
             constraints.txt
       - name: Install (CPU PyTorch, then the pinned requirements)
         run: |
           TORCH=$(grep -E '^torch==' constraints.txt | cut -d= -f3)
           TV=$(grep -E '^torchvision==' constraints.txt | cut -d= -f3)
           pip install --index-url https://download.pytorch.org/whl/cpu "torch==$TORCH" "torchvision==$TV"
-          pip install -r requirements.txt -r whistlecode/requirements.txt -c constraints.txt
+          pip install -r requirements.txt -r falsetto/requirements.txt -c constraints.txt
           pip install pytest-github-actions-annotate-failures==0.2.0   # each failing test becomes an annotation
       - name: Configs (every loader accepts its file)
         run: python tools/repo.py check config
       - name: Whistle-model suite
         run: python -m pytest -rs
       - name: Message-system suite
-        run: python -m pytest whistlecode/tests -rs
+        run: python -m pytest falsetto/tests -rs
 
   audit:
     name: Dependency audit (advisory)

@@ -27,7 +27,7 @@ device       = "auto"                  # auto | cpu | cuda (detector and model)
 #   name  what the page shows; rename freely, then restart the server
 [[models]]
 id   = "model1"
-name = "Nyx"                           # epoch 101 of 150: [model] as it is (the paper results and WhistleCode use this one)
+name = "Nyx"                           # epoch 101 of 150: [model] as it is (the paper results and Falsetto use this one)
 
 [[models]]
 id         = "model2"

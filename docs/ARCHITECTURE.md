@@ -16,8 +16,8 @@ flowchart LR
     CK --> LAT["latents_mu.npy"] --> GMM["GMM K = 3,000<br/>fit-gmm"]
     GMM --> EVAL["Paper evaluation<br/>vae-eval: Tables 1, 3, 6; Figs. 7-10, 12, 13-14"]
     GMM --> TRY["Try it<br/>infer / serve"]
-    GMM --> CB["WhistleCode codebook<br/>16 symbols + signature"]
-    CB --> WC["WhistleCode<br/>send · channel · receive"]
+    GMM --> CB["Falsetto codebook<br/>16 symbols + signature"]
+    CB --> WC["Falsetto<br/>send · channel · receive"]
     SYN["data/synthetic/<br/>backgrounds + injected whistles"] -->|train, eval-synth| S5
 ```
 
@@ -44,11 +44,11 @@ Every arrow that produces a file also writes its lineage: the configuration and 
 | `guard.py` | limits for a public server, used by both servers: request sizes enforced while the body arrives, uploads at once, one-channel block reading of uploads, job folders pruned oldest first |
 | `webexport.py`, `ratecheck.py`, `plotting.py` | page examples, sample-rate check, diagnostic figures |
 
-### `whistlecode/wcode/`: WhistleCode (entry point `whistlecode/whistlecode.py`)
+### `falsetto/wcode/`: Falsetto (entry point `falsetto/falsetto.py`)
 
 | Module | Job |
 |---|---|
-| `config.py` | loads and checks `whistlecode/config.toml`; the release version for `/healthz` |
+| `config.py` | loads and checks `falsetto/config.toml`; the release version for `/healthz` |
 | `repro.py`, `model.py` | imports the whistle model read-only; checks the checkpoint → latents → GMM chain |
 | `keys.py`, `framing.py`, `format2.py`, `fec.py` | key and nonce streams; text to symbols (format v2); Reed-Solomon with erasures |
 | `codebook.py`, `contour.py`, `synth.py` | the 16-symbol alphabet from GMM components; contours; contour to whistle audio |
@@ -60,11 +60,11 @@ Every arrow that produces a file also writes its lineage: the configuration and 
 | `web.py` | Encode and Decode routes, jobs, `/healthz`, `serve` and `serve --lan` |
 | `film.py` | `export-film`: the page film's data from real records (one send decoded in sea noise, every latent, the codebook, one training image) to `web/film/` ([plan](../project/plans/page-retelling.md)) |
 
-`whistlecode/experiments/` holds the scripts behind each experiment (`project/EXPERIMENTS.md`); they import `wcode` but nothing imports them.
+`falsetto/experiments/` holds the scripts behind each experiment (`project/EXPERIMENTS.md`); they import `wcode` but nothing imports them.
 
 ## 3. The web server
 
-`python whistlecode/whistlecode.py serve` runs one FastAPI app on one port. The WhistleCode routes sit in front; the whistle model's own app (page and Try it) is mounted unchanged behind them.
+`python falsetto/falsetto.py serve` runs one FastAPI app on one port. The Falsetto routes sit in front; the whistle model's own app (page and Try it) is mounted unchanged behind them.
 
 ```mermaid
 flowchart LR
@@ -75,7 +75,7 @@ flowchart LR
         PAGE["/ (mounted)<br/>whistlepipe/server.py"]
     end
     PAGE --> TRY["/api/*<br/>status, analyze, generate,<br/>jobs, results"]
-    WC --> Q1["one worker thread<br/>whistlecode/outputs/web/<id>/"]
+    WC --> Q1["one worker thread<br/>falsetto/outputs/web/<id>/"]
     TRY --> Q2["one worker thread<br/>runs/infer/<id>/"]
     Q1 --> M1["Nyx + GMM + codebook + bank"]
     Q2 --> M2["Nyx or Delphi + GMM<br/>(configs/inference.toml)"]
@@ -84,7 +84,7 @@ flowchart LR
 | Route | Purpose |
 |---|---|
 | `GET /healthz` | monitoring: `ok`, `starting` or `down`, with the version (`project/RELEASES.md`) |
-| `/api/wc/...` | Encode, the sea, Decode and the comparison (route list in `whistlecode/wcode/web.py`) |
+| `/api/wc/...` | Encode, the sea, Decode and the comparison (route list in `falsetto/wcode/web.py`) |
 | `/api/...` | Try it: analyse an upload or an example, generate, job state and results (`src/whistlepipe/server.py`); `POST /api/reload-model` only with `allow_reload = true` |
 | `/` | the page itself, from `web/`: `index.html` (the film, then Encode, Decode and Try it), `model.html` (a redirect to Try it), and the film's static data in `web/film/` (no route of its own) |
 
@@ -94,13 +94,13 @@ flowchart LR
 flowchart LR
     V["Visitor"] -->|https://whistle.&lt;tailnet&gt;.ts.net| F["Tailscale Funnel"]
     F --> TS["container: tailscale<br/>https on 443"]
-    TS -->|127.0.0.1:8000| APP["container: app<br/>python whistlecode/whistlecode.py serve"]
+    TS -->|127.0.0.1:8000| APP["container: app<br/>python falsetto/falsetto.py serve"]
     L["Laptop browser"] -->|localhost:8000| TS
-    APP --- REPO["the repository, mounted read-only<br/>(writable: whistlecode/outputs/, runs/)"]
+    APP --- REPO["the repository, mounted read-only<br/>(writable: falsetto/outputs/, runs/)"]
 ```
 
-Both containers restart by themselves; Docker's healthcheck calls `/healthz` every minute. Both servers refuse oversized requests, more than two uploads arriving at once and more than six waiting jobs (`src/whistlepipe/guard.py`, `[server]` in `configs/inference.toml`, `[web]` in `whistlecode/config.toml`). Setup: [`deploy/README.md`](../deploy/README.md); checklist and monitoring: [`project/RELEASES.md`](../project/RELEASES.md).
+Both containers restart by themselves; Docker's healthcheck calls `/healthz` every minute. Both servers refuse oversized requests, more than two uploads arriving at once and more than six waiting jobs (`src/whistlepipe/guard.py`, `[server]` in `configs/inference.toml`, `[web]` in `falsetto/config.toml`). Setup: [`deploy/README.md`](../deploy/README.md); checklist and monitoring: [`project/RELEASES.md`](../project/RELEASES.md).
 
 ## 5. Where training runs
 
-VAE training ran on Google Colab (A100 80 GB) from `colab/train_V1_colab.ipynb`, with the code bundle made by `colab/make_colab_bundle.py` and the dataset on Google Drive. Checkpoints come back to `models/vaegmm/<run>/`, and the laptop runs the post-training checks (`post_training/`) and the GMM fit. The demo can also run on the college cluster (`cluster/`); the copy running on slave 7 (the full `whistlecode serve --lan`, from the archives in `cluster/dist/`) is drawn step by step in [`course/Falsetto_Slave7_Architecture.html`](course/Falsetto_Slave7_Architecture.html).
+VAE training ran on Google Colab (A100 80 GB) from `colab/train_V1_colab.ipynb`, with the code bundle made by `colab/make_colab_bundle.py` and the dataset on Google Drive. Checkpoints come back to `models/vaegmm/<run>/`, and the laptop runs the post-training checks (`post_training/`) and the GMM fit. The demo can also run on the college cluster (`cluster/`); the copy running on slave 7 (the full `falsetto serve --lan`, from the archives in `cluster/dist/`) is drawn step by step in [`course/Falsetto_Slave7_Architecture.html`](course/Falsetto_Slave7_Architecture.html).

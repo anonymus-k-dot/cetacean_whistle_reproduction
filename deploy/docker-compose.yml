@@ -28,12 +28,14 @@ services:
       context: ..                           # the repository: deploy/Dockerfile.dockerignore lets in only the two files it needs
       dockerfile: deploy/Dockerfile
     image: whistle-app:cpu
+    # The Dockerfile's CMD, repeated so that images built before the folder was renamed (D-042) start the right file
+    command: ["python", "falsetto/falsetto.py", "serve", "--host", "0.0.0.0", "--port", "8000"]
     network_mode: service:tailscale         # Tailscale reaches the app at 127.0.0.1:8000
     depends_on:
       - tailscale
     volumes:
       - ..:/app:ro                                        # the repository, read-only: code, configs, models, web/, recordings
-      - ../whistlecode/outputs:/app/whistlecode/outputs   # writable: WhistleCode jobs (outputs/web) and the noise cache
+      - ../falsetto/outputs:/app/falsetto/outputs   # writable: Falsetto jobs (outputs/web) and the noise cache
       - ../runs:/app/runs                                 # writable: Try it jobs (runs/infer)
     restart: unless-stopped
     healthcheck:                            # `docker compose ps` shows healthy / unhealthy (project/RELEASES.md, Monitoring)

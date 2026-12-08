@@ -2,7 +2,7 @@
 
 ## Work log: `WORKLOG.md`
 
-`WORKLOG.md` at the repository root is the project's single work log: what is planned, what waits on the owner, and what has been done, across the whole project (reproduction, WhistleCode, detector paper, web page, deployment, repository).
+`WORKLOG.md` at the repository root is the project's single work log: what is planned, what waits on the owner, and what has been done, across the whole project (reproduction, Falsetto, detector paper, web page, deployment, repository).
 
 - **Every change** to the project (code, configs, docs, models, results, web page, data records) is logged in the same turn as the change. Add one plain-English line under today's date in **Done** (newest date first), naming the area and the files or folders touched. Add the date heading if it is missing.
 - **Planned work** goes into **To do** with an ID before it starts (reuse the area prefixes there: YOU, WC, DET, REP, WEB, OPS). Tick an item `[x]` when it is finished and log it under Done.

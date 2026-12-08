@@ -1,5 +1,5 @@
 """Limits that keep a server open to the internet up (project/AUDIT_2026-11-23.md, BUG-2, BUG-4 and BUG-13). Used by the
-page's own server (server.py) and by WhistleCode's (whistlecode/wcode/web.py).
+page's own server (server.py) and by Falsetto's (falsetto/wcode/web.py).
 
 - read_channel: one channel of an audio file, read in blocks and never past a set number of frames. Reading every channel of
   the whole file at once let a 1.7 MB FLAC (8 channels, 655 kHz, 300 s of silence) decode to 6.3 GB.

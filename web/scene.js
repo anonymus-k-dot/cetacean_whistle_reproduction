@@ -1,6 +1,6 @@
 /**
  * The film's research beats as one WebGL 2 scene, drawn only from real records: web/film/, written by
- * `python whistlecode/whistlecode.py export-film` (project/plans/page-retelling.md, WEB-5). As in the rest of the film, every frame is a pure
+ * `python falsetto/falsetto.py export-film` (project/plans/page-retelling.md, WEB-5). As in the rest of the film, every frame is a pure
  * function of the scroll position (timings: shots.js VIZ) and one camera moves through all of it: nothing cuts.
  *
  *   01 Listen  one encounter-191 training image, cropped around its whistle: its pixel grid as a floor of fine dots (time

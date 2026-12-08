@@ -11,7 +11,7 @@ The page still tells the whistle model's story, while the project is now Falsett
 - **The message system is at the bottom.** Before Encode, a visitor scrolls through about 9 screens of film and then the whole Try it lab. Encode is the 7th stop in the header.
 - **The page names the old project.** The header mark reads "Whistle VAE-GMM", the tab title's subtitle is "learning the shape of a whistle", and the header links walk through the model.
 - **The research beats (01 Listen, 02 Learn, 03 Imagine) end with the model.** In Falsetto the model is one step, the sender's voice. The scene is also hand-drawn (WEB-2).
-- **Try it gets in the way.** It is a tool for the whistle model. Its model selector suggests a choice the message system does not have (WhistleCode runs on epoch 101 only). Its examples are stale (WEB-1), and most of the public routes belong to it (BUG-2 to BUG-5, WEB-4).
+- **Try it gets in the way.** It is a tool for the whistle model. Its model selector suggests a choice the message system does not have (Falsetto runs on epoch 101 only). Its examples are stale (WEB-1), and most of the public routes belong to it (BUG-2 to BUG-5, WEB-4).
 - **The page never states its limits.** It makes the hiding claim, but nowhere says "simulation only" or that a classifier can still tell the coded shapes from real ones. The README does both (D-023, D-024).
 
 What already fits stays: the ocean opening ("Sound never fades… farther than any light can reach" is why underwater messages go by sound), "In the open blue, a name is a whistle" (animals already carry information in whistles), the coda "Now you hear it differently", and the whole visual language.
@@ -34,7 +34,7 @@ One continuous film, then the two tools. The research beats 01-05 are one 3D sce
 
 The example message is "MEET AT DAWN", the same text Encode starts with, under a fixed key, `reef-42`. `[DECISION]` Encode keeps its random keys.
 
-**Hear it.** The button moves from Imagine to Speak. It plays a real data whistle made by WhistleCode's own synthesiser: the sound a sender actually plays. The note "Illustration · drawn by hand, not by the model" goes. `[DECISION]` If a beat still shows anything drawn by hand, the same note stays on that beat.
+**Hear it.** The button moves from Imagine to Speak. It plays a real data whistle made by Falsetto's own synthesiser: the sound a sender actually plays. The note "Illustration · drawn by hand, not by the model" goes. `[DECISION]` If a beat still shows anything drawn by hand, the same note stays on that beat.
 
 ## The 3D scene
 
@@ -64,7 +64,7 @@ The research beats (01-05) are one continuous camera move through one 3D scene, 
 
 The film must run without a server (`web/serve.py`, a static host), so its data is exported once to `web/film/`. These files are small (under 1 MB in total), so they go in git, unlike `web/data/`. `[DECISION]`
 
-New command: `python whistlecode/whistlecode.py export-film` (code in `whistlecode/wcode/film.py`), writing `web/film/film.json`, `web/film/learn.bin` and a few short WAVs:
+New command: `python falsetto/falsetto.py export-film` (code in `falsetto/wcode/film.py`), writing `web/film/film.json`, `web/film/learn.bin` and a few short WAVs:
 
 - **`listen`:** one training image from encounter 191, as 8-bit levels, with its contour. The image is a member of the codebook component that Speak follows, so the whistle you watch rise is the one that becomes a letter.
 - **`learn`:** all 63,490 latent means, projected to 3D by PCA, with each point's GMM component. They go in `learn.bin`: 16-bit positions and a 16-bit component per point, about 0.5 MB, loaded straight into a WebGL buffer. `film.json` holds the PCA basis, the scale, and the 16 codebook components to flag.
@@ -75,7 +75,7 @@ New command: `python whistlecode/whistlecode.py export-film` (code in `whistleco
 
 **Choosing the noise seed honestly.** `[DECISION]` The rule is set in advance: the first seed from 0 whose decode is exact. The rule, and the seeds it skipped, go in `provenance`. The film shows one demonstration, and its words claim no success rate.
 
-**Test.** `whistlecode/tests/test_wc_film.py` checks the JSON's shape, and checks that its provenance hashes match `codebook.json` and `project/MODELS.md`. Then a later codebook change (WC-R3) cannot leave the film showing stale shapes unnoticed.
+**Test.** `falsetto/tests/test_wc_film.py` checks the JSON's shape, and checks that its provenance hashes match `codebook.json` and `project/MODELS.md`. Then a later codebook change (WC-R3) cannot leave the film showing stale shapes unnoticed.
 
 ## Changes by file
 
@@ -91,8 +91,8 @@ New command: `python whistlecode/whistlecode.py export-film` (code in `whistleco
 | `web/model.html` | New: the Try it markup, a slim header back to the film, the old footer note |
 | `web/message.js` | Section numbers; the Encode heading becomes the arrival heading (the tide's text) |
 | `web/styles.css` | Styles for the new beats; the arrival heading on Encode |
-| `whistlecode/wcode/film.py`, CLI | `export-film`, as above |
-| Servers, Docker | No change: both servers serve the whole `web/` folder (`server.py` mounts it with `StaticFiles`, and `whistlecode serve` mounts that app), and Docker mounts the repository read-only |
+| `falsetto/wcode/film.py`, CLI | `export-film`, as above |
+| Servers, Docker | No change: both servers serve the whole `web/` folder (`server.py` mounts it with `StaticFiles`, and `falsetto serve` mounts that app), and Docker mounts the repository read-only |
 
 ## Before it starts
 
@@ -106,7 +106,7 @@ New command: `python whistlecode/whistlecode.py export-film` (code in `whistleco
 | Phase | Work | Size | Done when |
 |---|---|---|---|
 | P1 | `export-film` and its test; `web/film/` committed | 1 day | The test passes; `film.json` hashes match the codebook |
-| P2 | Page structure: identity strings, header, order, `model.html`, `water.js` split, footer, coda. The old scene still runs | 1 day | Both pages work with `whistlecode serve`, `whistle.py serve` and `web/serve.py`; the page can ship at this point |
+| P2 | Page structure: identity strings, header, order, `model.html`, `water.js` split, footer, coda. The old scene still runs | 1 day | Both pages work with `falsetto serve`, `whistle.py serve` and `web/serve.py`; the page can ship at this point |
 | P3 | Scene in WebGL: first the renderer and its fallbacks, then the real ridge and cloud, then Speak, Hide and Hear | 4 days | Every beat draws from `film/`; nothing hand-drawn is left without the note |
 | P4 | Words for every beat and the footer | ½ day | Every number traced; WC-R7a rules kept |
 | P5 | Checks (below) | ½–1 day | All checks pass, with proof (screenshots and bench numbers) |
@@ -117,7 +117,7 @@ New command: `python whistlecode/whistlecode.py export-film` (code in `whistleco
 - **Speed:** on the test laptop (Radeon 610M, 2560×1600, 240 Hz), use the headless Chrome bench, alternating runs against the current page. Through the whole film, the 95th-percentile frame time stays at or under 6 ms (today 4.3 ms), with no frame over 33 ms. If the scene costs too much, the glow and point size come down first, then the cloud thins to a fixed subset, and the words then say "a sample of".
 - **Without WebGL:** with WebGL turned off in the browser, and after a forced context loss (`WEBGL_lose_context`), the film shows its words over still water and nothing else breaks.
 - **Without a server:** with `web/serve.py`, the film runs fully, and Encode and Decode say how to start the server.
-- **With the servers:** with `whistlecode serve`, and in Docker over Tailscale Funnel (720p video), Encode, Decode, Record and `model.html` work.
+- **With the servers:** with `falsetto serve`, and in Docker over Tailscale Funnel (720p video), Encode, Decode, Record and `model.html` work.
 - **Reduced motion:** each beat shows a still frame.
 - **Browsers:** Chrome and Edge on desktop.
 - **Repository:** `python tools/repo.py check` passes; the Definition of Done in `project/WORKFLOW.md`.
@@ -146,11 +146,11 @@ New command: `python whistlecode/whistlecode.py export-film` (code in `whistleco
 Dated lines, newest last. Details are in `WORKLOG.md`.
 
 - **2026-11-26, started** on the branch `web-retelling`; prerequisite 2 done (data-whistle share reconciled).
-- **2026-11-26, P1 done.** `export-film` (`whistlecode/wcode/film.py`, settings `[film]` in `whistlecode/config.toml`) wrote `web/film/`: `film.json` 75 KB, `learn.bin` 508 KB, `hear_it.wav` 24 KB. The send had 31 data and 51 cover whistles (38 % data) and 50 clicks, over 53.9 s. Seed 0 decoded "MEET AT DAWN" exactly, with no seed skipped and 1 wrong whistle repaired. The three PCA axes keep 60 % of the latent variance; all 3,000 components have members. The followed whistle is shape 3 (component 440, carrying "M" and the start of "E"), and the Listen image is that component's most typical member. The sender gained a record of each cover whistle as played (`Transmission.covers`, `clicks_s`), which the Hide beat needs. Tests: `whistlecode/tests/test_wc_film.py`, plus one in `test_wc_pipeline.py`.
+- **2026-11-26, P1 done.** `export-film` (`falsetto/wcode/film.py`, settings `[film]` in `falsetto/config.toml`) wrote `web/film/`: `film.json` 75 KB, `learn.bin` 508 KB, `hear_it.wav` 24 KB. The send had 31 data and 51 cover whistles (38 % data) and 50 clicks, over 53.9 s. Seed 0 decoded "MEET AT DAWN" exactly, with no seed skipped and 1 wrong whistle repaired. The three PCA axes keep 60 % of the latent variance; all 3,000 components have members. The followed whistle is shape 3 (component 440, carrying "M" and the start of "E"), and the Listen image is that component's most typical member. The sender gained a record of each cover whistle as played (`Transmission.covers`, `clicks_s`), which the Hide beat needs. Tests: `falsetto/tests/test_wc_film.py`, plus one in `test_wc_pipeline.py`.
 - **2026-11-26, P2 done.**
   - Changes: the identity strings; header links without Try it; the Falsetto question in the opening; the film's last line leads to Encode; the lab (`#lab`) opens on 04 · Encode, with Encode's heading taking the arrival; the limits line and a link to `model.html` in the footer.
   - New files: `web/model.html` (Try it as it was) and `web/water.js` (the tide and the sea, moved from `lab.js` unchanged).
-  - Checked in the browser with `whistlecode serve`:
+  - Checked in the browser with `falsetto serve`:
     - both pages load with no console errors;
     - the tide brings in Encode, which reports ready and frames the default message;
     - the header links Listen and Decode land and mark themselves;
@@ -185,7 +185,7 @@ Dated lines, newest last. Details are in `WORKLOG.md`.
     - WebGL turned off: the words stand alone.
     - No server: Encode says how to start it.
     - Reduced motion, set through the browser's own media setting: settled pictures.
-    - On `whistlecode serve`: Encode is ready; a send and decode round trip reads "SEE YOU AT NOON" with the key and finds no message with a wrong key; `model.html` offers Nyx and Delphi.
+    - On `falsetto serve`: Encode is ready; a send and decode round trip reads "SEE YOU AT NOON" with the key and finds no message with a wrong key; `model.html` offers Nyx and Delphi.
   - **Console errors:** none, apart from Encode's expected 404 on the static server.
   - **Frame times:** a 10 s scroll through the film at 720p, alternating against the page on `main`. In the clean second round there were no frames over 33 ms on either page; the 95th percentile was 21.0 ms against 20.9; the film's own work was 0.4 ms against 1.1 ms. Headless frame times are not a screen's, so the 6 ms target on a visible 240 Hz screen remains unmeasured.
   - **Still open:** that visible-screen measurement, and Docker over Funnel. Funnel puts the page on the internet, so it needs your go-ahead, in P6.

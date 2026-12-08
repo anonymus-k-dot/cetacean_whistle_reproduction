@@ -22,9 +22,9 @@ Sources: [`resources/PREPROCESSING_SPECIFICATION.md`](../resources/PREPROCESSING
 | R-08 | Paper evaluation: Tables 1, 3, 6 and Figs. 7-10, 12 | EXP-008, EXP-025 | Met for Nyx (epoch 101, EXP-008) and Delphi (epoch 150, EXP-025) |
 | R-09 | Fig. 11 and Tables 2, 4, 5 | EXP-026, EXP-027 | Not done for Nyx, by decision ([D-006](DECISIONS.md#d-006)); for Delphi at K = 3,000 only: Fig. 11's scores ([D-029](DECISIONS.md#d-029)) and Table 2 ([D-030](DECISIONS.md#d-030)); Tables 4, 5 not done |
 
-### WhistleCode claims
+### Falsetto claims
 
-Source: [`whistlecode/THREAT_MODEL.md`](../whistlecode/THREAT_MODEL.md) section 6 (state of 2026-11-21, campaign v1, Nyx, simulation with real ocean recordings).
+Source: [`falsetto/THREAT_MODEL.md`](../falsetto/THREAT_MODEL.md) section 6 (state of 2026-11-21, campaign v1, Nyx, simulation with real ocean recordings).
 
 | ID | Claim | Evidence | Status |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Source: [`whistlecode/THREAT_MODEL.md`](../whistlecode/THREAT_MODEL.md) section 
 | C11 | Passes human listeners | — | Not tested (WC-R4, needs YOU-5) |
 | C12 | Throughput | 1.08-1.38 bit/s median (`t6_throughput.csv`) | Measured |
 | C13 | Message confidentiality | — | Not claimed |
-| C14 | New: no published messaging system read so far draws its symbols from the components of a density model of whistles, each whistle a fresh sample (README, "What is new") | `whistlecode/RELATED_WORK.md` sections 4, 5 and 7 | Draft; the literature search is incomplete (WC-R1a) |
+| C14 | New: no published messaging system read so far draws its symbols from the components of a density model of whistles, each whistle a fresh sample (README, "What is new") | `falsetto/RELATED_WORK.md` sections 4, 5 and 7 | Draft; the literature search is incomplete (WC-R1a) |
 
 *Where the page states these (added 2026-11-26, WEB-5):* the footer of `web/index.html` says the system was "tested in simulation only: no message has been played into water yet" (C10, not tested) and that "a trained classifier can still tell the coded whistle shapes from real ones" (C7, not supported; shape AUC 0.944). The film's demonstration decode is one run, not a rate. Its record is `web/film/film.json` (`hear`; the seed rule and skipped seeds are in `provenance`).
 
@@ -51,11 +51,11 @@ Source: [`whistlecode/THREAT_MODEL.md`](../whistlecode/THREAT_MODEL.md) section 
 |---|---|
 | "63,490" whistles, "every whistle of one false killer whale encounter" (02 · Learn) | `latents_mu.json` `n`; `film.json` `learn.n`; encounter 191 only (D-005, `configs/vaegmm.toml` `[deviations]`) |
 | "3,000 families" (02, 03) | `gmm.json` `n_components` (K = 3,000, D-005); `film.json` `learn.n_components` |
-| "keeps 16 … at one of four pitches: 64 whistles, six bits each" (03 · Speak) | `whistlecode/outputs/codebook/codebook.json` (16 types and verification); `whistlecode/PLAN.md` section 4.6 (the four candidate pitches per slot, two bits; 16 shapes, four bits); `film.json` `speak.pitches_hz` |
-| "About a third of the whistles you hear carry the message" (04 · Hide; whistles only, clicks not counted) | `whistlecode/paper/RESULTS.md` section 6 (median 66 of 198; 33-36 % across payload sets; reconciled 2026-11-26, WC-R7); this send: 31 of 82, `film.json` `hide.data_share` |
+| "keeps 16 … at one of four pitches: 64 whistles, six bits each" (03 · Speak) | `falsetto/outputs/codebook/codebook.json` (16 types and verification); `falsetto/PLAN.md` section 4.6 (the four candidate pitches per slot, two bits; 16 shapes, four bits); `film.json` `speak.pitches_hz` |
+| "About a third of the whistles you hear carry the message" (04 · Hide; whistles only, clicks not counted) | `falsetto/paper/RESULTS.md` section 6 (median 66 of 198; 33-36 % across payload sets; reconciled 2026-11-26, WC-R7); this send: 31 of 82, `film.json` `hide.data_share` |
 | "recorded off Hawai‘i in 2017" (01 · Listen) | `film.json` `listen.source_file` `1705_20170929_…` (HICEAS 2017, `web/CREDITS.md`) |
 | "Without it, there is no message" (05 · Hear) | C4: no wrong-key message accepted, 0 in 3,700 (`t5_false_messages.csv`) |
-| "Spare whistles repair what the sea broke" (05 · Hear) | C2 and Reed–Solomon (`whistlecode/PLAN.md` section 4.2); in this send 1 wrong whistle repaired, `film.json` `hear.repair` |
+| "Spare whistles repair what the sea broke" (05 · Hear) | C2 and Reed–Solomon (`falsetto/PLAN.md` section 4.2); in this send 1 wrong whistle repaired, `film.json` `hear.repair` |
 
 *The scene's own labels (added 2026-11-27, WEB-6):* computed in `web/scene.js` (`prepareListen`) from `film.json` `listen`, not typed in.
 
@@ -64,9 +64,9 @@ Source: [`whistlecode/THREAT_MODEL.md`](../whistlecode/THREAT_MODEL.md) section 
 | "time 0.37 s" (01 · Listen) | the crop shown: 70 image columns (the whistle's 27 frames and 22 either side) × `s_per_col` 5.33 ms |
 | "pitch 2.6–7.4 kHz" (01 · Listen) | the crop shown: rows 38–90 (26 either side of the contour's mean row), each `hz_per_row` 93.75 Hz from `center_hz` 5,083 Hz at `zero_row` 63 |
 
-### WhistleCode pass marks v2
+### Falsetto pass marks v2
 
-Source: [`whistlecode/PLAN.md`](../whistlecode/PLAN.md) section 8.7, frozen 2026-11-21. All are measured once, by campaign v2 (EXP-024).
+Source: [`falsetto/PLAN.md`](../falsetto/PLAN.md) section 8.7, frozen 2026-11-21. All are measured once, by campaign v2 (EXP-024).
 
 | Mark | Test | Pass | Status |
 |---|---|---|---|
@@ -111,13 +111,13 @@ Every number the README, the review slides or a paper reports, and the record th
 | Learning curves, epochs 1-150 | **`.../E191/train_log.jsonl`**, **`.../E191_epoch150/train_log.jsonl`** | EXP-005, EXP-010 |
 | Raw audio: about 190 MB per file; 68 GB for encounter 191, about 23 GB each for 214 and 276, about 270 GB for all eight | `du -sb encounter_<id>_audio` on the project laptop, 2026-11-23 (all eight: 1,415 files × 190 MB) | measured |
 
-### WhistleCode
+### Falsetto
 
-All campaign-v1 numbers come from one frozen run (git `ea18d032`, config `5576d79bcaa1`, codebook `cd322a0267ea`, seed 20261120). Report: **[`whistlecode/paper/RESULTS.md`](../whistlecode/paper/RESULTS.md)**.
+All campaign-v1 numbers come from one frozen run (git `ea18d032`, config `5576d79bcaa1`, codebook `cd322a0267ea`, seed 20261120). Report: **[`falsetto/paper/RESULTS.md`](../falsetto/paper/RESULTS.md)**.
 
 | Number | Record | Made by |
 |---|---|---|
-| Verdicts against the pass marks | **`whistlecode/paper/tables/t0_verdicts.csv`** | EXP-018 |
+| Verdicts against the pass marks | **`falsetto/paper/tables/t0_verdicts.csv`** | EXP-018 |
 | E1 100 %; final run 84.5 % (97 % under 60 data whistles) | **`t1_clean_final.csv`**, **`t1b_final_by_size.csv`** | EXP-018 |
 | 2026-12-01 audit of EXP-018, final 200 messages. Exact decodes 169. Replayed failures by stage were 1 frame, 6 header and 24 payload. The published row lists 4, 3 and 24. | [Frozen-track replay and affected message indices](AUDIT_2026-12-01.md#replay-of-the-final-failures) | OPS-16, BUG-14 |
 | Success against SNR (and the chirp baseline) | **`t2_snr_sweep.csv`**, **`figures/fig_success_vs_snr.png`** | EXP-018 |
@@ -127,18 +127,18 @@ All campaign-v1 numbers come from one frozen run (git `ea18d032`, config `5576d7
 | Throughput 1.08-1.38 bit/s; computing cost | **`t6_throughput.csv`** | EXP-018 |
 | Shape AUC 0.944; rhythm AUC 0.440 / 0.684 | **`t7a_covert_shapes.csv`**, **`t7b_covert_rhythm.csv`**, **`figures/fig_covert_shapes.png`** | EXP-018 |
 | Receiver ablations | **`t8_ablations.csv`** | EXP-018 |
-| Normal conditions: 90 / 90 (214), 87 / 90 (276) | `whistlecode/outputs/e2e_*`; summary in **`whistlecode/PLAN.md`** ("Normal conditions proved") | EXP-015 |
-| SNR gap 22.3 dB (214), 25.3 dB (276) | `whistlecode/outputs/snr_inband/results.json`; summary in **`PLAN.md`** 8.7 | EXP-019 |
-| R2: Doppler 49-50 / 50; random sea 18 / 42 / 39 of 50; adoption 10 / 50 / 49 / 50 | `whistlecode/outputs/drift_dev/`; summary in **`PLAN.md`** ("Drift correction") | EXP-020 |
-| WC-R16 levelling to 30 dB (D-038): the remade 214 sweep 5 / 48 / 49 / 49 of 50 for both levels, none lost; wrong text, wrong key and no-message false reads 0; 9 + 19 recordings read a second time at 30 dB | `whistlecode/outputs/inair_dev/level_rule_30.json` (laptop only); summary in **`PLAN.md`** (8.7, "Result (EXP-041)") | EXP-041 |
-| WC-R16 diagnosis (kit dev1's 41 messages): room alone 28 of 41, speaker alone 39, control 39; speaker and room 41 at 30 dB, 28-30 at 40-62 dB; echo run-on 85 ms as recorded, 8 / 72 ms at 40 dB; levelled to 30 dB 41 of 41 in every condition; dry run 12 of 12 at 30 dB against 7 | `whistlecode/outputs/inair_dev/factors.json`, `factors_level.json` (laptop only; the frame-start check and the dry-run re-decode were scratch scripts); summary in **`PLAN.md`** (8.7, "Result (EXP-040)") | EXP-040 |
-| In-air kit dev1: 41 of 41 files exact from disk; dry run 7 of 12 exact (speaker and room at 50-62 dB; scratch separation 12 / 12 / 8 / 8); scorer matched 12 of 12 (start within 1.3 ms, drift 108-125 ppm against 120); 3 Dec recording matched 0.71 against 0.08, offset -0.065 s | `whistlecode/outputs/inair_kit/dev1/kit.json`, `sim/truth.json`, `scores/score_20261204T153840Z_sim_final.json` (laptop only; the separation was a scratch script); summary in **`PLAN.md`** (8.7, "Added 2026-12-04 (an in-air test kit ...)") | EXP-039 |
-| WC-R16 (in-air): whistles about 56 dB over the room's noise; detector exact 10 / 10 / 7 / 0 / 0 of 10 at 30-70 dB as recorded, 10 / 10 with faint noise added; levelling as a second reading 10 / 10 at 30 and 60 dB, no wrong text or wrong key; the sweep unchanged | `whistlecode/outputs/inair_dev/loud.json`, `level_check.json`, `listen_check.json`, `scores.json` (laptop only); summary in **`PLAN.md`** (8.7, "Added 2026-12-03 (WC-R16 ...)") | EXP-036, EXP-037, EXP-038 |
-| WC-R15 synthesis fix (encounter 214): jitter 5 Hz 0.716 against 0.754-0.765 (whistle-only network, through the sea, quiet reference); adoption check E7 AUC 0.870 against 0.872, 49 of 50 exact: not adopted | `whistlecode/outputs/fix_dev/score_*.json`, `choice.json`, `adopt_j5.json` (laptop only); summary in **`PLAN.md`** ("The synthesis fix") | EXP-034, EXP-035 |
-| WC-R15 third step (encounter 214): uncleaned cuts 0.618 against quiet real whistles, 0.745 against all (whistle-only network) | `whistlecode/outputs/edges_dev/score_transplant_raw.json` (laptop only); summary in **`PLAN.md`** ("What the network reads in a placed whistle") | EXP-033 |
-| WC-R15 second step (encounter 214): wide cuts 0.755 (whistle-only network; transplant 0.782); against quiet real whistles transplant 0.708, synth 0.799, synth through the sea 0.754, check 0.491; cleaned in place 0.992 | `whistlecode/outputs/edges_dev/score_*.json` (laptop only); summary in **`PLAN.md`** ("What the network reads in a placed whistle") | EXP-032 |
-| WC-R15 first step (encounter 214): synthesized 0.809 / 0.852, through the sea 0.629 / 0.841, real sound placed 0.540 / 0.784, check 0.500 / 0.531 (features / whistle-only network) | `whistlecode/outputs/playing_dev/score_*.json`, `paired.json` (laptop only); summary in **`PLAN.md`** ("What the playing gap is made of") | EXP-031 |
-| WC-R9 (encounter 214): current sender 0.892 (E7's conditions) / 0.867 (1 dB) / 0.905 (whistle-only network); perfect 214 shapes played by the sender 0.883; real 191 whistles 0.862 / 0.707; random halves 0.49-0.52 | `whistlecode/outputs/floors_dev/score_*.json` (laptop only); summary in **`PLAN.md`** ("Limits of the covertness score") | EXP-030 |
-| R3: shape AUC 0.914 (v1 sender) -> 0.872 (real wobble) against encounter 214; 49 / 50 at 10 dB; epoch-150 voice 0.920, codebook worst pair 2.3 % | `whistlecode/outputs/shape_dev/`, `outputs/codebook_epoch150/codebook.json`; summary in **`PLAN.md`** ("Real wobble") | EXP-021 |
+| Normal conditions: 90 / 90 (214), 87 / 90 (276) | `falsetto/outputs/e2e_*`; summary in **`falsetto/PLAN.md`** ("Normal conditions proved") | EXP-015 |
+| SNR gap 22.3 dB (214), 25.3 dB (276) | `falsetto/outputs/snr_inband/results.json`; summary in **`PLAN.md`** 8.7 | EXP-019 |
+| R2: Doppler 49-50 / 50; random sea 18 / 42 / 39 of 50; adoption 10 / 50 / 49 / 50 | `falsetto/outputs/drift_dev/`; summary in **`PLAN.md`** ("Drift correction") | EXP-020 |
+| WC-R16 levelling to 30 dB (D-038): the remade 214 sweep 5 / 48 / 49 / 49 of 50 for both levels, none lost; wrong text, wrong key and no-message false reads 0; 9 + 19 recordings read a second time at 30 dB | `falsetto/outputs/inair_dev/level_rule_30.json` (laptop only); summary in **`PLAN.md`** (8.7, "Result (EXP-041)") | EXP-041 |
+| WC-R16 diagnosis (kit dev1's 41 messages): room alone 28 of 41, speaker alone 39, control 39; speaker and room 41 at 30 dB, 28-30 at 40-62 dB; echo run-on 85 ms as recorded, 8 / 72 ms at 40 dB; levelled to 30 dB 41 of 41 in every condition; dry run 12 of 12 at 30 dB against 7 | `falsetto/outputs/inair_dev/factors.json`, `factors_level.json` (laptop only; the frame-start check and the dry-run re-decode were scratch scripts); summary in **`PLAN.md`** (8.7, "Result (EXP-040)") | EXP-040 |
+| In-air kit dev1: 41 of 41 files exact from disk; dry run 7 of 12 exact (speaker and room at 50-62 dB; scratch separation 12 / 12 / 8 / 8); scorer matched 12 of 12 (start within 1.3 ms, drift 108-125 ppm against 120); 3 Dec recording matched 0.71 against 0.08, offset -0.065 s | `falsetto/outputs/inair_kit/dev1/kit.json`, `sim/truth.json`, `scores/score_20261204T153840Z_sim_final.json` (laptop only; the separation was a scratch script); summary in **`PLAN.md`** (8.7, "Added 2026-12-04 (an in-air test kit ...)") | EXP-039 |
+| WC-R16 (in-air): whistles about 56 dB over the room's noise; detector exact 10 / 10 / 7 / 0 / 0 of 10 at 30-70 dB as recorded, 10 / 10 with faint noise added; levelling as a second reading 10 / 10 at 30 and 60 dB, no wrong text or wrong key; the sweep unchanged | `falsetto/outputs/inair_dev/loud.json`, `level_check.json`, `listen_check.json`, `scores.json` (laptop only); summary in **`PLAN.md`** (8.7, "Added 2026-12-03 (WC-R16 ...)") | EXP-036, EXP-037, EXP-038 |
+| WC-R15 synthesis fix (encounter 214): jitter 5 Hz 0.716 against 0.754-0.765 (whistle-only network, through the sea, quiet reference); adoption check E7 AUC 0.870 against 0.872, 49 of 50 exact: not adopted | `falsetto/outputs/fix_dev/score_*.json`, `choice.json`, `adopt_j5.json` (laptop only); summary in **`PLAN.md`** ("The synthesis fix") | EXP-034, EXP-035 |
+| WC-R15 third step (encounter 214): uncleaned cuts 0.618 against quiet real whistles, 0.745 against all (whistle-only network) | `falsetto/outputs/edges_dev/score_transplant_raw.json` (laptop only); summary in **`PLAN.md`** ("What the network reads in a placed whistle") | EXP-033 |
+| WC-R15 second step (encounter 214): wide cuts 0.755 (whistle-only network; transplant 0.782); against quiet real whistles transplant 0.708, synth 0.799, synth through the sea 0.754, check 0.491; cleaned in place 0.992 | `falsetto/outputs/edges_dev/score_*.json` (laptop only); summary in **`PLAN.md`** ("What the network reads in a placed whistle") | EXP-032 |
+| WC-R15 first step (encounter 214): synthesized 0.809 / 0.852, through the sea 0.629 / 0.841, real sound placed 0.540 / 0.784, check 0.500 / 0.531 (features / whistle-only network) | `falsetto/outputs/playing_dev/score_*.json`, `paired.json` (laptop only); summary in **`PLAN.md`** ("What the playing gap is made of") | EXP-031 |
+| WC-R9 (encounter 214): current sender 0.892 (E7's conditions) / 0.867 (1 dB) / 0.905 (whistle-only network); perfect 214 shapes played by the sender 0.883; real 191 whistles 0.862 / 0.707; random halves 0.49-0.52 | `falsetto/outputs/floors_dev/score_*.json` (laptop only); summary in **`PLAN.md`** ("Limits of the covertness score") | EXP-030 |
+| R3: shape AUC 0.914 (v1 sender) -> 0.872 (real wobble) against encounter 214; 49 / 50 at 10 dB; epoch-150 voice 0.920, codebook worst pair 2.3 % | `falsetto/outputs/shape_dev/`, `outputs/codebook_epoch150/codebook.json`; summary in **`PLAN.md`** ("Real wobble") | EXP-021 |
 
-**Gap:** the records of EXP-015, EXP-019, EXP-020, EXP-021, EXP-030, EXP-031, EXP-032, EXP-033, EXP-034 to EXP-041 are only on the project laptop (`whistlecode/outputs/` is not in git). OPS-5 copies their summaries (a few kB of JSON) into `whistlecode/paper/records/`, so every reported number has a record in git.
+**Gap:** the records of EXP-015, EXP-019, EXP-020, EXP-021, EXP-030, EXP-031, EXP-032, EXP-033, EXP-034 to EXP-041 are only on the project laptop (`falsetto/outputs/` is not in git). OPS-5 copies their summaries (a few kB of JSON) into `falsetto/paper/records/`, so every reported number has a record in git.

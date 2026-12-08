@@ -35,4 +35,4 @@ WORKDIR /app
 
 EXPOSE 8000
 # 0.0.0.0 inside the container's own network, which only Tailscale and this computer's localhost can reach
-CMD ["python", "whistlecode/whistlecode.py", "serve", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "falsetto/falsetto.py", "serve", "--host", "0.0.0.0", "--port", "8000"]

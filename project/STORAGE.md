@@ -11,9 +11,9 @@ Where every kind of file lives, how many copies exist, what can be rebuilt, and 
 | GMMs, latents, component features | ~300 MB | laptop (`models/vaegmm/*/gmm_*`, not in git) | none | refit with `fit-gmm`: bit-identical from the same latents |
 | Inception-V3 and VGG-16 weights (Table 2) | 662 MB | laptop (`models/eval_weights/`, not in git) | download.pytorch.org | download again: `python whistle.py fetch-eval-weights --approved` (checks each file's SHA-256); checked against [`checksums/models.sha256`](checksums/models.sha256) |
 | Real-image feature cache (Table 2) | ~2 GB | laptop (`models/vaegmm/_eval_cache/`, not in git) | none | rebuilt by the next `vae-eval gen` |
-| WhistleCode codebook and rhythm bank | 19 MB | laptop (`whistlecode/outputs/codebook/`, `bank/`) | none | rebuild: `build-codebook` (20-40 min), `build-realism` (also writes `realism/wobble.npz`; alone: `build-wobble`, seconds); checked against [`checksums/models.sha256`](checksums/models.sha256) |
-| WhistleCode in-air kits and their recordings | 330 MB per kit, about 10 MB per recording | laptop (`whistlecode/outputs/inair_kit/<kit>/`, not in git) | none | the files: rebuild with `experiments/inair_kit.py build` under a new kit name. The recordings (`recordings/`) and scores are **irreplaceable** once made; `kit.json` holds the test keys needed to decode them |
-| WhistleCode campaign v1 raw records | part of 5.9 GB | laptop (`whistlecode/outputs/paper/`) | summaries in git (`whistlecode/paper/`) | **Irreplaceable**: the frozen campaign cannot be rerun without becoming a new campaign |
+| Falsetto codebook and rhythm bank | 19 MB | laptop (`falsetto/outputs/codebook/`, `bank/`) | none | rebuild: `build-codebook` (20-40 min), `build-realism` (also writes `realism/wobble.npz`; alone: `build-wobble`, seconds); checked against [`checksums/models.sha256`](checksums/models.sha256) |
+| Falsetto in-air kits and their recordings | 330 MB per kit, about 10 MB per recording | laptop (`falsetto/outputs/inair_kit/<kit>/`, not in git) | none | the files: rebuild with `experiments/inair_kit.py build` under a new kit name. The recordings (`recordings/`) and scores are **irreplaceable** once made; `kit.json` holds the test keys needed to decode them |
+| Falsetto campaign v1 raw records | part of 5.9 GB | laptop (`falsetto/outputs/paper/`) | summaries in git (`falsetto/paper/`) | **Irreplaceable**: the frozen campaign cannot be rerun without becoming a new campaign |
 | Built dataset | 19 GB | laptop (`preprocessed/`) | none | rebuild from raw audio with `build-dataset` (long; needs all 1,415 files) |
 | Raw audio, encounters 191, 214, 276 | 110 GB | laptop (`encounter_*_audio/`) | NOAA's public bucket | download again; verified by `metadata/manifest_all.csv` |
 | Course and private documents | ~25 MB | laptop (`docs/course/` in git; `docs/private/` not) | `docs/private/`: none | the detector draft is **irreplaceable** |
@@ -24,19 +24,19 @@ Where every kind of file lives, how many copies exist, what can be rebuilt, and 
 
 Three things cannot be rebuilt and have only one copy today:
 
-1. **`whistlecode/outputs/paper/`**: campaign v1's raw records (trial by trial).
+1. **`falsetto/outputs/paper/`**: campaign v1's raw records (trial by trial).
 2. **`docs/private/Mentor_Review_1.pdf`**: the detector paper draft.
 3. **The local-only records of EXP-015, EXP-019 and EXP-020** (until OPS-5 copies their summaries into git).
 
 **Backup (owner, once, then monthly):** copy those three to a second place that is not this laptop: an external drive or a private Google Drive folder. For example, in PowerShell from the repository root, to a drive `E:`:
 
 ```
-robocopy whistlecode\outputs\paper E:\whistle_backup\paper /MIR
+robocopy falsetto\outputs\paper E:\whistle_backup\paper /MIR
 robocopy docs\private E:\whistle_backup\private /MIR
-robocopy whistlecode\outputs E:\whistle_backup\outputs_records *.json *.jsonl /S
+robocopy falsetto\outputs E:\whistle_backup\outputs_records *.json *.jsonl /S
 ```
 
-Once in-air recordings exist, copy each kit too, without its rebuildable files: `robocopy whistlecode\outputs\inair_kit E:\whistle_backup\inair_kit /MIR /XD play sim`.
+Once in-air recordings exist, copy each kit too, without its rebuildable files: `robocopy falsetto\outputs\inair_kit E:\whistle_backup\inair_kit /MIR /XD play sim`.
 
 Never put `docs/private/` in a public place: the repository is public.
 

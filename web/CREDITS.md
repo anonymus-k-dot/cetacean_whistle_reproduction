@@ -47,7 +47,7 @@ not the recorded species.
 
 **In the film:** one data whistle of the example message "MEET AT DAWN", cut
 from a real send by `export-film` (`film/hear_it.wav`), played only when the
-visitor asks for it ("Hear it", in 03 · Speak). It is synthetic: WhistleCode's
+visitor asks for it ("Hear it", in 03 · Speak). It is synthetic: Falsetto's
 sender made it from the whistle model. It is never presented as a field
 recording or attributed to any animal shown. (Until WEB-5 the film played an
 illustrative tone drawn by hand, from `audio-engine.js`, now removed.)

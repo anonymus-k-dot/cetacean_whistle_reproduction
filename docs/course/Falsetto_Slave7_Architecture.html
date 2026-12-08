@@ -27,7 +27,7 @@ svg .c-gray > rect { fill: #F1EFE8; stroke: #5F5E5A; } svg .c-gray > .th { fill:
 <body>
 
 <h1>Falsetto on slave 7: system architecture</h1>
-<p class="meta">The copy of the page running on slave 7 of the college cluster (192.168.5.107), as installed on 2026-12-07 from the archives packed at commit <code>b33477e</code>. Traced from the code: <code>whistlecode/wcode/</code>, <code>src/whistlepipe/</code> and the packing scripts in <code>cluster/dist/</code>.</p>
+<p class="meta">The copy of the page running on slave 7 of the college cluster (192.168.5.107), as installed on 2026-12-07 from the archives packed at commit <code>b33477e</code>. Traced from the code: <code>falsetto/wcode/</code>, <code>src/whistlepipe/</code> and the packing scripts in <code>cluster/dist/</code>.</p>
 
 <p>Five drawings: where everything sits, the server process, Encode (text to whistles), Decode (whistles to text), and Try it (the whistle model on its own). Colours only group related boxes within one drawing; grey boxes are what comes in and what goes out.</p>
 
@@ -73,7 +73,7 @@ svg .c-gray > rect { fill: #F1EFE8; stroke: #5F5E5A; } svg .c-gray > .th { fill:
 <g class="c-coral">
 <rect x="290" y="244" width="330" height="66" rx="8" stroke-width="0.5"/>
 <text class="th" x="455" y="266" text-anchor="middle" dominant-baseline="central">Server process</text>
-<text class="ts" x="455" y="288" text-anchor="middle" dominant-baseline="central">whistlecode serve --lan, https on :8000</text>
+<text class="ts" x="455" y="288" text-anchor="middle" dominant-baseline="central">falsetto serve --lan, https on :8000</text>
 </g>
 <g>
 <rect class="box" x="40" y="249" width="190" height="56" rx="8" stroke-width="0.5"/>
@@ -87,7 +87,7 @@ svg .c-gray > rect { fill: #F1EFE8; stroke: #5F5E5A; } svg .c-gray > .th { fill:
 <ul>
 <li><strong>Three archives</strong>, copied with <code>scp</code>: <code>falsetto_app.tar</code> (0.55 GB: code, configs, the <code>web/</code> page, Nyx = epoch 101 and Delphi = epoch 150 each with its GMM at K = 3,000, the RidgeNet v2c detector, the codebook, the rhythm bank, the realism library and the lock files); <code>falsetto_noise.tar</code> (5.6 GB, the cached real ocean noise of encounters 214 and 276); <code>falsetto_offline.tar</code> (323 MB, a portable Python 3.11.10 and 41 Linux wheels with CPU PyTorch 2.14.0).</li>
 <li><strong>No internet, no Python of its own</strong> on the node, so the packages were installed with <code>pip --no-index</code> into <code>.venv</code>. HDFS is not used: the app runs from <code>~/falsetto</code> on the node's own disk.</li>
-<li><strong>Started</strong> with <code>nohup</code> and <code>PYTHONUNBUFFERED=1</code>: <code>whistlecode serve --lan</code> listens on <code>0.0.0.0:8000</code> over https. The certificate comes from <code>make_trusted_cert.py</code>, a one-use CA allowed to vouch only for the node's own addresses; each viewing computer installs <code>falsetto-ca.crt</code> for the padlock. Https is also what lets browsers use the microphone (Record).</li>
+<li><strong>Started</strong> with <code>nohup</code> and <code>PYTHONUNBUFFERED=1</code>: <code>falsetto serve --lan</code> listens on <code>0.0.0.0:8000</code> over https. The certificate comes from <code>make_trusted_cert.py</code>, a one-use CA allowed to vouch only for the node's own addresses; each viewing computer installs <code>falsetto-ca.crt</code> for the padlock. Https is also what lets browsers use the microphone (Record).</li>
 <li><strong>Shared node.</strong> Slave 7 is also a Hadoop and Spark worker and runs Zeppelin, so cluster jobs can slow the page. It has no GPU, so every job runs on the CPU. Nothing restarts the server after a reboot.</li>
 </ul>
 </section>
@@ -95,7 +95,7 @@ svg .c-gray > rect { fill: #F1EFE8; stroke: #5F5E5A; } svg .c-gray > .th { fill:
 <section>
 <h2>2. Inside the server process</h2>
 <figure>
-<svg viewBox="0 0 680 462" role="img"><title>Inside the Falsetto server process</title><desc>The browser talks to uvicorn and FastAPI over https. Requests split into the WhistleCode API, the Try it API and static page files. Each API has one worker thread with its models and writes one folder per job.</desc>
+<svg viewBox="0 0 680 462" role="img"><title>Inside the Falsetto server process</title><desc>The browser talks to uvicorn and FastAPI over https. Requests split into the Falsetto API, the Try it API and static page files. Each API has one worker thread with its models and writes one folder per job.</desc>
 <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <g>
 <rect class="box" x="220" y="30" width="240" height="56" rx="8" stroke-width="0.5"/>
@@ -152,7 +152,7 @@ svg .c-gray > rect { fill: #F1EFE8; stroke: #5F5E5A; } svg .c-gray > .th { fill:
 </g>
 </svg>
 </figure>
-<p>One process and one port hold two apps: the WhistleCode routes in front, and the whistle model's own app (the page and Try it) mounted unchanged behind them. Every request follows the same pattern:</p>
+<p>One process and one port hold two apps: the Falsetto routes in front, and the whistle model's own app (the page and Try it) mounted unchanged behind them. Every request follows the same pattern:</p>
 <ol>
 <li>The page posts to a relative URL (<code>api/wc/send</code>, <code>api/analyze</code>, ...), so the same page works on any host.</li>
 <li>The size limits act as the body arrives: over 200 MB for an upload, or <code>max_request_kb</code> for anything else, is refused (413); more than 2 uploads at once or 6 waiting jobs is refused (503).</li>

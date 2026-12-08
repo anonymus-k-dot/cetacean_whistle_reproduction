@@ -6,7 +6,7 @@ This repository is **public**, and the project page can be **open to the interne
 
 Use GitHub's private vulnerability reporting on this repository (Security → "Report a vulnerability") if it is enabled, or contact the owner through their GitHub profile. Please don't open a public issue for a security problem.
 
-WhistleCode is a research prototype. Its message encryption is **not** claimed to be confidential ([`whistlecode/THREAT_MODEL.md`](../whistlecode/THREAT_MODEL.md) section 5); weak keys can be guessed offline. Don't use it to protect anything real.
+Falsetto is a research prototype. Its message encryption is **not** claimed to be confidential ([`falsetto/THREAT_MODEL.md`](../falsetto/THREAT_MODEL.md) section 5); weak keys can be guessed offline. Don't use it to protect anything real.
 
 ## Secrets
 
@@ -14,8 +14,8 @@ WhistleCode is a research prototype. Its message encryption is **not** claimed t
 |---|---|---|
 | Tailscale auth key (optional, one-off) | `deploy/.env` (gitignored); delete it once the machine is signed in | in git, in a log line, in a screenshot |
 | Tailscale machine sign-in | Docker volume `whistle_tailscale-state` | copied anywhere |
-| `serve --lan` certificate and private key | `whistlecode/outputs/web_tls/` (gitignored), made on the laptop | in git |
-| Message keys typed into Encode and Decode | memory only: the server never writes them to disk (`whistlecode/wcode/web.py`) | logged |
+| `serve --lan` certificate and private key | `falsetto/outputs/web_tls/` (gitignored), made on the laptop | in git |
+| Message keys typed into Encode and Decode | memory only: the server never writes them to disk (`falsetto/wcode/web.py`) | logged |
 | GitHub, Google and Colab accounts | the owner's password manager | in any file in this repository |
 
 **Checks**
@@ -35,7 +35,7 @@ WhistleCode is a research prototype. Its message encryption is **not** claimed t
 | Model reloading | `POST /api/reload-model` is off (`configs/inference.toml` `[server] allow_reload = false`); restart the server instead |
 | Job files | job IDs and file names must match fixed patterns; a decode job can read only its own input; input files are never served back |
 | Text and keys | length limits; neither the key nor the message text is written to disk. A decode job keeps the message it read in memory, adds it to its `result.json` only as that is served (with `Cache-Control: no-store`), and forgets it when the job's folder is pruned or the server restarts |
-| Server process | runs as a non-root user; the repository is mounted read-only, except `whistlecode/outputs/` and `runs/` |
+| Server process | runs as a non-root user; the repository is mounted read-only, except `falsetto/outputs/` and `runs/` |
 | Errors | input errors return a short message; a failure inside the code returns only the error's type, and its traceback stays in the job's folder (`error.txt`), which no route or zip serves |
 | No login | intended for a demonstration; share the address only with the people who need it |
 

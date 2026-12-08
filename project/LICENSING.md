@@ -7,7 +7,7 @@ What licence covers each part of the repository, and every third-party work it u
 **Apache License 2.0** ([`LICENSE`](../LICENSE), the unmodified text from apache.org, SHA-256 `cfc7749b…3d30`), chosen 2026-11-22 ([D-022](DECISIONS.md#d-022)).
 
 - **What it allows:** anyone may use, change and redistribute the code, also commercially, if they keep the licence and the [`NOTICE`](../NOTICE) file and mark the files they changed.
-- **Patents:** every contributor grants a patent licence for their contributions, and loses it if they sue over patents in the work. This matters for a new communication scheme such as WhistleCode.
+- **Patents:** every contributor grants a patent licence for their contributions, and loses it if they sue over patents in the work. This matters for a new communication scheme such as Falsetto.
 - **Compatibility:** every dependency below is permissive (BSD, MIT, Apache-2.0, PSF, public domain), so there is no conflict.
 - **Scope:** the code and documents written here. `NOTICE` lists the third-party material it does not cover (below).
 - **Copyright line:** Shaik Mohammed Navab Alisha in `NOTICE`.

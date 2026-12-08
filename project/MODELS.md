@@ -10,7 +10,7 @@ Every trained model and derived model file: what it is, where it came from, its 
 
 | Name | File | Epoch | SHA-256 | In git | Status |
 |---|---|---|---|---|---|
-| **Nyx** | `models/vaegmm/V1_L64_b1e-4_critic_E191/checkpoints/final.pt` | 101 | `fcb1a2e69324` | yes | **final, live** (paper results, WhistleCode, Try it model 1) |
+| **Nyx** | `models/vaegmm/V1_L64_b1e-4_critic_E191/checkpoints/final.pt` | 101 | `fcb1a2e69324` | yes | **final, live** (paper results, Falsetto, Try it model 1) |
 | Nyx (copy) | `.../V1_L64_b1e-4_critic_E191/checkpoints/last.pt` | 101 | `fcb1a2e69324` | yes | kept (identical to `final.pt`) |
 | **Delphi** | `models/vaegmm/V1_L64_b1e-4_critic_E191_epoch150/checkpoints/final.pt` | 150 | `1db44d81e03c` | yes | **live** (Try it model 2); paper evaluation done 2026-11-27 (EXP-025) |
 | all-data run | `models/vaegmm/V1_L64_b1e-4_critic/` | 7 | — | records only | kept: stopped at epoch 7 when the scope was cut to encounter 191 |
@@ -44,20 +44,20 @@ Each fit folder also holds `gmm.json` (settings, seed 20261022, final log-likeli
 | ridgenet-v1 | 14,209 | `58798cb46632` | kept (first design) |
 | ridgenet-v2a | 16,545 | `6b2a9b0ca0e9` | kept |
 | ridgenet-v2b | 14,209 | `179a78a6b314` | kept (one attempt ran out of memory: `models/detector/_failed/`) |
-| **ridgenet-v2c** | 14,209 | `c00d66a0e70e` | **final, live** ([D-002](DECISIONS.md#d-002)): built the dataset; WhistleCode's receiver |
+| **ridgenet-v2c** | 14,209 | `c00d66a0e70e` | **final, live** ([D-002](DECISIONS.md#d-002)): built the dataset; Falsetto's receiver |
 | ridgenet-v2d | 16,545 | `eb7459f43a4f` | kept |
 | ridgenet-v2e | 14,209 | `ae932aab54d1` | kept |
 
 All are in git (`models/detector/<version>/checkpoint.pt`), with `train_info.json`, and evaluations where run. The comparisons that chose v2c are the `compare_*.json` files in `models/detector/`.
 
-## WhistleCode alphabet
+## Falsetto alphabet
 
 | File | Built from | SHA-256 | In git | Status |
 |---|---|---|---|---|
-| `whistlecode/outputs/codebook/codebook.npz` | Nyx + its GMM | `cd322a0267ea` | no | **final, live**; frozen for campaign v1 |
-| `whistlecode/outputs/bank/bank.npz` | real rhythms of encounters 191 and 214 | `bed9a617f435` | no | **live** |
+| `falsetto/outputs/codebook/codebook.npz` | Nyx + its GMM | `cd322a0267ea` | no | **final, live**; frozen for campaign v1 |
+| `falsetto/outputs/bank/bank.npz` | real rhythms of encounters 191 and 214 | `bed9a617f435` | no | **live** |
 
-The codebook refuses to load against other model files (it stores the checkpoint's hash). Campaign v1's frozen record (`whistlecode/paper/RESULTS.md`) lists the hashes it ran with.
+The codebook refuses to load against other model files (it stores the checkpoint's hash). Campaign v1's frozen record (`falsetto/paper/RESULTS.md`) lists the hashes it ran with.
 
 ## Try it model names
 

@@ -18,7 +18,7 @@ One version for the whole repository, in [`pyproject.toml`](../pyproject.toml) (
 
 | Version | When | What |
 |---|---|---|
-| 0.9.0 | 2026-11-21 | First versioned release: the reproduction, WhistleCode campaign v1 and R0-R2, the page, and the engineering systems |
+| 0.9.0 | 2026-11-21 | First versioned release: the reproduction, Falsetto campaign v1 and R0-R2, the page, and the engineering systems |
 | 0.10.0 | 2026-11-22 | Apache 2.0 licence; CI fixes and `ci-report`; eight vulnerable packages upgraded (also in the server image) |
 | 1.0.0 | 2026-11-27 | Code freeze, moved forward from 2026-11-29 for the project expo on 2026-11-28: the retold page (WEB-5, WEB-6), the epoch-150 paper evaluation (REP-1) and WC-R3's real wobble |
 
@@ -73,7 +73,7 @@ The page runs in Docker on the project laptop and reaches the internet through T
 | Docker healthcheck | `docker compose -f deploy/docker-compose.yml ps` shows `healthy` / `unhealthy` (checked every 60 s, after a 3-minute start) |
 | Uptime log | `python tools/repo.py health URL --every 300` checks every 5 minutes and appends to `runs/health.log` (not in git) |
 | Server logs | `docker compose -f deploy/docker-compose.yml logs --tail 200 app` |
-| Job errors | `/api/wc/jobs/<id>` and `whistlecode/outputs/web/<id>/` keep each failed job's error |
+| Job errors | `/api/wc/jobs/<id>` and `falsetto/outputs/web/<id>/` keep each failed job's error |
 
 **Watch it in the background** (Windows, from the repository root; the owner runs this once, and it checks every 5 minutes while signed in):
 

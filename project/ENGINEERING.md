@@ -20,7 +20,7 @@ Two suites, run with pytest. Settings and markers: `[tool.pytest.ini_options]` i
 | Suite | Folder | Tests | Run in CI (the rest skip there) | Command |
 |---|---|---|---|---|
 | Whistle model | `tests/` | 202 | 199 | `python -m pytest` |
-| WhistleCode | `whistlecode/tests/` | 269 | 208 | `python -m pytest whistlecode/tests` |
+| Falsetto | `falsetto/tests/` | 269 | 208 | `python -m pytest falsetto/tests` |
 
 On the project laptop every test runs. In CI (and any fresh clone) 64 tests skip because git does not hold the files they read; they are tier 2 below.
 
@@ -30,18 +30,18 @@ On the project laptop every test runs. In CI (and any fresh clone) 64 tests skip
 |---|---|---|---|
 | 1. Fast tests | Every test that needs only what git holds (synthetic fixtures, the two VAE checkpoints in git) | laptop and CI | every commit |
 | 2. Local-data tests | Tests that read the raw audio, the built dataset, the GMM or the codebook. They skip themselves when the files are absent | laptop | every commit (`check tests`) |
-| 3. Gates and campaigns | Training gates G1-G6, the GMM post-fit check, WhistleCode gate F1, campaign v1 and v2 | laptop, Colab | deliberately; each one is an [experiment](EXPERIMENTS.md) |
+| 3. Gates and campaigns | Training gates G1-G6, the GMM post-fit check, Falsetto gate F1, campaign v1 and v2 | laptop, Colab | deliberately; each one is an [experiment](EXPERIMENTS.md) |
 
 **Markers** (a test without one is tier 1):
 
 - `gpu`: needs a CUDA device; skipped without one.
 - `realdata`: reads one real raw file, read-only; skipped without the raw audio.
-- `localdata`: needs the dataset or model files that git does not hold; skipped without them. A fixture that needs them requests the `local_data` fixture instead (both in `whistlecode/tests/conftest.py`).
+- `localdata`: needs the dataset or model files that git does not hold; skipped without them. A fixture that needs them requests the `local_data` fixture instead (both in `falsetto/tests/conftest.py`).
 
 **Rules**
 
 - **New behaviour gets a test.** A bug fix gets a test that fails before the fix.
-- **Known numbers are pinned.** Results the paper states exactly are tests, so a change that breaks them fails: for example, the decoder's 557,318,144 Table 6 FLOPs (`tests/test_vaegmm_model.py`), a known WhistleCode frame (`test_wc_framing.py::test_known_frame`) and the whistle counts per message that PLAN.md states (`test_wc_format2.py`).
+- **Known numbers are pinned.** Results the paper states exactly are tests, so a change that breaks them fails: for example, the decoder's 557,318,144 Table 6 FLOPs (`tests/test_vaegmm_model.py`), a known Falsetto frame (`test_wc_framing.py::test_known_frame`) and the whistle counts per message that PLAN.md states (`test_wc_format2.py`).
 - **Tests never touch real data in place.** Raw folders are read-only; tests write only to pytest's temporary folders.
 - **Only this project's plugins run.** pytest is told not to load `pytest-asyncio` (`-p no:asyncio` in `pyproject.toml`), which another project installed in the shared Python and which breaks under pytest 9.
 - **A skip is not a pass.** CI's skip list (`-rs`) is read when a test is added, so a test that always skips in CI is noticed.
@@ -66,14 +66,14 @@ A red CI run on `main` is fixed before any other work. The README badge shows th
 |---|---|---|
 | [`.python-version`](../.python-version) | Python 3.11 | CI, pyenv, uv |
 | [`requirements.txt`](../requirements.txt) | whistle-model packages, lower bounds | everyone |
-| [`whistlecode/requirements.txt`](../whistlecode/requirements.txt) | WhistleCode's extra packages (`reedsolo`, exact; `cryptography` for `serve --lan`) | everyone |
+| [`falsetto/requirements.txt`](../falsetto/requirements.txt) | Falsetto's extra packages (`reedsolo`, exact; `cryptography` for `serve --lan`) | everyone |
 | [`deploy/requirements-serve.txt`](../deploy/requirements-serve.txt) | the web server image's packages, exact pins (installed with `-c constraints.txt`, so what they pull in is locked too; `tests/test_deploy.py` keeps the two in step) | `deploy/Dockerfile` |
 | [`constraints.txt`](../constraints.txt) | **the lock file:** exact versions of all 57 packages in use, including the ones they pull in | CI; a new machine; `deploy/Dockerfile` |
 
 **Set up a machine** (CPU; for a GPU, install `torch` and `torchvision` from the PyTorch index for your CUDA version first):
 
 ```
-pip install -r requirements.txt -r whistlecode/requirements.txt -c constraints.txt
+pip install -r requirements.txt -r falsetto/requirements.txt -c constraints.txt
 git config core.hooksPath .githooks
 python tools/repo.py check
 ```
@@ -94,12 +94,12 @@ Every setting lives in a TOML file. No number that changes a result is written i
 | `configs/detector.toml` | the RidgeNet detector and tracker |
 | `configs/vaegmm.toml` | VAE training, the GMM and evaluation |
 | `configs/inference.toml` | Try it, the server and the model selector |
-| `whistlecode/config.toml` | WhistleCode: format, codebook, channel, receiver, web |
+| `falsetto/config.toml` | Falsetto: format, codebook, channel, receiver, web |
 
 **Rules**
 
 - **Evidence tags.** Every value carries `[EXPLICIT]`, `[IMPLIED]` or `[UNSPECIFIED]` (from the paper), `[DECISION]` (chosen here) or `[REPLACEMENT]` (the new detector design). See the README, "Research integrity".
 - **Locked sections.** The `[paper]` sections of `pipeline.toml` and `vaegmm.toml` hold the paper's values. The loaders refuse to run if one differs from the specification.
 - **Every run records its configuration.** Runs, datasets and fits save the full effective configuration and its hash (`config_effective_hash` in `train_info.json`, `processing_config_hash` in `dataset_info.json`), so a result can always be traced to the settings that made it.
-- **Frozen settings.** A campaign records the hash of `whistlecode/config.toml` it ran with (`paper/RESULTS.md` header). Settings frozen by a pass-mark protocol (`whistlecode/PLAN.md` 8.6, 8.7) are not changed until that campaign has run.
+- **Frozen settings.** A campaign records the hash of `falsetto/config.toml` it ran with (`paper/RESULTS.md` header). Settings frozen by a pass-mark protocol (`falsetto/PLAN.md` 8.6, 8.7) are not changed until that campaign has run.
 - **Check:** `python tools/repo.py check config` loads every file through its own loader.

@@ -16,22 +16,22 @@ across every restart until you create them again: see [After a restart](#after-a
 flowchart LR
     V["Visitor"] -->|https://whistle.&lt;tailnet&gt;.ts.net| F["Tailscale Funnel"]
     F --> TS["container: tailscale<br/>https on 443"]
-    TS -->|127.0.0.1:8000| APP["container: app<br/>python whistlecode/whistlecode.py serve"]
+    TS -->|127.0.0.1:8000| APP["container: app<br/>python falsetto/falsetto.py serve"]
     L["Your own browser"] -->|localhost:8000| TS
-    APP --- REPO["the repository, mounted read-only<br/>(writable: whistlecode/outputs/, runs/)"]
+    APP --- REPO["the repository, mounted read-only<br/>(writable: falsetto/outputs/, runs/)"]
 ```
 
 | Container | Image | Job |
 |---|---|---|
 | `tailscale` | `tailscale/tailscale:v1.104.4` | joins your tailnet as the machine `whistle`, gets its https certificate, forwards port 443 to the app, and with Funnel opens it to the internet |
-| `app` | `whistle-app:cpu` (or `:gpu`), built from `Dockerfile` | `python whistlecode/whistlecode.py serve` on port 8000, inside the `tailscale` container's network |
+| `app` | `whistle-app:cpu` (or `:gpu`), built from `Dockerfile` | `python falsetto/falsetto.py serve` on port 8000, inside the `tailscale` container's network |
 
 The image holds only Python and the packages in `requirements-serve.txt`, each of them and everything they pull in at its
 version in the lock file, `constraints.txt` (the build reads only these two files of the repository:
 `Dockerfile.dockerignore`). The repository is mounted read-only at
 `/app`, so the container uses exactly the code, models (`models/`), page (`web/`) and sea recordings
 (`encounter_214_audio/`, `encounter_276_audio/` and the noise cache) that are on disk. It writes only to
-`whistlecode/outputs/` (WhistleCode jobs and new noise-cache files) and `runs/` (Try it jobs), as the local server does.
+`falsetto/outputs/` (Falsetto jobs and new noise-cache files) and `runs/` (Try it jobs), as the local server does.
 
 ## Once: before the first start
 
@@ -114,7 +114,7 @@ with both `-f` options), or the page runs on packages that are no longer in the 
 | a changed `requirements-serve.txt`, `constraints.txt` or `Dockerfile` | `docker compose -f deploy/docker-compose.yml up -d --build` |
 | sign the machine out of Tailscale for good | `docker compose -f deploy/docker-compose.yml down -v` (deletes the saved sign-in) |
 
-Port 8000 on your computer is taken while the containers run. To run `python whistlecode/whistlecode.py serve` at the same
+Port 8000 on your computer is taken while the containers run. To run `python falsetto/falsetto.py serve` at the same
 time, set `LOCAL_PORT=8001` in `deploy/.env`.
 
 ## After a restart, or when the address does not open
@@ -161,4 +161,4 @@ keep the page to your own devices (those signed in to your tailnet), set `"Allow
 applies the change by itself; if not, run `docker compose -f deploy/docker-compose.yml restart tailscale`.
 
 The key and the message typed into Encode and Decode travel over https and are never written to disk; a decoded message is
-kept in memory until its job is pruned or the server restarts (see `whistlecode/wcode/web.py`).
+kept in memory until its job is pruned or the server restarts (see `falsetto/wcode/web.py`).

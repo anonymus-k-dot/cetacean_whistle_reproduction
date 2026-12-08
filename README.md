@@ -9,7 +9,7 @@ A sender turns a line of text into a stretch of whistling meant to pass for a gr
 [![CI](https://github.com/anonymus-k-dot/falsetto/actions/workflows/ci.yml/badge.svg)](https://github.com/anonymus-k-dot/falsetto/actions/workflows/ci.yml)
 [![Licence](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
 
-<img src="whistlecode/paper/figures/fig_example_message.png" width="760" alt="Spectrogram of a sent message (whistles and clicks only) and of the same message at the hydrophone in encounter-276 sea noise at 10 dB SNR">
+<img src="falsetto/paper/figures/fig_example_message.png" width="760" alt="Spectrogram of a sent message (whistles and clicks only) and of the same message at the hydrophone in encounter-276 sea noise at 10 dB SNR">
 
 <sub>A sent message (whistles and clicks only), then the same message at the hydrophone in real sea noise at 10 dB SNR.</sub>
 
@@ -20,8 +20,6 @@ A sender turns a line of text into a stretch of whistling meant to pass for a gr
 Falsetto is a biomimetic underwater messaging system. Its signals imitate an animal, so that a listener who picks them up should take them for wildlife and ignore them. Each data whistle carries 6 bits and is a new sample from a generative model of false killer whale (*Pseudorca crassidens*) whistles, trained on public NOAA recordings. It was built as an independent student course project in 2026 ([about this project](#about-this-project)).
 
 The generative model follows the VAE-GMM method of Park *et al.*, *"A Generative Model for Cetacean Whistles Using Variational Autoencoder and Mixture of Gaussians"*, *IEEE Access* 14 (2026), 27877–27894, [doi:10.1109/ACCESS.2026.3664765](https://doi.org/10.1109/ACCESS.2026.3664765). It was reimplemented here from the paper and checked against the paper's reported results. That paper names biomimetic communication as the use for its model; the message system built on it here is this project's own work. **The project is not affiliated with or endorsed by the paper's authors or their institution.**
-
-The code and older documents call the message system WhistleCode, its first working name.
 
 ### At a glance
 
@@ -65,7 +63,7 @@ flowchart LR
 
 <div align="center">
 
-<img src="whistlecode/paper/figures/fig_alphabets.png" width="720" alt="Left: the 16 whistle shapes of the message system's alphabet, curved contours drawn from the whistle model's mixture components. Right: the 16 straight chirps of the baseline modem. Scale bars: 1 kHz and 200 ms">
+<img src="falsetto/paper/figures/fig_alphabets.png" width="720" alt="Left: the 16 whistle shapes of the message system's alphabet, curved contours drawn from the whistle model's mixture components. Right: the 16 straight chirps of the baseline modem. Scale bars: 1 kHz and 200 ms">
 
 <sub>**The alphabet.** Left: the 16 whistle shapes the message system writes with, each one a component of the whistle model. Every data whistle is a fresh sample of its shape, at one of four key-chosen pitches. Right: the 16 straight chirps of the baseline it is compared with.</sub>
 
@@ -77,8 +75,8 @@ The sent file contains whistles and clicks only. In the tests the sea is simulat
 
 <table>
 <tr>
-<td width="50%"><img src="whistlecode/paper/figures/fig_success_vs_snr.png" alt="Share of messages decoded exactly against narrowband SNR for the message system in two noise encounters and for a chirp baseline"></td>
-<td width="50%"><img src="whistlecode/paper/figures/fig_covert_shapes.png" alt="Bar chart of discriminator AUC against real encounter-276 whistles: real encounter-214 whistles 0.696, coded whistles 0.932 to 0.944, chirp baseline 0.992, pass mark 0.75"></td>
+<td width="50%"><img src="falsetto/paper/figures/fig_success_vs_snr.png" alt="Share of messages decoded exactly against narrowband SNR for the message system in two noise encounters and for a chirp baseline"></td>
+<td width="50%"><img src="falsetto/paper/figures/fig_covert_shapes.png" alt="Bar chart of discriminator AUC against real encounter-276 whistles: real encounter-214 whistles 0.696, coded whistles 0.932 to 0.944, chirp baseline 0.992, pass mark 0.75"></td>
 </tr>
 <tr>
 <td><sub>Messages decoded exactly against SNR, in two noise encounters and for a 16-chirp baseline. The baseline needs about 10 dB more SNR for the same success.</sub></td>
@@ -101,19 +99,19 @@ A median compact-text message (41 characters) takes 142 s of airtime, about 1.2 
 
 <div align="center">
 
-<img src="whistlecode/paper/figures/fig_sea.png" width="640" alt="Left: share of messages decoded exactly at 15 dB against closing speed from −3 to +3 m/s, 100 % at rest falling to 2–4 % at 3 m/s. Right: share decoded with simulated echoes and absorption at ranges 0.2 to 2 km, for 5, 10 and 20 dB SNR">
+<img src="falsetto/paper/figures/fig_sea.png" width="640" alt="Left: share of messages decoded exactly at 15 dB against closing speed from −3 to +3 m/s, 100 % at rest falling to 2–4 % at 3 m/s. Right: share decoded with simulated echoes and absorption at ranges 0.2 to 2 km, for 5, 10 and 20 dB SNR">
 
 <sub>**The simulated sea, before the drift correction.** Left: messages decoded exactly at 15 dB as the sender moves towards (positive) or away from (negative) the receiver. Right: with echoes and absorption at ranges up to 2 km, at three noise levels.</sub>
 
 </div>
 
-Full tables are in [`RESULTS.md`](whistlecode/paper/RESULTS.md), the method in [`TEST_PROTOCOL.md`](whistlecode/paper/TEST_PROTOCOL.md), and whom the system is meant to fool, and what may be claimed, in [`THREAT_MODEL.md`](whistlecode/THREAT_MODEL.md).
+Full tables are in [`RESULTS.md`](falsetto/paper/RESULTS.md), the method in [`TEST_PROTOCOL.md`](falsetto/paper/TEST_PROTOCOL.md), and whom the system is meant to fool, and what may be claimed, in [`THREAT_MODEL.md`](falsetto/THREAT_MODEL.md).
 
 > **Responsible use.** The system has been tested in simulation only. Playing synthetic whistles near wild animals requires the appropriate permits.
 
 ## What is new
 
-Published biomimetic schemes modify a whistle-like carrier, replay or rearrange recorded calls, synthesise calls from hand-made signal models, or train a network to hide bits inside a carrier. Here the symbols are the mixture components of an explicit density model of one species' whistles, and every data whistle is a fresh sample from its component. None of the published systems read so far works this way. The search covered one literature index, and some papers were read at abstract level only ([`RELATED_WORK.md`](whistlecode/RELATED_WORK.md), sections 4, 5 and 7).
+Published biomimetic schemes modify a whistle-like carrier, replay or rearrange recorded calls, synthesise calls from hand-made signal models, or train a network to hide bits inside a carrier. Here the symbols are the mixture components of an explicit density model of one species' whistles, and every data whistle is a fresh sample from its component. None of the published systems read so far works this way. The search covered one literature index, and some papers were read at abstract level only ([`RELATED_WORK.md`](falsetto/RELATED_WORK.md), sections 4, 5 and 7).
 
 What is not new: imitating false killer whales, a deep-learning receiver, cover calls, and the steganography framing all have published precedents. The design trades rate for naturalness: about 1.2 bit/s, against 20–300 bit/s for schemes that put bits inside each call, and several published schemes have lake or sea trials where this one has none.
 
@@ -243,9 +241,9 @@ Six versions were compared on identical synthetic recordings, whistle by whistle
 ```bash
 git clone https://github.com/anonymus-k-dot/falsetto.git
 cd falsetto
-pip install -r requirements.txt -r whistlecode/requirements.txt -c constraints.txt
+pip install -r requirements.txt -r falsetto/requirements.txt -c constraints.txt
 
-python -m pytest whistlecode/tests   # message-system tests (no dataset needed)
+python -m pytest falsetto/tests   # message-system tests (no dataset needed)
 python -m pytest                     # whistle-model tests
 ```
 
@@ -263,7 +261,7 @@ python -m pytest                     # whistle-model tests
 **Run the web page** (the illustrated introduction, then Encode, Decode and Try it):
 
 ```bash
-python whistlecode/whistlecode.py serve       # http://127.0.0.1:8000
+python falsetto/falsetto.py serve       # http://127.0.0.1:8000
 ```
 
 <table>
@@ -282,9 +280,9 @@ To put it on the internet from your own computer, follow [`deploy/README.md`](de
 **From the command line** (`--help` lists every option):
 
 ```bash
-python whistlecode/whistlecode.py send --help      # text -> WAV of whistles
-python whistlecode/whistlecode.py channel --help   # play a WAV into real ocean noise
-python whistlecode/whistlecode.py receive --help   # recording -> text
+python falsetto/falsetto.py send --help      # text -> WAV of whistles
+python falsetto/falsetto.py channel --help   # play a WAV into real ocean noise
+python falsetto/falsetto.py receive --help   # recording -> text
 python whistle.py infer recording.wav              # a recording's whistles, the model's recreations, their sound
 python whistle.py generate --n 8                   # new whistles from the model (needs gmm.npz)
 ```
@@ -296,7 +294,7 @@ Every other command (preprocessing, detector training, VAE training and evaluati
 ## Repository layout
 
 ```
-├── whistlecode/            the message system: sender, channel, receiver, tests, experiments, results
+├── falsetto/            the message system: sender, channel, receiver, tests, experiments, results
 ├── whistle.py              command line of the whistle model
 ├── src/whistlepipe/        the whistle model: preprocessing, detector, VAE-GMM, inference, web API
 ├── configs/                settings of the whistle model (TOML)
@@ -316,11 +314,11 @@ Every other command (preprocessing, detector training, VAE training and evaluati
 
 ## Research integrity
 
-**Pass marks before results.** The message system's pass marks and test protocol were frozen in [`PLAN.md`](whistlecode/PLAN.md) before the runs they govern, and every verdict is reported as measured. The claims that may be made today, and the evidence for each, are listed in [`THREAT_MODEL.md`](whistlecode/THREAT_MODEL.md).
+**Pass marks before results.** The message system's pass marks and test protocol were frozen in [`PLAN.md`](falsetto/PLAN.md) before the runs they govern, and every verdict is reported as measured. The claims that may be made today, and the evidence for each, are listed in [`THREAT_MODEL.md`](falsetto/THREAT_MODEL.md).
 
 **What comes from Park *et al.* and what does not.** Preprocessing stages S1–S4 and S7–S9, the VAE-GMM architecture and its evaluation protocol follow the paper. The paper's S5 detector (its ref. [31]) and S6 tracker (refs. [32], [33]) are described only in the authors' own two-page Korean conference papers (KICS Winter Conference 2024; KIMST Annual Conference 2024), which were not obtained. S5 and S6 here are new designs that meet the functional requirements in [spec](resources/PREPROCESSING_SPECIFICATION.md) §11, and they are not claimed to be equivalent to the originals. The message system, its threat model and its tests are this project's own.
 
-**Related work used.** P. Li *et al.*, "Learning deep models from synthetic data for extracting dolphin whistle contours", arXiv:2005.08894 (2020), is the paper's ref. [30], not its detector. It was used only as methodological inspiration (injecting known shapes into whistle-free backgrounds; per-node confidence maps), and none of its numbers were adopted. The biomimetic-communication work the message system is compared with is reviewed in [`RELATED_WORK.md`](whistlecode/RELATED_WORK.md).
+**Related work used.** P. Li *et al.*, "Learning deep models from synthetic data for extracting dolphin whistle contours", arXiv:2005.08894 (2020), is the paper's ref. [30], not its detector. It was used only as methodological inspiration (injecting known shapes into whistle-free backgrounds; per-node confidence maps), and none of its numbers were adopted. The biomimetic-communication work the message system is compared with is reviewed in [`RELATED_WORK.md`](falsetto/RELATED_WORK.md).
 
 **Where the whistle model departs from the paper:**
 
@@ -338,7 +336,7 @@ Every other command (preprocessing, detector training, VAE training and evaluati
 - **Simulation only.** No message has yet been decoded after playing through a real speaker. One informal try in air, from a phone speaker to a laptop microphone, failed: the sound was far louder than anything the detector learned on, and a room's echo draws each whistle out. The receiver now handles both in simulation. Echoes at sea still cost messages, and a projector's own distortion has never been tested.
 - **The whistle shapes do not yet pass as real.** A trained classifier tells coded whistles from real ones (AUC 0.944, against 0.696 between real whistles from two encounters), and the timing gives the stream away inside sea noise (0.684).
 - **Held-out delivery misses its mark.** 84.5 % exact at 10 dB in the held-out sea noise, against 95 %. The drift correction added afterwards has been measured on development noise only.
-- **Slow, and not secret.** About 1.2 bit/s. The key scrambles the message but is not encryption, and there is no protection against replayed or forged messages ([`THREAT_MODEL.md`](whistlecode/THREAT_MODEL.md)).
+- **Slow, and not secret.** About 1.2 bit/s. The key scrambles the message but is not encryption, and there is no protection against replayed or forged messages ([`THREAT_MODEL.md`](falsetto/THREAT_MODEL.md)).
 - **The whistle model is below the paper's reconstruction quality.** Only SSIM matches in Table 1, and Table 3 values trail the paper's even though its structure matches. Epoch 150 does better on Table 1 but still matches only SSIM, and it has not been used for messages.
 - **No real-data detector accuracy is known for the 2017 recordings.** No labelled 2017 data exists. The detector is nearly blind below about 5 dB local SNR and can swap identities in very dense crossings.
 - **Reduced scope.** The whistle model is trained on one encounter, with a smaller mixture than the paper's and one hydrophone channel (channel 0, chosen arbitrarily). Fig. 11, Table 2 and one row of Table 4 were computed for epoch 150 only, at K = 3,000; Table 5 was not computed.
@@ -350,11 +348,11 @@ The full, observed list for the whistle model is in the [technical reference](do
 
 | Document | Contents |
 |---|---|
-| [`whistlecode/THREAT_MODEL.md`](whistlecode/THREAT_MODEL.md) | Whom the system is meant to fool, what it protects, and what may be claimed |
-| [`whistlecode/RELATED_WORK.md`](whistlecode/RELATED_WORK.md) | Published biomimetic communication schemes, and what appears new here |
-| [`whistlecode/paper/RESULTS.md`](whistlecode/paper/RESULTS.md) | The message system's test results: verdicts, tables, figures |
-| [`whistlecode/paper/TEST_PROTOCOL.md`](whistlecode/paper/TEST_PROTOCOL.md) | How those tests were run |
-| [`whistlecode/PLAN.md`](whistlecode/PLAN.md) | The message system's working notebook: design, every experiment, the frozen pass marks |
+| [`falsetto/THREAT_MODEL.md`](falsetto/THREAT_MODEL.md) | Whom the system is meant to fool, what it protects, and what may be claimed |
+| [`falsetto/RELATED_WORK.md`](falsetto/RELATED_WORK.md) | Published biomimetic communication schemes, and what appears new here |
+| [`falsetto/paper/RESULTS.md`](falsetto/paper/RESULTS.md) | The message system's test results: verdicts, tables, figures |
+| [`falsetto/paper/TEST_PROTOCOL.md`](falsetto/paper/TEST_PROTOCOL.md) | How those tests were run |
+| [`falsetto/PLAN.md`](falsetto/PLAN.md) | The message system's working notebook: design, every experiment, the frozen pass marks |
 | [`docs/whistle_detector_guide.md`](docs/whistle_detector_guide.md) | The whistle detector explained step by step, with worked examples |
 | [`docs/TECHNICAL_REFERENCE.md`](docs/TECHNICAL_REFERENCE.md) | Whistle model: every command, the dataset, detector experiments, training and evaluation records |
 | [`resources/PREPROCESSING_SPECIFICATION.md`](resources/PREPROCESSING_SPECIFICATION.md) | Whistle model: paper evidence for every preprocessing stage, with a parameter table |

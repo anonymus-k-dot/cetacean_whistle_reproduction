@@ -14,7 +14,7 @@ states the limits.
 From the project root:
 
 ```
-python whistlecode/whistlecode.py serve
+python falsetto/falsetto.py serve
 ```
 
 Then open http://127.0.0.1:8000 in Chrome or Edge on a desktop (Try it: http://127.0.0.1:8000/#try). This server runs
@@ -25,7 +25,7 @@ say how to start their server.
 Both servers answer HTTP Range requests, which the browser needs to seek inside the video files. Python's built-in
 `http.server` does not, so the return shot would start from the wrong frame.
 
-## Encode and Decode (WhistleCode)
+## Encode and Decode (Falsetto)
 
 Right after the film (the tide brings in Encode), two places hide a text message in whistles and read it back:
 
@@ -49,25 +49,25 @@ Right after the film (the tide brings in Encode), two places hide a text message
 </tr>
 </table>
 
-They need the WhistleCode server, which also serves everything else, Try it included:
+They need the Falsetto server, which also serves everything else, Try it included:
 
 ```
-python whistlecode/whistlecode.py serve
+python falsetto/falsetto.py serve
 ```
 
 With `python whistle.py serve` or `python web/serve.py` the two places say how to start it and stay still. The routes are in
-`whistlecode/wcode/web.py`; the page code is `message.js`.
+`falsetto/wcode/web.py`; the page code is `message.js`.
 
 ### Two computers: play on one, record on the other
 
 Browsers allow the microphone only on https pages or on the computer that runs the server, so serve the network over https:
 
 ```
-python whistlecode/whistlecode.py serve --lan
+python falsetto/falsetto.py serve --lan
 ```
 
 It prints an address such as `https://192.168.1.20:8000` for the other computer. Its browser warns once that the
-certificate is not trusted (the server's computer made it for itself and keeps it in `whistlecode/outputs/web_tls/`):
+certificate is not trusted (the server's computer made it for itself and keeps it in `falsetto/outputs/web_tls/`):
 choose Advanced, then Proceed. Windows may ask whether Python may use the network; allow private networks only. While it runs,
 anyone on the network can open the page.
 
@@ -151,15 +151,15 @@ Without them, an internet visitor's page falls back to the 4K files. Without the
 The film draws only from real records, exported once so it runs without a server ([plan](../project/plans/page-retelling.md), P1):
 
 ```
-python whistlecode/whistlecode.py export-film
+python falsetto/falsetto.py export-film
 ```
 
 It writes `film/film.json` (provenance, then one block per beat: one encounter-191 training image, the codebook's 16
 shapes, one real send of "MEET AT DAWN" under the public key `reef-42`, and that send decoded in encounter-214 sea noise
 at 10 dB), `film/learn.bin` (all 63,490 latents on three principal axes, with their mixture components) and
 `film/hear_it.wav` (one data whistle cut from the send). Nothing is picked by hand: the noise seed is the first whose
-decode is exact. These files are small (about 600 KB) and in git; `whistlecode/tests/test_wc_film.py` checks them, and
-fails if the model or codebook changed since the export. Settings: `whistlecode/config.toml` `[film]`.
+decode is exact. These files are small (about 600 KB) and in git; `falsetto/tests/test_wc_film.py` checks them, and
+fails if the model or codebook changed since the export. Settings: `falsetto/config.toml` `[film]`.
 
 ## What's where
 
@@ -176,7 +176,7 @@ fails if the model or codebook changed since the export. Settings: `whistlecode/
 - `styles.css`: all styling; `serve.py`: the film-only server with HTTP Range support
 - `lab.js`: Try it (`#try`): model selector, upload, job progress, overview with clickable whistle boxes, per-whistle cards, generation;
   "Slow ×2" and the pitch shift re-synthesise the contour in the browser with sonify.py's rules
-- `message.js`: Encode and Decode (WhistleCode): stations, whistle tiles, close-up spectrograms, playback
+- `message.js`: Encode and Decode (Falsetto): stations, whistle tiles, close-up spectrograms, playback
 - `media4k/`, `fonts/`: local assets (see `CREDITS.md`); `data/`: exported examples for Try it; `film/`: the film's data
 
 ## Playback notes

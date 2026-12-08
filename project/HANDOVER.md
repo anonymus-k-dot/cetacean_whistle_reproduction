@@ -30,18 +30,18 @@ How either of us picks the work up cold: at the start of a session, on a new mac
 ```
 git clone https://github.com/anonymus-k-dot/falsetto.git
 cd falsetto
-pip install -r requirements.txt -r whistlecode/requirements.txt -c constraints.txt
+pip install -r requirements.txt -r falsetto/requirements.txt -c constraints.txt
 git config core.hooksPath .githooks
 python tools/repo.py check
 ```
 
-That gives the code, both VAE checkpoints and all records. The raw audio, the dataset, the GMMs, the codebook and the WhistleCode outputs are not in git: [STORAGE.md](STORAGE.md) says where each comes from and how to rebuild it, and `python tools/repo.py checksums verify` confirms the result.
+That gives the code, both VAE checkpoints and all records. The raw audio, the dataset, the GMMs, the codebook and the Falsetto outputs are not in git: [STORAGE.md](STORAGE.md) says where each comes from and how to rebuild it, and `python tools/repo.py checksums verify` confirms the result.
 
 ## Easy to get wrong
 
 - **Model 1 is Nyx (epoch 101).** Don't refresh `models/vaegmm/V1_L64_b1e-4_critic_E191/` to epoch 150; Delphi lives in its own folder ([D-007](DECISIONS.md#d-007)).
 - **Encounter 276 is the test set.** Nothing is tuned on it; development uses 214 ([D-009](DECISIONS.md#d-009)). Campaign v2's seed 20261205 is reserved.
-- **Pass marks are frozen** (`whistlecode/PLAN.md` 8.7), and a failure stays a failure ([D-010](DECISIONS.md#d-010)).
+- **Pass marks are frozen** (`falsetto/PLAN.md` 8.7), and a failure stays a failure ([D-010](DECISIONS.md#d-010)).
 - **`[paper]` values are locked**; the loaders refuse a change.
 - **Nothing is overwritten:** runs, fits, datasets, campaigns and model files get new folders.
 - **The page is desktop-only** ([D-015](DECISIONS.md#d-015)); its controls stay minimal.

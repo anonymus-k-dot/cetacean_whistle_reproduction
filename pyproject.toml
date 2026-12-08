@@ -1,8 +1,8 @@
 # The project's version, Python version and tool settings, in one place.
 #
-# The code runs straight from the checkout (python whistle.py ..., python whistlecode/whistlecode.py ...), so the project
+# The code runs straight from the checkout (python whistle.py ..., python falsetto/falsetto.py ...), so the project
 # is not installed as a package. Dependencies are in the requirements files, not here:
-#   requirements.txt               whistle model (lower bounds)      whistlecode/requirements.txt   message-system extras
+#   requirements.txt               whistle model (lower bounds)      falsetto/requirements.txt   message-system extras
 #   deploy/requirements-serve.txt  the web server image (exact pins) constraints.txt                exact versions in use
 # The engineering systems (tests, lint, CI, releases, registers): project/README.md
 
@@ -43,7 +43,7 @@ ignore = [
 "**/__init__.py" = ["F401"]   # re-exports
 
 # --------------------------------------------------------------------------------------------------------------- tests
-# Whistle-model suite: python -m pytest          message-system suite: python -m pytest whistlecode/tests
+# Whistle-model suite: python -m pytest          message-system suite: python -m pytest falsetto/tests
 # Tiers and markers: project/ENGINEERING.md#testing
 [tool.pytest.ini_options]
 pythonpath = ["src"]

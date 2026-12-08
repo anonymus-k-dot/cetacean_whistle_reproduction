@@ -45,7 +45,7 @@ src/whistlepipe/       audio.py(S1) dsp.py(S2-S4) detector/(S5) tracking.py(S6) 
                        infer.py(inference engine) sonify.py(image -> sound) server.py(web API) webexport.py ratecheck.py
 web/                   the project webpage: index.html (scroll film, Encode, Decode, Try it), film/ (the film's data,
                        from export-film, in git); web/media4k/*.mp4 and web/data/ are not in git
-whistlecode/           WhistleCode: hiding text in whistles (its own CLI, config, tests, plan and paper results)
+falsetto/           Falsetto: hiding text in whistles (its own CLI, config, tests, plan and paper results)
 deploy/                Docker + Tailscale Funnel deployment of the whole page
 colab/                 Colab notebook for the main VAE training + make_colab_bundle.py (its output colab/dist/ is not in git)
 post_training/         laptop versions of notebook cells 10-11, finalize_run.py, gmm_check.py, table6_warm.py,
@@ -63,8 +63,8 @@ preprocessing_checks/<run_id>/   small check runs with full debug detail (never 
 
 ## Setup
 
-* **Python 3.11 or newer** (`tomllib`), then `pip install -r requirements.txt` (and `whistlecode/requirements.txt` for
-  WhistleCode). For a CUDA GPU, install `torch` and `torchvision` from the PyTorch index for your CUDA version first.
+* **Python 3.11 or newer** (`tomllib`), then `pip install -r requirements.txt` (and `falsetto/requirements.txt` for
+  Falsetto). For a CUDA GPU, install `torch` and `torchvision` from the PyTorch index for your CUDA version first.
   Versions in use: Python 3.11.0, numpy 2.4.4, scipy 1.17.1, soundfile 0.13.1 (libsndfile 1.2.2), torch 2.14.0+cu130
   (dataset build, `preprocessed/dataset_info.json`); Python 3.13, torch 2.11 on Colab (V1 `train_info.json`).
 * **Raw audio** (not in git, about 190 MB per file): NOAA DCLDE 2022, ship 1705 (R/V Lasker),
@@ -81,7 +81,7 @@ From the project root.
 
 ```bash
 python -m pytest                                   # the whistle model's tests
-python -m pytest whistlecode/tests                 # the message system's tests (WhistleCode)
+python -m pytest falsetto/tests                 # the message system's tests (Falsetto)
 python whistle.py list-sets                        # validation sets (val1/val5/val10 from encounter 191, per_encounter) + files per encounter
 python whistle.py build-backgrounds                # real-background banks for synthetic training (S1-S3 on 56 non-validation files)
 python whistle.py build-ridge-masks                # label-free masks of real faint whistles in the training backgrounds; needed
@@ -109,8 +109,8 @@ Any stage range: `--first s5 --last s6 --from-run preprocessing_checks/<earlier 
 stage's intermediate). `--override key=value` changes a config value for one run and is recorded in the run manifest.
 
 The VAE-GMM commands are in [VAE-GMM](#vae-gmm), inference and the web demo in
-[Inference and the web demo](#inference-and-the-web-demo), and WhistleCode's in [`whistlecode/PLAN.md`](../whistlecode/PLAN.md)
-(`python whistlecode/whistlecode.py --help`).
+[Inference and the web demo](#inference-and-the-web-demo), and Falsetto's in [`falsetto/PLAN.md`](../falsetto/PLAN.md)
+(`python falsetto/falsetto.py --help`).
 
 ## Dataset layout
 
@@ -344,14 +344,14 @@ learning rates scaled linearly, lr × B / 896, K = 3,000 instead of 10,000, and 
 
   | Model (page name) | Folder | Checkpoint | GMM K = 3,000 | Used for |
   |---|---|---|---|---|
-  | `model1` (Nyx) | `models/vaegmm/V1_L64_b1e-4_critic_E191/` | epoch 101 (`fcb1a2e6…`) | 111 iterations, mean ll 221.71, `gmm.npz` `d8087ed2…`; check passed (FFD 4.63, NN ratio 1.02) | paper evaluation, WhistleCode, Try it (default) |
+  | `model1` (Nyx) | `models/vaegmm/V1_L64_b1e-4_critic_E191/` | epoch 101 (`fcb1a2e6…`) | 111 iterations, mean ll 221.71, `gmm.npz` `d8087ed2…`; check passed (FFD 4.63, NN ratio 1.02) | paper evaluation, Falsetto, Try it (default) |
   | `model2` (Delphi) | `models/vaegmm/V1_L64_b1e-4_critic_E191_epoch150/` | epoch 150 (`1db44d81…`) | 150 iterations, mean ll 211.04, `gmm.npz` `4354547e…`; check passed (FFD 4.47, NN ratio 1.04) | paper evaluation (EXP-025), Try it |
 
   For scale, the reconstruction loss (rec) is a per-image BCE sum: a perfect reconstruction scores 141.6 and always
   predicting the average image scores 421.9 (spec §2.1). A nearest-neighbour ratio near 1 means generated latents are no
   closer to training latents than those are to one another, so the mixture is not copying them.
 
-  The paper evaluation (Tables 1, 3, 6; Figs. 7–10, 12) and the WhistleCode campaign are frozen on epoch 101; epoch 150
+  The paper evaluation (Tables 1, 3, 6; Figs. 7–10, 12) and the Falsetto campaign are frozen on epoch 101; epoch 150
   was evaluated as well, in its own folder (below). To evaluate epoch 150 further, work in the `_epoch150` folder (`--experiment V1_L64_b1e-4_critic_E191_epoch150`). Refreshing the main
   folder instead would silently turn `model1` into epoch 150, and stale outputs block it: `encode` reuses an existing
   `latents_mu.npy` and `fit_gmm` refuses an existing `gmm_K3000/gmm.npz`.
@@ -465,9 +465,9 @@ python whistle.py model-status              # are the trained files where infere
 python whistle.py infer recording.wav       # -> runs/infer/<id>/: result.json, overview.png, per-whistle PNG + WAV
 python whistle.py generate --n 8            # new whistles from the GMM; --condition 1..13 = Table 3, --fc 9000 fixes the pitch
 python whistle.py serve                     # the page + API on http://127.0.0.1:8000 (Try it is section 08, #try)
-python whistlecode/whistlecode.py serve     # the same, plus WhistleCode's Encode and Decode places
+python falsetto/falsetto.py serve     # the same, plus Falsetto's Encode and Decode places
 python whistle.py export-web                # example excerpts + pre-rendered results -> web/data/ (static hosting)
-python whistlecode/whistlecode.py export-film   # the film's data from real records -> web/film/ (in git; project/plans/page-retelling.md)
+python falsetto/falsetto.py export-film   # the film's data from real records -> web/film/ (in git; project/plans/page-retelling.md)
 python whistle.py check-rates               # detector on 96 / 48 kHz copies of real files vs the 500 kHz originals
                                             #   (--rates 96000 48000 44100 adds 44.1 kHz)
 ```
@@ -497,7 +497,7 @@ only requires < 23 Hz, a quarter of a row); the detector on 96 / 48 / 44.1 kHz c
 1,174 tracks) finds 99.8 / 99.4 / 99.7 % of the 500 kHz tracks at 99.7 / 99.5 / 99.1 % precision (2026-10-23,
 `python whistle.py check-rates --rates 96000 48000 44100`; record in `runs/infer/_checks/`).
 
-The page itself, WhistleCode's Encode / Decode / Record places and serving two computers are documented in
+The page itself, Falsetto's Encode / Decode / Record places and serving two computers are documented in
 [`web/README.md`](../web/README.md); self-hosting on the internet in [`deploy/README.md`](../deploy/README.md).
 
 ## Known limitations
@@ -521,8 +521,8 @@ Observed, not hidden.
 * Single channel (index 0, arbitrary); channel fusion is not implemented.
 * The VAE is trained on one encounter with about 46× fewer optimiser updates than the paper (1,650 vs ≈ 76,800); Table 1
   reproduces only SSIM, and Table 3 trails the paper in value while matching its structure.
-* WhistleCode uses epoch 101. The paper evaluation was run on both checkpoints (epoch 150 on 2026-11-27); epoch 150
+* Falsetto uses epoch 101. The paper evaluation was run on both checkpoints (epoch 150 on 2026-11-27); epoch 150
   has not been used for messages.
-* WhistleCode is tested in simulation only: drift correction (WC-R2) is measured on encounter-214 development noise only, shape covertness fails (discriminator AUC 0.944),
+* Falsetto is tested in simulation only: drift correction (WC-R2) is measured on encounter-214 development noise only, shape covertness fails (discriminator AUC 0.944),
   and no message has yet been decoded after playing through a real speaker; one informal try in air (phone to laptop
-  microphone, 2026-12-03) failed ([`whistlecode/paper/RESULTS.md`](../whistlecode/paper/RESULTS.md)).
+  microphone, 2026-12-03) failed ([`falsetto/paper/RESULTS.md`](../falsetto/paper/RESULTS.md)).

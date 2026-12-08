@@ -67,8 +67,8 @@ MODEL_GLOBS = [
     "models/vaegmm/*/latents_mu.npy",
     "models/vaegmm/*/gmm_*/gmm.npz",
     "models/vaegmm/*/gmm_*/component_features.npy",
-    "whistlecode/outputs/codebook/codebook.npz",
-    "whistlecode/outputs/bank/bank.npz",
+    "falsetto/outputs/codebook/codebook.npz",
+    "falsetto/outputs/bank/bank.npz",
     "preprocessed/dataset_info.json",
     "preprocessed/encounter_*/images.csv",
     "models/eval_weights/*.pth",
@@ -314,9 +314,9 @@ def lint() -> bool:
 
 def config() -> bool:
     """Every TOML file parses, and each project loader accepts its file (they refuse a changed [paper] section)."""
-    sys.path[:0] = [str(ROOT / "src"), str(ROOT / "whistlecode")]
+    sys.path[:0] = [str(ROOT / "src"), str(ROOT / "falsetto")]
     problems = []
-    for p in sorted(ROOT.glob("configs/*.toml")) + [ROOT / "whistlecode" / "config.toml", ROOT / "pyproject.toml"]:
+    for p in sorted(ROOT.glob("configs/*.toml")) + [ROOT / "falsetto" / "config.toml", ROOT / "pyproject.toml"]:
         try:
             tomllib.loads(p.read_text(encoding="utf-8"))
         except tomllib.TOMLDecodeError as e:
@@ -339,7 +339,7 @@ def config() -> bool:
 
 def tests() -> bool:
     ok = True
-    for label, args in (("whistle-model suite", []), ("message-system suite", ["whistlecode/tests"])):
+    for label, args in (("whistle-model suite", []), ("message-system suite", ["falsetto/tests"])):
         r = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", *args], cwd=ROOT)
         say(r.returncode == 0, f"tests: {label}")
         ok = ok and r.returncode == 0
@@ -371,7 +371,7 @@ def requirement_names(path: Path) -> list[str]:
 
 def lock() -> bool:
     """constraints.txt from the installed packages: the direct requirements and everything they pull in."""
-    direct = (requirement_names(ROOT / "requirements.txt") + requirement_names(ROOT / "whistlecode" / "requirements.txt")
+    direct = (requirement_names(ROOT / "requirements.txt") + requirement_names(ROOT / "falsetto" / "requirements.txt")
               + ["ruff"])
     seen: dict[str, str] = {}
     todo = list(direct)

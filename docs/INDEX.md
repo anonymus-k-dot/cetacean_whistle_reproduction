@@ -21,15 +21,15 @@ Every document in the repository, and what it is the authority on. When two docu
 | `resources/VAE-GMM Cetacean Whistles.pdf` | Park et al.'s paper, whose method the whistle model follows (CC BY-NC-ND 4.0) |
 | `docs/figures/` | figures used in the README, the detector guide and the course documents; the two detector figures are drawn by `tools/detector_figures.py` |
 
-## The message system (WhistleCode)
+## The message system (Falsetto)
 
 | Document | Authority on |
 |---|---|
-| [`whistlecode/THREAT_MODEL.md`](../whistlecode/THREAT_MODEL.md) | adversaries, security properties, the claims C1-C13 |
-| [`whistlecode/RELATED_WORK.md`](../whistlecode/RELATED_WORK.md) | literature, comparison table, novelty statement |
-| [`whistlecode/paper/RESULTS.md`](../whistlecode/paper/RESULTS.md) | test campaign v1: verdicts, tables and figures (a frozen record) |
-| [`whistlecode/paper/TEST_PROTOCOL.md`](../whistlecode/paper/TEST_PROTOCOL.md) | how test campaign v1 was run |
-| [`whistlecode/PLAN.md`](../whistlecode/PLAN.md) | the working notebook: design, experiments, pass marks (8.6, 8.7 frozen), parameters, revision history |
+| [`falsetto/THREAT_MODEL.md`](../falsetto/THREAT_MODEL.md) | adversaries, security properties, the claims C1-C13 |
+| [`falsetto/RELATED_WORK.md`](../falsetto/RELATED_WORK.md) | literature, comparison table, novelty statement |
+| [`falsetto/paper/RESULTS.md`](../falsetto/paper/RESULTS.md) | test campaign v1: verdicts, tables and figures (a frozen record) |
+| [`falsetto/paper/TEST_PROTOCOL.md`](../falsetto/paper/TEST_PROTOCOL.md) | how test campaign v1 was run |
+| [`falsetto/PLAN.md`](../falsetto/PLAN.md) | the working notebook: design, experiments, pass marks (8.6, 8.7 frozen), parameters, revision history |
 
 ## The page, deployment and other machines
 
@@ -70,7 +70,7 @@ Every document in the repository, and what it is the authority on. When two docu
 | [`project/plans/page-retelling.md`](../project/plans/page-retelling.md) | the plan that retold the page as Falsetto (WEB-5, D-025): story beats, the 3D scene, data export, changes by file, checks; carried out |
 | [`project/plans/film-scene.md`](../project/plans/film-scene.md) | the plan that redrew the film's 3D scene (WEB-6, D-026, D-027): direction, how it is drawn, beat by beat, steps and checks; carried out |
 | [`project/AUDIT_2026-11-23.md`](../project/AUDIT_2026-11-23.md) | the whole-project audit of 2026-11-23: findings, places and fixes (tracked as BUG-2 to BUG-12 and the items it names in `WORKLOG.md`) |
-| [`project/AUDIT_2026-12-01.md`](../project/AUDIT_2026-12-01.md) | replay of the final WhistleCode failures, preprocessing and training resume checks, campaign integrity, web jobs and cluster packaging (BUG-14 to BUG-22) |
+| [`project/AUDIT_2026-12-01.md`](../project/AUDIT_2026-12-01.md) | replay of the final Falsetto failures, preprocessing and training resume checks, campaign integrity, web jobs and cluster packaging (BUG-14 to BUG-22) |
 | [`.github/SECURITY.md`](../.github/SECURITY.md) | secrets, the public page's exposure, reporting a problem |
 
 ## Course (`docs/course/`)

@@ -7,13 +7,14 @@ Notable changes to this project, release by release. The format follows [Keep a 
 ### Added
 
 - **The detector paper is public as a preprint**: *RidgeTrace: extracting toothed whale whistle contours without annotated training data*, bioRxiv, [doi:10.64898/2026.11.22.768378](https://doi.org/10.64898/2026.11.22.768378). Cited in the README as the description of the whistle detector.
-- **An in-air test kit with known keys** (EXP-039): `whistlecode/experiments/inair_kit.py` builds 41 development messages as 48 kHz 16-bit WAVs to play through a speaker, with their texts and keys kept beside them and a run sheet, checks that every file decodes, and scores recordings of them afterwards: which file was played, exact or not, where it failed, loudness, start offset and clock drift. It collects the page's microphone recordings into the kit, so they can be decoded again later. A software dry run with a simulated speaker and room decoded 7 of 12. The receiver's result now says whether it needed its second, levelled reading (`levelled`).
+- **An in-air test kit with known keys** (EXP-039): `falsetto/experiments/inair_kit.py` builds 41 development messages as 48 kHz 16-bit WAVs to play through a speaker, with their texts and keys kept beside them and a run sheet, checks that every file decodes, and scores recordings of them afterwards: which file was played, exact or not, where it failed, loudness, start offset and clock drift. It collects the page's microphone recordings into the kit, so they can be decoded again later. A software dry run with a simulated speaker and room decoded 7 of 12. The receiver's result now says whether it needed its second, levelled reading (`levelled`).
 - **Decode reads loud microphone recordings** (WC-R16, D-037): a message played from a speaker near the microphone in a quiet room can be 50-60 dB over the room's noise, far louder than the detector learned on, and failed to decode. Such a recording, if it does not decode as it is, is now read once more with faint noise added. Recordings that decode as they are are never changed. Two further receiver options (overtone and echo-tail tracks) are in the code, off.
 
 - **Two sender options for how whistles are played** (WC-R15, D-035): `[realism] jitter_hz` (random pitch jitter per frame on every synthesized whistle) and `[realism] data_voices` (`"steady"` or `"all"` recorded voices for data whistles). Both are off, so the sender and the page play exactly as before. Jitter of 5 Hz made whistles harder for a strong detector to spot on the development test but failed the frozen adoption rule, so it is not switched on.
 
 ### Changed
 
+- **WhistleCode is renamed Falsetto everywhere** ([D-042](project/DECISIONS.md#d-042)): the message system's folder is `falsetto/` and its command `python falsetto/falsetto.py` (for example `python falsetto/falsetto.py serve`); the code, tests, page, documents and records say Falsetto, and four result figures were redrawn with the new name. Messages made before still decode: the key domain string inside the format is unchanged.
 - **Falsetto is the project's final name** ([D-041](project/DECISIONS.md#d-041)): it is no longer called temporary, and the repository's address becomes `https://github.com/anonymus-k-dot/falsetto` (the README's badge, clone commands and citation, `CITATION.cff` and the links below). The old address forwards to the new one.
 - **The other public documents are written for visitors too** (D-039): status lines and tracker codes are out of the page, message-system, security and index documents; the two finished page plans moved from `web/` to `project/plans/`; screenshots of Encode and Decode are in the README and the page's README, and figures were added to the test protocol, the threat model and the self-hosting notes.
 - **The README is written for visitors** (D-039): it says what the project is, how it works, what was measured and what is not done, without the project-status table, the roadmap, tracker codes or contributor setup. The stage table, how the paper's MSE is read and the scale of the reconstruction loss moved to `docs/TECHNICAL_REFERENCE.md` (new section "Stages and their basis"); the long command reference now lives only there. The whistle detector has its own section, with the RidgeTrace preprint. Seven figures are added, each with a caption: the whistle alphabet, the simulated sea, what the whistle model makes, training after epoch 1 and epoch 100, and the detector on a synthetic training sample and on a real recording.
@@ -32,13 +33,13 @@ Notable changes to this project, release by release. The format follows [Keep a 
 
 ### Added
 
-- **Real frequency wobble in the sender** (WC-R3, D-032): each drawn data shape gets the fine frequency wander of a real encounter-191 whistle before the sender's self-check, because the whistle model's shapes were too smooth. On encounter 214 the shape discriminator's score fell from 0.914 to 0.872, with 49 of 50 messages still exact at 10 dB. The receiver and message format are unchanged; `[realism] wobble_scale = 0` gives campaign v1's sender. New command `python whistlecode/whistlecode.py build-wobble` (also run by `build-realism`).
+- **Real frequency wobble in the sender** (WC-R3, D-032): each drawn data shape gets the fine frequency wander of a real encounter-191 whistle before the sender's self-check, because the whistle model's shapes were too smooth. On encounter 214 the shape discriminator's score fell from 0.914 to 0.872, with 49 of 50 messages still exact at 10 dB. The receiver and message format are unchanged; `[realism] wobble_scale = 0` gives campaign v1's sender. New command `python falsetto/falsetto.py build-wobble` (also run by `build-realism`).
 - **The whistle model's epoch-150 checkpoint (Delphi) is checked against Park *et al.*** (REP-1): Tables 1, 3 and 6 and Figs. 7–10 and 12, in its own folder. Table 1: PSNR 34.8 dB, SSIM 0.993 (only SSIM matches the paper's); Table 3 F1 79–86 % (paper 90–94 %); Fig. 12's structure holds. `post_training/compare_paper.py` and `table6_warm.py` take `--run-id`; their outputs for another run are named after it, and `table6_warm.py` no longer overwrites an earlier result.
 - **Fig. 11's clustering scores for Delphi at K = 3,000** (D-029): silhouette 0.091 (paper 0.401), Davies-Bouldin 1.48 (paper 0.77). `compare_paper.py` adds the paper's Fig. 11 values when a run has them.
 - **Table 2 for Delphi at K = 3,000** (D-030): FID₁ 29.5 (paper 2.6–4.4), precision and recall 10 % and 3 % on raw images (paper about 90 % and 87 %). The Inception-V3 and VGG-16 weights were downloaded with the owner's approval; `fetch-eval-weights` now checks each file's SHA-256, and the features are computed 64 images at a time (`[decisions.eval] feature_batch`), as 256 do not fit the 8 GB GPU.
 - **Figs. 13–14** (`python whistle.py vae-eval appendix`): the paper's Appendix C, conditional generation under six more conditions (length, end and start frequency, bandwidth, minimum and maximum frequency), 100 whistles each with a histogram of the conditioned feature. The conditions are paper values, locked in `[paper].fig13_14_conditions`. Drawn for Delphi at K = 3,000: every whistle meets its condition.
 - **Table 4's prior-sampling row for Delphi** (D-031): the decoder fed z ~ N(0, I) instead of mixture samples scores FID₁ 443 and 0 % precision (the mixture: FID₁ 29.5). `compare_paper.py` adds the paper's Table 4 when a run has this row.
-- **`export-film`** (`python whistlecode/whistlecode.py export-film`): the page film's data from real records only, written to `web/film/` and kept in git (WEB-5, `web/PLAN.md`). One real send of "MEET AT DAWN", decoded in encounter-214 sea noise at 10 dB with the first exact noise seed; all 63,490 latents on three principal axes with their mixture components; the codebook's shapes; one training image. A test fails if the model or codebook changes after the export.
+- **`export-film`** (`python falsetto/falsetto.py export-film`): the page film's data from real records only, written to `web/film/` and kept in git (WEB-5, `web/PLAN.md`). One real send of "MEET AT DAWN", decoded in encounter-214 sea noise at 10 dB with the first exact noise seed; all 63,490 latents on three principal axes with their mixture components; the codebook's shapes; one training image. A test fails if the model or codebook changes after the export.
 - **Try it after Decode** (section 08): the whistle model on its own, with its model selector (Nyx, Delphi), follows Encode and Decode on the page, with a header link. It was on its own page, `web/model.html`, during the retelling; that address now leads to it.
 - **The film's research section is drawn from real records** (WEB-5 P3): five beats, Listen → Learn → Speak → Hide → Hear, as one WebGL 2 scene with no library (`web/scene.js`, `web/gl.js`). A real encounter-191 whistle rises as a landscape; all 63,490 whistles appear as points, the codebook's 16 families light up and unfold into a lattice of 64 whistles; one real send of "MEET AT DAWN" runs as a river of time; the key's whistles rise, the one the receiver misread in the sea is repaired, and the message whistles become the letters. "Hear it" plays a data whistle cut from that send. Without WebGL 2, or after a lost context, the words stand over still water; with reduced motion, each beat shows its settled picture.
 - **The sender records each cover whistle as played** (its pitch after any move) and the times of the recorded clicks (`Transmission.covers`, `clicks_s`). The audio is unchanged.
@@ -89,7 +90,7 @@ Fixes for the public page, from the whole-project audit (`project/AUDIT_2026-11-
 
 ### Fixed
 
-- CI's WhistleCode suite failed on GitHub because `cryptography` (used by `serve --lan` and its test) was in no requirements file. It is now in `whistlecode/requirements.txt` and the lock file.
+- CI's Falsetto suite failed on GitHub because `cryptography` (used by `serve --lan` and its test) was in no requirements file. It is now in `falsetto/requirements.txt` and the lock file.
 
 ## [0.9.0] - 2026-11-21
 
@@ -101,8 +102,8 @@ The first versioned release. It covers everything up to this date.
 - **`tools/repo.py`**: one command for every check (lint, config, secrets, links, checksums, tests), plus `lock`, `health` and `release-check`.
 - **`GET /healthz`** on the web server, and a Docker healthcheck that uses it.
 - **Pre-commit hook**: secret scan and lint of staged files, next to the work-log check.
-- **WhistleCode R0-R2**: threat model and claims, frozen protocol and pass marks v2, literature review and novelty statement, and Doppler and clock-drift correction in the receiver (adopted on encounter 214).
-- **WhistleCode campaign v1**: 4,200 trials and 500 empty-recording tries ([`whistlecode/paper/RESULTS.md`](whistlecode/paper/RESULTS.md)).
+- **Falsetto R0-R2**: threat model and claims, frozen protocol and pass marks v2, literature review and novelty statement, and Doppler and clock-drift correction in the receiver (adopted on encounter 214).
+- **Falsetto campaign v1**: 4,200 trials and 500 empty-recording tries ([`falsetto/paper/RESULTS.md`](falsetto/paper/RESULTS.md)).
 - **Web page**: the scroll film, Try it with the model selector (Nyx, Delphi), Encode, Decode and Record; self-hosting with Docker and Tailscale Funnel.
 - **Reproduction**: preprocessing S1-S9 over 1,415 files (180,154 images); the RidgeNet replacement detector (v2c adopted); VAE run V1 to epoch 150; GMMs at K = 3,000 for epochs 101 and 150; paper evaluation of epoch 101 (Tables 1, 3, 6; Figs. 7-10, 12).
 
@@ -110,7 +111,7 @@ The first versioned release. It covers everything up to this date.
 
 - `pytest.ini` replaced by `pyproject.toml`, which also holds the version and the lint settings.
 - `docs/` sorted into `course/` (course notes and reviews), `explainers/` (local pages, not in git) and `private/` (never in git).
-- Ten WhistleCode tests that need the local dataset are marked `localdata`, so they skip cleanly where the data is absent.
+- Ten Falsetto tests that need the local dataset are marked `localdata`, so they skip cleanly where the data is absent.
 
 ### Fixed
 

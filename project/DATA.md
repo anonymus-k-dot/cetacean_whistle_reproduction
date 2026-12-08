@@ -10,12 +10,12 @@ Every dataset the project uses: where it comes from, where it lives, its size, i
 
 | Encounter | Files | Images | Raw audio on the laptop | Role |
 |---|---|---|---|---|
-| **191** | 363 | 63,490 | `encounter_191_audio/` (65 GB) | **VAE training** (the only training encounter, [D-005](DECISIONS.md#d-005)); WhistleCode rhythm bank and pitch pool |
-| **214** | 124 | 6,677 | `encounter_214_audio/` (23 GB) | **WhistleCode development** noise and whistles (tuning, R2-R4) |
-| **276** | 120 | 14,151 | `encounter_276_audio/` (22 GB) | **WhistleCode test** noise and whistles. Nothing is tuned on it ([D-009](DECISIONS.md#d-009)) |
+| **191** | 363 | 63,490 | `encounter_191_audio/` (65 GB) | **VAE training** (the only training encounter, [D-005](DECISIONS.md#d-005)); Falsetto rhythm bank and pitch pool |
+| **214** | 124 | 6,677 | `encounter_214_audio/` (23 GB) | **Falsetto development** noise and whistles (tuning, R2-R4) |
+| **276** | 120 | 14,151 | `encounter_276_audio/` (22 GB) | **Falsetto test** noise and whistles. Nothing is tuned on it ([D-009](DECISIONS.md#d-009)) |
 | 279 | 145 | 33,517 | deleted after processing | dataset only |
 | 280 | 104 | 15,803 | deleted after processing | dataset only |
-| 308 | 162 | 21,894 | deleted after processing | dataset only; optional fresh WhistleCode test (needs 33 files, about 6 GB: YOU-4) |
+| 308 | 162 | 21,894 | deleted after processing | dataset only; optional fresh Falsetto test (needs 33 files, about 6 GB: YOU-4) |
 | 331 | 331 | 20,439 | deleted after processing | dataset only |
 | 416 | 66 | 4,183 | deleted after processing | dataset only |
 | **Total** | **1,415** | **180,154** | 110 GB | |
@@ -29,11 +29,11 @@ Every dataset the project uses: where it comes from, where it lives, its size, i
 | **Whistle image dataset** (128 × 128 contours, 8 encounters) | `preprocessed/` | 19 GB | no | `python whistle.py build-dataset` (S1-S9, detector ridgenet-v2c) | `dataset_info.json` (counts, detector hash `c00d66a0`, processing config hash `78f1bb1b`); per-encounter `images.csv` in [`checksums/models.sha256`](checksums/models.sha256) |
 | Preprocessing check outputs | `preprocessing_checks/` | 127 MB | no | `python whistle.py run` / `validate-run` | regenerable |
 | **Synthetic detector data** (whistle-free backgrounds with injected shapes; validation and test sets) | `data/synthetic/` | 691 MB | no | `python whistle.py build-backgrounds`, `build-ridge-masks` | `backgrounds/test.json`, build log |
-| WhistleCode noise cache, campaigns, job folders | `whistlecode/outputs/` | 5.9 GB | no | WhistleCode commands and experiments | campaign records (`paper/RESULTS.md` header hashes) |
+| Falsetto noise cache, campaigns, job folders | `falsetto/outputs/` | 5.9 GB | no | Falsetto commands and experiments | campaign records (`paper/RESULTS.md` header hashes) |
 
 ## Rules
 
 - **Raw audio is never written to.** New files enter only through the manifest.
-- **Data splits are fixed** ([D-009](DECISIONS.md#d-009)): 191 trains the model, 214 develops WhistleCode, 276 tests it. Campaign v2 uses seed 20261205, which no development run may use.
+- **Data splits are fixed** ([D-009](DECISIONS.md#d-009)): 191 trains the model, 214 develops Falsetto, 276 tests it. Campaign v2 uses seed 20261205, which no development run may use.
 - **No dataset is overwritten.** A rebuilt dataset gets a new config hash and is recorded here.
 - **Personal data:** none. The recordings hold no people. The listening test (WC-R4) stores no personal data.

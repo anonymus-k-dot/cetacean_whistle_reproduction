@@ -91,7 +91,7 @@ Dated lines, newest last. Details are in `WORKLOG.md`.
   - **Multisampling off** (`web/gl.js`): every line and point smooths its own edge, so it changed nothing on screen but cost the Radeon 610M 7 ms a frame in Learn.
   - **GPU time per frame** at 2560 × 1600, headless Chrome, 90 frames: Radeon 610M Listen 0.12 ms, Learn 2.1 ms median (95th percentile 5.6), Speak 1.3-2.4 ms; RTX 5060 at most 0.8 ms.
 - **2026-11-27, S3 and S4 dropped.** The owner chose to leave Hide and Hear as in WEB-5. `[DECISION]` S4 goes with them: the owner asked for small changes only, and a new camera path would change how every beat moves. The camera keeps its WEB-5 moves, apart from Listen's opening (it comes round from low on the side before tipping over). Left: S5 (checks) and S6 (records).
-- **2026-11-27, S5 checks.** Headless Chrome and Edge on the RTX 5060 (`--force_high_performance_gpu`) at 2560 × 1600, against `whistlecode serve`, with every console error and warning caught from the first script:
+- **2026-11-27, S5 checks.** Headless Chrome and Edge on the RTX 5060 (`--force_high_performance_gpu`) at 2560 × 1600, against `falsetto serve`, with every console error and warning caught from the first script:
   - **The whole page in Chrome:** the film from the opening to the return, then Try it: no errors, no warnings; Try it offers Nyx and Delphi; Encode is ready.
   - **WebGL off** (`--disable-3d-apis`): no scene; the words stand alone (Listen at 2.07, Speak at 2.555); only the expected warning.
   - **Lost context** (`WEBGL_lose_context`): the words stand alone, then the scene rebuilds on restore (`lost` false, `ready` true) and draws Speak correctly.
